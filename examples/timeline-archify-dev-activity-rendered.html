@@ -7140,6 +7140,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           var selected = option.getAttribute('data-preset-value') === preset;
           option.setAttribute('aria-checked', String(selected));
         });
+        if (Archify.motionGovernor && Archify.motionGovernor.presetChanged) Archify.motionGovernor.presetChanged(preset);
         return true;
       }
       function cycle() { return apply(nextAfter(current())); }
@@ -9441,8 +9442,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       function writeStored() {
         try {
-          if (readerPaused) localStorage.removeItem(STORAGE_KEY);
-          else localStorage.setItem(STORAGE_KEY, 'live');
+          localStorage.setItem(STORAGE_KEY, readerPaused ? 'still' : 'live');
         } catch (_) {}
       }
       function reducedMotion() {
@@ -9593,7 +9593,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       createFlows();
       html.setAttribute('data-motion-capable', 'true');
       btn.hidden = false;
-      readerPaused = readStored() !== 'live';
+      // Signal Flow is the motion-forward preset: it starts Live unless the reader chose a mode.
+      function presetDefault(preset) { return preset !== 'signal-flow'; }
+      readerPaused = readStored() ? readStored() !== 'live' : presetDefault(html.getAttribute('data-preset'));
       btn.addEventListener('click', function () { setPaused(!readerPaused); });
       if (motionQuery) {
         if (typeof motionQuery.addEventListener === 'function') motionQuery.addEventListener('change', render);
@@ -9630,6 +9632,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           return effectivePaused() ? 'still' : 'live';
         },
         mode: function () { return effectivePaused() ? 'still' : 'live'; },
+        presetChanged: function (preset) { if (!readStored()) setPaused(presetDefault(preset), { persist: false }); },
         claim: claim,
         release: release,
         suspend: suspend,
@@ -14833,7 +14836,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         new MutationObserver(syncCurrent).observe(svg, { attributes: true, subtree: true, attributeFilter: ['aria-pressed', 'data-intent-trace-active'] });
       }
       if (count) count.textContent = String(nodes.length);
-      panel.hidden = nodes.length < 2;
+      panel.hidden = nodes.length < 2 || svg.getAttribute('data-node-outline') === 'off';
       syncCurrent();
       if (Archify.readerLayout && typeof Archify.readerLayout.schedule === 'function') Archify.readerLayout.schedule();
 

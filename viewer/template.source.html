@@ -1030,6 +1030,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           var selected = option.getAttribute('data-preset-value') === preset;
           option.setAttribute('aria-checked', String(selected));
         });
+        if (Archify.motionGovernor && Archify.motionGovernor.presetChanged) Archify.motionGovernor.presetChanged(preset);
         return true;
       }
       function cycle() { return apply(nextAfter(current())); }

@@ -31,6 +31,54 @@ test('bpmn: every node keeps its source box and every edge its interior waypoint
   }
 });
 
+test('bpmn: the ambient trace runs along sequence and message flows in process order', () => {
+  const diagram = {
+    schema_version: 1, diagram_type: 'bpmn', meta: { title: 'T' },
+    nodes: [
+      { id: 's', kind: 'event', position: 'start', x: 0, y: 0, width: 30, height: 30 },
+      { id: 'g', kind: 'gateway', gatewayType: 'exclusive', x: 60, y: 0, width: 40, height: 40 },
+      { id: 'a', kind: 'task', x: 140, y: 0, width: 100, height: 60 },
+      { id: 'n', kind: 'annotation', x: 140, y: 100, width: 100, height: 30 },
+    ],
+    edges: [
+      { id: 'e1', kind: 'sequence', from: 's', to: 'g', waypoints: [[30, 15], [60, 20]] },
+      { id: 'e2', kind: 'sequence', from: 'g', to: 'a', waypoints: [[100, 20], [140, 30]] },
+      { id: 'e3', kind: 'sequence', from: 'a', to: 'g', waypoints: [[190, 0], [80, 0]] },
+      { id: 'e4', kind: 'association', from: 'n', to: 'a', waypoints: [[190, 100], [190, 60]] },
+    ],
+  };
+  const { svg } = compileBpmn({ diagram });
+  const nodeStep = (id) => svg.slice(svg.indexOf(`data-node-id="${id}"`)).match(/data-animate="node" style="--step:(\d+)"/)?.[1];
+  assert.deepEqual(['s', 'g', 'a'].map(nodeStep), ['0', '1', '2']);
+  assert.doesNotMatch(svg.slice(svg.indexOf('data-node-id="n"')).split('</g>')[0], /data-animate/);
+  const edgePaths = [...svg.matchAll(/<path[^>]*data-animate="edge"[^>]*>/g)].map((m) => m[0]);
+  assert.equal(edgePaths.length, 3, 'only the sequence flows animate');
+  assert.match(edgePaths[0], /data-composition-edge-from="s" data-composition-edge-to="g"/);
+});
+
+test('bpmn: with pools, elements outside them (a legend) are left out unless linked inside', () => {
+  const diagram = {
+    schema_version: 1, diagram_type: 'bpmn', meta: { title: 'T' },
+    pools: [{ id: 'p', label: 'P', x: 0, y: 0, width: 400, height: 200 }],
+    nodes: [
+      { id: 'a', kind: 'task', x: 50, y: 50, width: 100, height: 60 },
+      { id: 'note', kind: 'annotation', x: 50, y: 250, width: 100, height: 30 },
+      { id: 'legend', kind: 'text', x: 200, y: 300, width: 150, height: 60, label: 'LEGEND' },
+      { id: 'sample', kind: 'task', x: 200, y: 400, width: 100, height: 60 },
+      { id: 'sampleNote', kind: 'annotation', x: 320, y: 400, width: 80, height: 30 },
+    ],
+    edges: [
+      { id: 'e1', kind: 'association', from: 'note', to: 'a', waypoints: [[100, 250], [100, 110]] },
+      { id: 'e2', kind: 'association', from: 'sampleNote', to: 'sample', waypoints: [[320, 415], [300, 430]] },
+    ],
+  };
+  const { svg, receipt, warnings } = compileBpmn({ diagram });
+  assert.deepEqual(receipt.nodes.map((n) => n.id), ['a', 'note']);
+  assert.deepEqual(receipt.edges.map((e) => e.id), ['e1']);
+  assert.doesNotMatch(svg, /LEGEND/);
+  assert.deepEqual(warnings, []);
+});
+
 test('bpmn: tasks are drawn as a rect with exactly the source geometry', () => {
   const task = example.nodes.find((n) => n.kind === 'task');
   const { svg } = compileBpmn({ diagram: example });
@@ -67,7 +115,10 @@ test('bpmn: the CLI renders the example and it passes the artifact checker', () 
   fs.writeFileSync(input, JSON.stringify(example));
   const run = spawnSync(process.execPath, [renderer, input, output], { cwd: dir, encoding: 'utf8', timeout: 20000 });
   assert.equal(run.status, 0, run.stderr);
-  assert.match(fs.readFileSync(output, 'utf8'), /data-bpmn-kind="gateway"/);
+  const html = fs.readFileSync(output, 'utf8');
+  assert.match(html, /data-bpmn-kind="gateway"/);
+  assert.match(html, /data-node-outline="off"/, 'a process page shows no node index');
+  assert.doesNotMatch(html, /class="page-feedback/, 'a process page shows no Archify footer');
   const check = spawnSync(process.execPath, [checker, output], { encoding: 'utf8', timeout: 20000 });
   assert.equal(check.status, 0, check.stdout + check.stderr);
   const layout = spawnSync(process.execPath, [renderer, input, output, '--layout-json'], { cwd: dir, encoding: 'utf8' });

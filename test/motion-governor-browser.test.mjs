@@ -144,8 +144,13 @@ test('Motion Governor preserves mode, ownership, continuous Live flow and real c
   await t.test('ten modes preserve authored geometry and semantics; representative flows keep cycling and resume', async () => {
     for (const mode of Object.keys(cases)) {
       await load(mode);
-      const initial = await snapshot(mode + '-initial');
-      assert.equal(initial.capable, true); assert.equal(initial.mode, 'still', 'Motion defaults to Still until the reader resumes'); assert.equal(initial.hidden, false);
+      let initial = await snapshot(mode + '-initial');
+      const signalFlow = await run(`document.documentElement.getAttribute('data-preset') === 'signal-flow'`);
+      assert.equal(initial.capable, true); assert.equal(initial.mode, signalFlow ? 'live' : 'still', 'Motion defaults to Still until the reader resumes; Signal Flow starts Live'); assert.equal(initial.hidden, false);
+      if (signalFlow) {
+        await run(`Archify.motionGovernor.setMode('still', {persist:false})`);
+        initial = await snapshot(mode + '-initial-still');
+      }
       const contract = await run(`(() => {
         const svg=document.querySelector('.diagram-container > svg'), edges=Array.from(svg.querySelectorAll('path[data-animate="edge"]'));
         const flows=Array.from(svg.querySelectorAll('[data-ambient-flow-overlay]'));
@@ -481,7 +486,7 @@ test('Motion Governor preserves mode, ownership, continuous Live flow and real c
     assert.equal(await run(`Archify.motionGovernor.setMode('still', {persist:false})`), 'still');
     assert.equal(await run(`localStorage.getItem('archify-motion')`), 'live');
     assert.equal(await run('Archify.motionGovernor.pause()'), true);
-    assert.equal(await run(`localStorage.getItem('archify-motion')`), null);
+    assert.equal(await run(`localStorage.getItem('archify-motion')`), 'still', 'Still is remembered as a choice.');
     await media(true);
     await run('motionWait(() => document.getElementById("btn-motion").disabled)');
     assert.equal(await run('Archify.motionGovernor.resume()'), false);
@@ -499,6 +504,11 @@ test('Motion Governor preserves mode, ownership, continuous Live flow and real c
     await load();
     assert.equal(await run(`localStorage.getItem('archify-motion')`), null, 'Fresh fixtures reset prior stored intent.');
     assert.equal((await snapshot('fresh-after-stored-intent')).mode, 'still');
+    await run(`Archify.preset.apply('signal-flow')`);
+    assert.equal(await run('Archify.motionGovernor.mode()'), 'live', 'Signal Flow starts Live when the reader has not chosen.');
+    await run(`Archify.preset.apply('classic')`);
+    assert.equal(await run('Archify.motionGovernor.mode()'), 'still');
+    assert.equal(await run(`localStorage.getItem('archify-motion')`), null, 'A preset default is not a reader choice.');
     await run(`localStorage.setItem('archify-motion', 'still')`);
     await load('architecture', { preserveStorage: true });
     assert.equal((await snapshot('legacy-still-preference')).mode, 'still', 'Older saved Still choices stay Still.');

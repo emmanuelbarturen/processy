@@ -23,7 +23,8 @@ if (layoutJson) {
     outPath,
     template,
     diagramType: 'bpmn',
-    meta: diagram.meta,
+    // A process page shows only the diagram: no Archify footer unless the document asks for it.
+    meta: { feedback_links: false, ...diagram.meta },
     svg: compiled.svg,
     cards: diagram.cards,
     sourceEvidence,

@@ -126,7 +126,7 @@ test('bizagi: P15 from the .bpm draws at its source coordinates and reads like B
   assert.match(group('data-bpmn-lane="fde0dc29-96bc-40e6-a458-834ccd1bfb13"'), /<rect x="76" y="303" width="1240" height="336"/);
   // Every interior waypoint stays in the drawn path (the rounded corner keeps it as its control point).
   let interior = 0;
-  for (const e of d.edges) {
+  for (const e of d.edges.filter((x) => svg.includes(`data-edge-id="${x.id}"`))) { // the legend below the pool is not drawn
     const path = group(`data-edge-id="${e.id}"`).match(/<path d="([^"]+)"/)[1];
     for (const [x, y] of e.waypoints.slice(1, -1)) { assert.ok(path.includes(`${x},${y}`), `${e.id} misses ${x},${y}`); interior += 1; }
   }
@@ -146,13 +146,16 @@ test('bizagi: P15 from the .bpm draws at its source coordinates and reads like B
   // 4. Phases are drawn over the pool and lanes, outline only.
   assert.ok(svg.indexOf('<!-- Milestones -->') > svg.indexOf('<!-- Lanes -->'));
   assert.match(group('data-bpmn-milestone='), /<rect [^>]*class="bpmn-lane"/);
-  // 5. Text blocks keep their paragraphs, left-aligned from the top.
-  const legend = node('362de090-6269-4f90-8e4d-2f60b0244a67');
+  // 5. The legend block below the pool is not part of the process and is not drawn.
+  assert.doesNotMatch(svg, /data-node-id="362de090-6269-4f90-8e4d-2f60b0244a67"/);
+  // Text blocks keep their paragraphs, left-aligned from the top (drawn without pools, everything shows).
+  const free = compileBpmn({ diagram: { ...d, pools: [], lanes: [] } }).svg;
+  const legend = free.slice(free.indexOf('data-node-id="362de090-6269-4f90-8e4d-2f60b0244a67"'), free.indexOf('</g>', free.indexOf('data-node-id="362de090-6269-4f90-8e4d-2f60b0244a67"')));
   assert.match(legend, /text-anchor="start"/);
   assert.match(legend, /<tspan x="572" y="[^"]+">LEGEND<\/tspan>/);
   assert.ok(baselines(legend).length > 3);
   // 6. An unnamed element is named by its kind, never by its GUID.
-  for (const n of d.nodes) {
+  for (const n of d.nodes.filter((x) => svg.includes(`data-node-id="${x.id}"`))) {
     const head = svg.slice(svg.indexOf(`data-node-id="${n.id}"`), svg.indexOf('</title>', svg.indexOf(`data-node-id="${n.id}"`)));
     assert.doesNotMatch(head.replace(`data-node-id="${n.id}"`, ''), /[0-9a-f]{8}-[0-9a-f]{4}-/, n.id);
   }

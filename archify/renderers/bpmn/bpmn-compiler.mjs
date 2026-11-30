@@ -2,6 +2,7 @@
 // No layout and no coordinate transform; the viewBox is fitted around the content.
 import { esc, renderDefinitions } from '../shared/utils.mjs';
 import {
+  animateAttr,
   focusEdgeAttrs,
   focusNodeAttrs,
   focusNodeTitle,
@@ -110,14 +111,34 @@ function renderLabel(node, warnings) {
   return textLines(fit, centre(area), 'data-node-label="" class="t-primary"');
 }
 
-function renderNode(node, locale, warnings) {
+// Flows the viewer's ambient trace runs along; data links and annotations stay still.
+const FLOW_KINDS = new Set(['sequence', 'message']);
+
+// Breadth-first order from the elements nothing flows into (the start events), so the
+// trace enters each element in process order and splits at every gateway.
+function flowSteps(edges) {
+  const flows = edges.filter((e) => FLOW_KINDS.has(e.kind));
+  const targets = new Set(flows.map((e) => e.to));
+  const steps = new Map();
+  const queue = [];
+  const visit = (id, step) => { if (!steps.has(id)) { steps.set(id, step); queue.push(id); } };
+  for (const e of flows) if (!targets.has(e.from)) visit(e.from, 0);
+  for (let i = 0; i < queue.length; i += 1) {
+    for (const e of flows) if (e.from === queue[i]) visit(e.to, steps.get(queue[i]) + 1);
+  }
+  // A loop nothing enters still animates, from the start of the cycle.
+  for (const e of flows) { visit(e.from, 0); visit(e.to, 0); }
+  return steps;
+}
+
+function renderNode(node, locale, warnings, motion) {
   const label = node.label?.trim() ? node.label : kindName(node);
   const drilldowns = resolveNodeDrilldowns(node);
   const passport = { kind: node.kind, drilldowns };
   const mark = drilldowns.length ? `\n          ${renderDrilldownMark(node)}` : '';
   return wrapSingleChildAnchor(`        <g ${focusNodeAttrs(node.id, label, passport, locale)} data-bpmn-kind="${esc(node.kind)}">
           ${focusNodeTitle(label, passport)}
-          ${shapeFor(node)}
+          ${motion.steps.has(node.id) ? `<g${animateAttr(motion.meta, 'node', motion.steps.get(node.id))}>${shapeFor(node)}</g>` : shapeFor(node)}
           ${renderLabel(node, warnings)}${mark}
         </g>`, drilldowns);
 }
@@ -212,9 +233,19 @@ const EDGE_STYLE = {
   dataAssociation: { cls: 'a-default', dash: '2 3', head: 'open' },
 };
 
+// With pools present only the process itself is drawn: an element outside every pool and lane
+// (a legend, a title block, sample shapes) is left out unless an edge links it to one inside.
+function processNodes(nodes, containers, edges) {
+  if (!containers.length) return nodes;
+  const within = (n) => { const [x, y] = centre(n); return containers.some((b) => x >= b.x && x <= b.x + b.width && y >= b.y && y <= b.y + b.height); };
+  const inside = new Set([...containers.map((b) => b.id), ...nodes.filter(within).map((n) => n.id)]);
+  const linked = new Set(edges.flatMap((e) => (inside.has(e.from) ? [e.to] : inside.has(e.to) ? [e.from] : [])));
+  return nodes.filter((n) => inside.has(n.id) || linked.has(n.id));
+}
+
 export function compileBpmn({ diagram }) {
   const meta = diagram.meta ?? {};
-  const nodes = diagram.nodes ?? [];
+  let nodes = diagram.nodes ?? [];
   const pools = diagram.pools ?? [];
   const lanes = diagram.lanes ?? [];
   const milestones = diagram.milestones ?? [];
@@ -228,13 +259,18 @@ export function compileBpmn({ diagram }) {
     ...nodes.filter((n) => n.attachedTo !== undefined && !nodeById.has(n.attachedTo)).map((n) => `Event "${n.id}" is attached to "${n.attachedTo}", which is not declared.`),
   ];
   if (problems.length) throwDiagnosticProblems('BPMN validation failed', problems, { code: 'bpmn/broken-reference', subject: { diagramType: 'bpmn' } });
+  const shown = processNodes(nodes, [...pools, ...lanes], edges);
+  const hidden = new Set(nodes.filter((n) => !shown.includes(n)).map((n) => n.id));
+  if (hidden.size) nodes = shown;
 
   // Edge endpoints may be nodes or containers (a message flow can end on a pool).
   const endpoint = new Map([...pools, ...lanes].map((b) => [b.id, { box: b, kind: 'rect' }]));
   for (const n of nodes) endpoint.set(n.id, { box: n, kind: outlineKind(n) });
 
+  const motion = { meta, steps: flowSteps(edges) };
   const routed = [];
   for (const edge of edges) {
+    if (hidden.has(edge.from) || hidden.has(edge.to)) continue;
     const from = endpoint.get(edge.from), to = endpoint.get(edge.to);
     if (!from || !to) {
       warnings.push({ code: 'bad-edge', message: `Edge "${edge.id}" names a missing endpoint ("${!from ? edge.from : edge.to}") and was not drawn.`, elementId: edge.id });
@@ -256,8 +292,12 @@ export function compileBpmn({ diagram }) {
   const renderEdge = ({ edge, points }, index) => {
     const style = EDGE_STYLE[edge.kind] ?? EDGE_STYLE.sequence;
     const dash = style.dash ? ` stroke-dasharray="${style.dash}"` : '';
+    // The relay reads the endpoints from the animated path itself.
+    const trace = FLOW_KINDS.has(edge.kind)
+      ? ` data-composition-edge-from="${esc(edge.from)}" data-composition-edge-to="${esc(edge.to)}"${animateAttr(meta, 'edge', motion.steps.get(edge.from))}`
+      : '';
     return `        <g ${focusEdgeAttrs(edge.from, edge.to, edge.label, index, edge.id)} data-bpmn-edge="${esc(edge.kind)}">
-          <path d="${roundedPath(points)}" class="${style.cls}" stroke-width="1.5"${dash} fill="none"/>
+          <path d="${roundedPath(points)}" class="${style.cls}"${trace} stroke-width="1.5"${dash} fill="none"/>
           ${startMark(points, edge)}${style.head ? headAt(points, style.head) : ''}
         </g>`;
   };
@@ -279,7 +319,7 @@ export function compileBpmn({ diagram }) {
     const band = own.length ? Math.min(...own.map((l) => l.x - pool.x)) : 0;
     return { band: band >= 12 ? band : BAND, divider: !own.length };
   };
-  const svg = `      <svg viewBox="${viewBox.join(' ')}" ${svgRootAttrs(meta)} data-diagram-type="bpmn" data-bpmn-ui="">
+  const svg = `      <svg viewBox="${viewBox.join(' ')}" ${svgRootAttrs(meta)} data-diagram-type="bpmn" data-bpmn-ui="" data-node-outline="off">
 ${svgAccessibleText(meta, 'bpmn')}
 ${renderDefinitions()}
         <style>
@@ -293,10 +333,10 @@ ${renderDefinitions()}
 ${layer('Pools', pools.map((p) => renderContainer(p, 'pool', poolStyle(p))).join('\n'))}
 ${layer('Lanes', lanes.map((l) => renderContainer(l, 'lane')).join('\n'))}
 ${layer('Milestones', milestones.map(renderMilestone).join('\n'))}
-${layer('Groups', nodes.filter(isGroup).map((n) => renderNode(n, locale, warnings)).join('\n'))}
+${layer('Groups', nodes.filter(isGroup).map((n) => renderNode(n, locale, warnings, motion)).join('\n'))}
 ${layer('Edges', routed.map(renderEdge).join('\n'))}
-${layer('Nodes', nodes.filter((n) => !isGroup(n) && !isBoundary(n)).map((n) => renderNode(n, locale, warnings)).join('\n'))}
-${layer('Boundary events', nodes.filter(isBoundary).map((n) => renderNode(n, locale, warnings)).join('\n'))}
+${layer('Nodes', nodes.filter((n) => !isGroup(n) && !isBoundary(n)).map((n) => renderNode(n, locale, warnings, motion)).join('\n'))}
+${layer('Boundary events', nodes.filter(isBoundary).map((n) => renderNode(n, locale, warnings, motion)).join('\n'))}
 ${layer('Edge labels', routed.map(({ edge, points }) => edgeLabel(edge, points)).filter(Boolean).join('\n'))}
       </svg>`;
 

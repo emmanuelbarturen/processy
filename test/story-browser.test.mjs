@@ -54,7 +54,7 @@ test('attachment preserves localized native state labels and localizes the Story
   const navigate=async file=>{const loaded=browser.cdp.waitFor('Page.loadEventFired',session);await send('Page.navigate',{url:pathToFileURL(file).href});await loaded;};
   const locales=[['zh-CN','讲解','切换视图：'],['zh-TW','講解','切換檢視：'],['es','Recorrido','Cambiar vista: '],['ko','해설','보기 전환: '],['ar','الشرح','تبديل العرض: '],['en','Story','Switch view: '],['fr','Story','Switch view: ']];
   for(const [locale,storyLabel,switchPrefix] of locales){
-    const model=JSON.parse(fs.readFileSync(path.join(skill,'examples/agent-tool-call.workflow.json'),'utf8'));model.meta.locale=locale;
+    const model=JSON.parse(fs.readFileSync(path.join(skill,'examples/agent-tool-call.workflow.json'),'utf8'));model.meta.locale=locale;model.meta.visual_preset='classic';
     if(locale==='fr')model.meta.translations={'viewer.motion.live':'Animé','viewer.motion.still':'Fixe'};
     const input=path.join(dir,locale+'.json'),source=path.join(dir,locale+'.html'),brief=path.join(dir,locale+'-brief.json'),output=path.join(dir,locale+'-story.html'),cli=path.join(skill,'bin/archify.mjs');
     fs.writeFileSync(input,JSON.stringify(model));execFileSync(process.execPath,[cli,'render','workflow',input,source],{stdio:'pipe'});
@@ -189,7 +189,7 @@ test('a public story attaches once, follows native appearance and retains source
   await evaluate('document.querySelector("#btn-motion").click()');
   assert.equal(await evaluate('localStorage.getItem("archify-motion")'),'live','clicking from Story to Live saves the preference');
   await evaluate('new Promise(resolve=>requestAnimationFrame(resolve))',true);await evaluate('document.querySelector("#btn-motion").click()');
-  assert.equal(await evaluate('localStorage.getItem("archify-motion")'),null,'clicking Still clears the saved Live preference');
+  assert.equal(await evaluate('localStorage.getItem("archify-motion")'),'still','clicking Still saves the Still preference');
   const reloaded=browser.cdp.waitFor('Page.loadEventFired',session);await send('Page.reload');await reloaded;
   assert.equal(await evaluate('Archify.motionGovernor.mode()'),'still','the reader selection survives reload');
   const longLoaded=browser.cdp.waitFor('Page.loadEventFired',session);await send('Page.navigate',{url:pathToFileURL(longOutput).href});await longLoaded;
