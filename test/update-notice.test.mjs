@@ -16,6 +16,9 @@ import {
   updateNoticeFromResult,
 } from '../archify/bin/update-notice.mjs';
 
+// Processy ships with update checks off; these suites exercise the checker itself.
+process.env.ARCHIFY_UPDATE_CHECK_DISABLED ??= '0';
+
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
 const cli = path.join(skillRoot, 'bin', 'archify.mjs');
 const example = path.join(skillRoot, 'examples', 'checkout-ledger.architecture.json');
@@ -64,6 +67,7 @@ function updateEnv(testFixture, extra = {}) {
   for (const key of ['ARCHIFY_UPDATE_CHECK_DISABLED', 'ARCHIFY_UPDATE_NOTICE_DISABLED', 'ARCHIFY_DELIVERY_UPDATE_NOTICE']) {
     if (!Object.hasOwn(extra, key)) delete env[key];
   }
+  env.ARCHIFY_UPDATE_CHECK_DISABLED ??= '0';
   return env;
 }
 

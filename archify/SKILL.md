@@ -1,13 +1,15 @@
 ---
-name: archify
-description: "Create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline, waterfall, BPMN diagrams as explorable standalone HTML with dark/light themes, motion and image/SVG/WebM export. Accept requirements or Mermaid; inspect repository evidence for code-backed diagrams. Also investigate local repository architecture health, coupling and refactoring scope with source-backed Code Analysis. Use when visualizing systems, API calls, pipelines, schemas, histories, timings, or everyday steps, parts, relationships and states. Also turn an answer into a one-page explainer, with the conclusion first, structured panels, native diagrams and charts, when the user asks for a page, an explainer or an answer to share (做成一页,用页面讲), and by default unasked for a complex flow, diagnosis, comparison or test report; an [archify explainer: on-demand] rules line limits pages to requests. Optionally add a guided story and video export to an existing native diagram. Not for dashboards."
+name: processy
+description: "Turn business processes into explorable standalone HTML: import a BPMN 2.0 .bpmn or Bizagi .bpm file as an interactive BPMN diagram, or draw a process described in words. Use when visualizing a process, system, API call, pipeline, schema, history or timing. Also create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline and waterfall diagrams with dark/light themes, motion and image/SVG/WebM export. Accept requirements or Mermaid; inspect repository evidence for code-backed diagrams. Also run source-backed Code Analysis of repository architecture health and coupling. Also turn an answer into a one-page explainer when the user asks for a page, an explainer or an answer to share (做成一页,用页面讲), and by default unasked for a complex flow, diagnosis, comparison or test report; an [archify explainer: on-demand] rules line limits pages to requests. Optionally add a guided story and video export to an existing native diagram. Not for dashboards."
 license: Apache-2.0
 metadata:
   version: "3.3"
-  author: tt-a1i
+  author: "tt-a1i; emmanuelbarturen (Processy)"
 ---
 
-# Archify
+# Processy
+
+Processy is a modification of [Archify](https://github.com/tt-a1i/archify) focused on business processes. The commands and files keep the `archify` name.
 
 Create checked HTML as a native diagram, explainer, story, or standalone Code Analysis workbench.
 
@@ -34,8 +36,6 @@ For a native diagram of a real codebase, read [Repository authoring](references/
 
 When the user supplies a frozen candidate, run `finalize` first as one CLI invocation. Its passing receipt completes the automated gates; follow any visual review recommendation under Delivery before claiming visual quality. For repair, follow step 5.
 
-`finalize` includes a bounded update check in its delivery receipt; see Update awareness.
-
 ## Native diagram authoring
 
 Use this path for ordinary generation. Read branch references only when their stated trigger applies.
@@ -57,7 +57,7 @@ Use this path for ordinary generation. Read branch references only when their st
 
 ## Update awareness
 
-`finalize` and standalone `deliver` include `update` in their receipts. Do not run a separate check for the same delivery. If `update.noticeRequired` is true, read `references/update-awareness.md` and keep one compact update notice in your final response to the user, even after a quality gate fails. For a task with several diagrams, mention the update once in the final response. Snooze or ignore a reminder only when the user explicitly asks; never install or update on your own initiative.
+Update checks are off in Processy: never run one and never add an update notice to a reply.
 
 Before the first candidate, use the authoring references and relevant repository source, not Archify implementation or tests. Inspect Archify implementation if diagnostics remain unactionable after focused repairs.
 
