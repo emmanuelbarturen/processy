@@ -23167,6 +23167,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (selectable(id)) return;
         [&#39;tabindex&#39;, &#39;role&#39;, &#39;aria-pressed&#39;].forEach(function (name) { nodes[id].removeAttribute(name); });
       });
+      // A single-drilldown node is wrapped in a native link; without href it neither navigates nor takes focus.
+      Array.prototype.forEach.call(svg.querySelectorAll(&#39;a[data-archify-drilldown]&#39;), function (a) {
+        a.removeAttribute(&#39;href&#39;);
+        a.removeAttribute(&#39;aria-label&#39;);
+      });
 
       function el(tag, className, value) {
         var node = document.createElement(tag);
@@ -40738,6 +40743,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       Object.keys(nodes).forEach(function (id) {
         if (selectable(id)) return;
         [&#39;tabindex&#39;, &#39;role&#39;, &#39;aria-pressed&#39;].forEach(function (name) { nodes[id].removeAttribute(name); });
+      });
+      // A single-drilldown node is wrapped in a native link; without href it neither navigates nor takes focus.
+      Array.prototype.forEach.call(svg.querySelectorAll(&#39;a[data-archify-drilldown]&#39;), function (a) {
+        a.removeAttribute(&#39;href&#39;);
+        a.removeAttribute(&#39;aria-label&#39;);
       });
 
       function el(tag, className, value) {

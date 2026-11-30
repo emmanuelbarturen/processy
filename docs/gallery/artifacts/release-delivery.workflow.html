@@ -17106,6 +17106,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (selectable(id)) return;
         ['tabindex', 'role', 'aria-pressed'].forEach(function (name) { nodes[id].removeAttribute(name); });
       });
+      // A single-drilldown node is wrapped in a native link; without href it neither navigates nor takes focus.
+      Array.prototype.forEach.call(svg.querySelectorAll('a[data-archify-drilldown]'), function (a) {
+        a.removeAttribute('href');
+        a.removeAttribute('aria-label');
+      });
 
       function el(tag, className, value) {
         var node = document.createElement(tag);

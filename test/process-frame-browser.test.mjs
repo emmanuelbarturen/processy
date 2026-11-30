@@ -67,6 +67,10 @@ document.body.appendChild(iframe);
       ...example,
       nodes: example.nodes.map((n) => (n.id === 'registrar' ? { ...n, explanation: Array.from({ length: 40 }, (_, i) => `Frase ${i + 1} del texto.`).join(' ') } : n)),
     }, 'width:600px;height:200px'),
+    drill1: writeHost('drill1.html', { preset: 'signal-flow', motion: 'live', theme: 'light' }, {
+      ...example,
+      nodes: example.nodes.map((n) => (n.id === 'registrar' ? { ...n, drilldowns: [{ href: 'child-a.html', label: 'Hijo A' }] } : n)),
+    }),
     drill: writeHost('drill.html', { preset: 'signal-flow', motion: 'live', theme: 'light' }, {
       ...example,
       nodes: example.nodes.map((n) => (n.id === 'registrar' ? { ...n, drilldowns: [{ href: 'child-a.html', label: 'Hijo A' }, { href: 'child-b.html', label: 'Hijo B' }] } : n)),
@@ -503,4 +507,20 @@ test('frame: double-clicking a step with drilldowns stays in the frame', options
   await host(`new Promise((r) => setTimeout(r, 300))`);
   assert.equal(await frame(`location.href`), 'about:srcdoc');
   assert.equal(await frame(`Archify.processFrame.selected()`), T);
+});
+
+test('frame: a step with one drilldown opens the card on click and Enter and never navigates', options, async () => {
+  ctx = await openHost('drill1');
+  assert.equal(await frame(`document.querySelectorAll('a[data-archify-drilldown]').length`), 1);
+  await click(T);
+  assert.equal(await frame(`location.href`), 'about:srcdoc');
+  assert.equal(await frame(`Archify.processFrame.selected()`), T);
+  await frame(`Archify.processFrame.select(null)`);
+  // The anchor around the step is no tab stop of its own.
+  assert.equal(await frame(`(() => { const a = document.querySelector('a[data-archify-drilldown]'); a.focus(); return document.activeElement === a; })()`), false);
+  await frame(`document.querySelector('g[data-node-id="${T}"]').focus()`);
+  for (const type of ['keyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) });
+  await wait();
+  assert.equal(await frame(`location.href`), 'about:srcdoc');
+  assert.equal(await isOpen(), true);
 });
