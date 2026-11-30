@@ -318,6 +318,14 @@
           "sources": {
             "$ref": "common.schema.json#/$defs/sourceReferences"
           },
+          "shape": {
+            "enum": [
+              "card",
+              "decision",
+              "start",
+              "end"
+            ]
+          },
           "width": {
             "type": "number",
             "minimum": 32

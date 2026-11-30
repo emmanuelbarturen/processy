@@ -160,6 +160,7 @@ a verified migration-to-v2 repair; v1 never falls through to adaptive layout.
 | Explicit viewBox | containment capacity; too-small input reports exact `requiredViewBox` and contributors |
 | Lane measurement | A same-column vertical stack (two or more distinct `yOffset` values) opts an implicit, unpinned workflow into per-lane measurement. Explicit `meta.viewBox`, `via`, `labelAt`, `channelX`, or `channelY`, and workflows without a stack retain shared-height v2 geometry for compatibility. |
 | Automatic vertical chain | In one lane and column, a single directed chain with no canvas or route controls can omit every `yOffset`. Layout follows edge order and measures each gap. |
+| Node shapes | Optional `node.shape`: `card` (default), `decision`, `start`, `end`. Omitted sizes default to 104×64 for `decision` and 44×44 for `start`/`end`, placed as if authored. A decision is an empty diamond with its question inside; start/end are circles with the label below. Their `sublabel` and `tag` stay in the node detail and are not drawn. Arrow end points are clipped to the outline after routing. v1 documents reject any shape other than `card`. See `examples/purchase-approval.workflow.json`. |
 
 Unpinned v2 drafts reserve 32px between overlapping same-lane nodes for routes,
 and omitted node widths may grow from 92px to 200px to fit their text. Documents

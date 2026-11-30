@@ -21,6 +21,8 @@ import {
   withDiagnosticRecordingSuppressed,
 } from '../shared/diagnostics.mjs';
 import { validateSchema } from '../shared/validator.mjs';
+import { clipToOutline, eventShape, gatewayShape } from '../bpmn/bpmn-shapes.mjs';
+import { fitLabel } from '../bpmn/bpmn-text.mjs';
 import {
   legendFootprint,
   measureLegend,
@@ -806,6 +808,25 @@ function compareWorkflowEdges(left, right) {
     || stableCompare(stableValueKey(left), stableValueKey(right));
 }
 
+// Node shapes (schema v2): default box and the outline arrows are clipped to.
+const NODE_SHAPES = {
+  decision: { width: 104, height: 64, outline: 'diamond' },
+  start: { width: 44, height: 44, outline: 'ellipse' },
+  end: { width: 44, height: 44, outline: 'ellipse' },
+};
+
+// Placement sees a shape's default size as if the author had written it.
+function withShapeSizes(workflow) {
+  if (workflow?.schema_version !== 2 || !asArray(workflow.nodes).some((node) => NODE_SHAPES[node?.shape])) return workflow;
+  return {
+    ...workflow,
+    nodes: workflow.nodes.map((node) => {
+      const shape = NODE_SHAPES[node?.shape];
+      return shape ? { width: shape.width, height: shape.height, ...node } : node;
+    }),
+  };
+}
+
 function canonicalReadableWorkflow(workflow, widthOverrides) {
   if (workflow.schema_version !== 2) return workflow;
   for (const node of asArray(workflow.nodes)) {
@@ -1157,6 +1178,7 @@ function measureWorkflowNodes(workflow, layout, laneGeometry) {
 
 function workflowNodeTextProblems(node, nodeTextFit) {
   const problems = [];
+  if (NODE_SHAPES[node.shape]) return problems; // shapes fit their label themselves
   const estLabelW = textUnits(node.label) * 6.8;
   if (estLabelW > node.width + 6) {
     problems.push(`Label "${node.label}" (~${Math.round(estLabelW)}px) is wider than component "${node.id}" (${node.width}px) — shorten the label or increase node.width.`);
@@ -1517,9 +1539,9 @@ function compileWorkflowInternal({
   }
   const resolvedQualityProfile = qualityProfile || inputWorkflow.meta?.quality_profile;
   const authoredQualityProfile = inputWorkflow.meta?.quality_profile;
-  const qualityResolvedWorkflow = resolvedQualityProfile && resolvedQualityProfile !== inputWorkflow.meta?.quality_profile
+  const qualityResolvedWorkflow = withShapeSizes(resolvedQualityProfile && resolvedQualityProfile !== inputWorkflow.meta?.quality_profile
     ? { ...inputWorkflow, meta: { ...inputWorkflow.meta, quality_profile: resolvedQualityProfile } }
-    : inputWorkflow;
+    : inputWorkflow);
   let inputDiagnostics = [];
   try {
     validateSchema('workflow', qualityResolvedWorkflow);
@@ -2889,6 +2911,9 @@ function validateWorkflow() {
   }
 
   for (const node of nodes.values()) {
+    if (workflow.schema_version !== 2 && node.shape !== undefined && node.shape !== 'card') {
+      problems.push(`Node "${node.id}" uses shape "${node.shape}": use schema_version 2 for shapes.`);
+    }
     if (!laneIds.has(node.lane)) {
       problems.push(`Node "${node.id}" uses unknown lane "${node.lane}".`);
       continue;
@@ -5607,7 +5632,7 @@ function validateReadableNodeText() {
   const diagnostics = [];
   const minimum = readableSublabelMinimum();
   for (const node of nodes.values()) {
-    if (!node.sublabel) continue;
+    if (!node.sublabel || NODE_SHAPES[node.shape]) continue;
     const maximumCanvasWidth = Math.floor(DESKTOP_READER_DIAGRAM_WIDTH
       * nodeTextFit.sublabelPreferred / MIN_PROJECTED_NODE_TEXT_PX);
     const fontBudgetExceeded = minimum > nodeTextFit.sublabelPreferred;
@@ -5641,7 +5666,65 @@ function validateReadableNodeText() {
   if (diagnostics.length) throwDiagnosticError('Workflow layout validation failed', diagnostics);
 }
 
+// Arrows meet a shaped node on its outline: each end point moves along its own
+// last segment only, after routing, so placement and routing stay untouched.
+function shapedEdgePoints(edge, points) {
+  const from = nodes.get(edge.from);
+  const to = nodes.get(edge.to);
+  const fromOutline = NODE_SHAPES[from?.shape]?.outline;
+  const toOutline = NODE_SHAPES[to?.shape]?.outline;
+  if (!fromOutline && !toOutline) return points;
+  const round = ([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100];
+  const clipped = [...points];
+  if (fromOutline) clipped[0] = round(clipToOutline(fromOutline, from, points[0], points[1]));
+  if (toOutline) clipped[clipped.length - 1] = round(clipToOutline(toOutline, to, points.at(-1), points.at(-2)));
+  return clipped;
+}
+
+// The question is fitted inside the diamond: n lines of height n·lh leave
+// w·(1 − n·lh/h) of width there. Falls back to the inscribed half-size box.
+function diamondLabelFit(node) {
+  const { labelPreferred: preferred, labelMinimum: minimum } = nodeTextFit;
+  const words = String(node.label).trim().split(/\s+/).join(' ');
+  for (let lines = 1; lines <= 3; lines += 1) {
+    const height = lines * preferred * 1.25;
+    const fit = fitLabel({ text: node.label, width: node.width * (1 - height / node.height), height, preferred, minimum });
+    if (!fit.truncated && fit.lines.join(' ') === words) return fit;
+  }
+  return fitLabel({ text: node.label, width: node.width / 2, height: node.height / 2, preferred, minimum });
+}
+
+function renderShapedNode(node) {
+  const box = { x: node.x, y: node.y, width: node.width, height: node.height };
+  const anim = animateAttr(workflow.meta, 'node', nodeStep(node));
+  let outline;
+  let label;
+  if (node.shape === 'decision') {
+    outline = `<polygon points="${node.cx},${node.y} ${node.x + node.width},${node.cy} ${node.cx},${node.y + node.height} ${node.x},${node.cy}" class="c-mask"/>
+          ${gatewayShape(box, 'exclusive', { marker: false }).replace(/\/>$/, `${anim}/>`)}`;
+    const fit = diamondLabelFit(node);
+    const lineHeight = fit.fontSize * 1.25;
+    const top = node.cy - ((fit.lines.length - 1) * lineHeight) / 2 + fit.fontSize * 0.35;
+    const tspans = fit.lines.map((line, index) => `<tspan x="${node.cx}" y="${Math.round((top + index * lineHeight) * 100) / 100}">${esc(line)}</tspan>`).join('');
+    label = `<text data-node-label="" class="t-primary" font-size="${fit.fontSize}" font-weight="600" text-anchor="middle">${tspans}</text>`;
+  } else {
+    outline = `<ellipse cx="${node.cx}" cy="${node.cy}" rx="${node.width / 2}" ry="${node.height / 2}" class="c-mask"/>
+          ${eventShape(box, { position: node.shape }).replace(/\/>$/, `${anim}/>`)}`;
+    label = `<text data-node-label="" x="${node.cx}" y="${node.y + node.height + 10}" class="t-primary" font-size="${nodeTextFit.labelMinimum}" font-weight="600" text-anchor="middle">${esc(node.label)}</text>`;
+  }
+  // sublabel and tag are not drawn; they stay in the node detail (passport).
+  const drilldowns = resolveNodeDrilldowns(node);
+  const passport = { kind: node.type, sublabel: node.sublabel, tag: node.tag, context: nodeContext(node), drilldowns, href: node.href, ...brandMetadataFor(node) };
+  const mark = drilldowns.length ? `\n          ${renderDrilldownMark(node)}` : '';
+  return wrapSingleChildAnchor(`        <g ${focusNodeAttrs(node.id, node.label, passport, workflow.meta.locale)}${changeNodeAttrs(changeReview, node)} data-node-shape="${node.shape}">
+          ${focusNodeTitle(node.label, passport)}
+          ${outline}
+          ${label}${mark}
+        </g>`, drilldowns);
+}
+
 function renderNode(node) {
+  if (NODE_SHAPES[node.shape]) return renderShapedNode(node);
   const fill = componentFill[node.type] || 'c-external';
   const accent = componentText[node.type] || 't-muted';
   const hasSub = node.sublabel != null && node.sublabel !== '';
@@ -5696,10 +5779,11 @@ function roundedWorkflowPath(points) {
 function renderEdgePath(edge, index) {
   const [cls, marker] = arrowClassMap[edge.variant || 'default'] || arrowClassMap.default;
   const routed = pathFor(edge);
+  const points = shapedEdgePoints(edge, routed.points);
   const strokeWidth = workflowEdgeStrokeWidth(edge);
   const routing = independentAutomaticRoute(edge) ? ' data-composition-routing="workflow-v2-auto"' : '';
   const role = workflow.schema_version === 2 ? ` data-edge-role="${esc(edge.role || '')}"` : '';
-  return `        <path ${focusEdgeAttrs(edge.from, edge.to, edge.label, index, edge.id)}${changeEdgeAttrs(changeReview, edge)}${routing}${role} data-composition-points="${routePointsValue(routed.points)}" d="${roundedWorkflowPath(routed.points)}" class="${cls}"${animateAttr(workflow.meta, 'edge', edgeSteps.get(edge))} stroke-width="${strokeWidth}" marker-end="url(#${changeMarkerFor(edge, marker, changeReview)})"/>`;
+  return `        <path ${focusEdgeAttrs(edge.from, edge.to, edge.label, index, edge.id)}${changeEdgeAttrs(changeReview, edge)}${routing}${role} data-composition-points="${routePointsValue(points)}" d="${roundedWorkflowPath(points)}" class="${cls}"${animateAttr(workflow.meta, 'edge', edgeSteps.get(edge))} stroke-width="${strokeWidth}" marker-end="url(#${changeMarkerFor(edge, marker, changeReview)})"/>`;
 }
 
 function renderEdgeLabel(edge, index) {
@@ -5811,7 +5895,7 @@ function measuredPlanReceipt(diagnostics, requiredFrame) {
       id: edge.id ?? null,
       from: edge.from,
       to: edge.to,
-      points: pathCache.get(edge).points.map((point) => [...point]),
+      points: shapedEdgePoints(edge, pathCache.get(edge).points).map((point) => [...point]),
     })),
     labels: workflow.edges.flatMap((edge) => {
       if (!edge.label || !nodes.has(edge.from) || !nodes.has(edge.to)) return [];
