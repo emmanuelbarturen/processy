@@ -1,6 +1,6 @@
 # Diagramas de proceso BPMN en Processy — diseño
 
-Fecha: 2026-11-29 · Estado: pendiente de aprobación
+Fecha: 2026-11-29 · Estado: aprobado
 
 ## Intención
 
@@ -230,7 +230,7 @@ que las salidas "golden" de los otros tipos no cambien. Las comprobaciones
 de calidad de trazado (`check`, `browser-check`) son solo avisos para
 `bpmn`, porque su geometría viene dada y no se puede "reparar".
 
-**Listo significa** (PENDIENTE de confirmar con el usuario): los puntos de
+**Listo significa** (Processy es un fork propio que sigue su camino): los puntos de
 esta sección más `pnpm run test:full` en verde. No incluye el procedimiento
 de publicación de Archify: READMEs traducidos, sitio web, galería, guía,
 `llms.txt`, ni el requisito de acordar el cambio con los mantenedores de
