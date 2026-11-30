@@ -39,6 +39,10 @@
       var labels = Object.create(null);
       var listeners = [];
 
+      // Rethrows outside the current call: the caller keeps going and the error still reaches the console.
+      function report(error) {
+        setTimeout(function () { throw error; });
+      }
       function isPlain(value) {
         return Object.prototype.toString.call(value) === '[object Object]';
       }
@@ -143,7 +147,7 @@
         clear();
         Object.keys(current.nodes).forEach(function (id) { paintNode(id, current.nodes[id]); });
         listeners.forEach(function (fn) {
-          try { fn(state()); } catch (_) {}
+          try { fn(state()); } catch (error) { report(error); }
         });
       }
 
@@ -171,7 +175,7 @@
       function emit(type, data) {
         var message = { channel: CHANNEL, type: type };
         if (data) Object.keys(data).forEach(function (key) { message[key] = data[key]; });
-        try { window.parent.postMessage(message, '*'); } catch (_) {}
+        try { window.parent.postMessage(message, '*'); } catch (error) { report(error); }
       }
 
       window.addEventListener('message', function (event) {

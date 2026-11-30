@@ -688,13 +688,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     /* The heartbeat and arrival pulse follow only the system setting, not Live/Still. */
     @media (prefers-reduced-motion: no-preference) {
-      html[data-frame] svg [data-frame-here="live"] [class*="c-"]:not(.c-mask) { animation: frame-heartbeat 1.6s ease-in-out infinite; }
       html[data-frame] svg .frame-pulse { visibility: visible; animation: frame-pulse 1.8s linear infinite; }
     }
+    /* The heartbeat adds to each shape's own stroke width, so a thick end-event border never thins. */
+    @supports (animation-composition: add) {
+      @media (prefers-reduced-motion: no-preference) {
+        html[data-frame] svg [data-frame-here="live"] [class*="c-"]:not(.c-mask) {
+          animation: frame-heartbeat 1.6s ease-in-out infinite;
+          animation-composition: add;
+        }
+      }
+    }
     @keyframes frame-heartbeat {
-      0%, 40%, 100% { stroke-width: 1.5px; }
-      10% { stroke-width: 3.5px; }
-      25% { stroke-width: 2.75px; }
+      0%, 40%, 100% { stroke-width: 0; }
+      10% { stroke-width: 2px; }
+      25% { stroke-width: 1.25px; }
     }
     @keyframes frame-pulse {
       to { stroke-dashoffset: 0; }
@@ -17066,6 +17074,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       var labels = Object.create(null);
       var listeners = [];
 
+      // Rethrows outside the current call: the caller keeps going and the error still reaches the console.
+      function report(error) {
+        setTimeout(function () { throw error; });
+      }
       function isPlain(value) {
         return Object.prototype.toString.call(value) === '[object Object]';
       }
@@ -17170,7 +17182,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         clear();
         Object.keys(current.nodes).forEach(function (id) { paintNode(id, current.nodes[id]); });
         listeners.forEach(function (fn) {
-          try { fn(state()); } catch (_) {}
+          try { fn(state()); } catch (error) { report(error); }
         });
       }
 
@@ -17198,7 +17210,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function emit(type, data) {
         var message = { channel: CHANNEL, type: type };
         if (data) Object.keys(data).forEach(function (key) { message[key] = data[key]; });
-        try { window.parent.postMessage(message, '*'); } catch (_) {}
+        try { window.parent.postMessage(message, '*'); } catch (error) { report(error); }
       }
 
       window.addEventListener('message', function (event) {

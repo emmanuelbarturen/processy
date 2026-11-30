@@ -239,3 +239,41 @@ test('frame: the heartbeat and arrival pulse run in still mode too', options, as
   assert.ok(await run(`document.querySelector('g[data-node-id="${A}"]').getAnimations({ subtree: true }).length > 0`));
   assert.ok(await run(`document.querySelector('.frame-pulse').getAnimations().length > 0`));
 });
+
+test('frame: the heartbeat adds to each shape\'s own stroke width and never thins it', options, async () => {
+  const { run } = await open();
+  await post({ type: 'state', nodes: { [C]: { tone: 'done', here: 'Terminó' }, [A]: { tone: 'agent', here: 'Aquí' } } });
+  const widths = await run(`[${JSON.stringify(C)}, ${JSON.stringify(A)}].map((id) => {
+    const shape = document.querySelector('g[data-node-id="' + id + '"] [class*="c-"]:not(.c-mask)');
+    const beat = shape.getAnimations().find((a) => a.animationName === 'frame-heartbeat');
+    beat.pause();
+    const seen = [0, 80, 160, 300, 400, 640, 900, 1200, 1599].map((t) => { beat.currentTime = t; return parseFloat(getComputedStyle(shape).strokeWidth); });
+    beat.play();
+    return { authored: parseFloat(shape.getAttribute('stroke-width')), min: Math.min(...seen), max: Math.max(...seen) };
+  })`);
+  assert.equal(widths[0].authored, 3);
+  for (const w of widths) {
+    assert.ok(w.min >= w.authored, JSON.stringify(w));
+    assert.ok(w.max > w.authored, JSON.stringify(w));
+  }
+});
+
+test('frame: listener and emit errors are reported without stopping the repaint or later listeners', options, async () => {
+  const { run } = await open();
+  const seen = await run(`new Promise((resolve) => {
+    const seen = { errors: [], later: 0 };
+    addEventListener('error', (e) => { seen.errors.push(e.message); e.preventDefault(); });
+    let once = true;
+    Archify.processFrame.onState(() => { if (once) { once = false; throw new Error('listener boom'); } });
+    Archify.processFrame.onState(() => { seen.later += 1; });
+    Archify.processFrame.receive({ channel: 'processy-frame', type: 'state', nodes: { ${JSON.stringify(A)}: { tone: 'overdue' } } });
+    seen.tone = document.querySelector('g[data-node-id="${A}"]').dataset.frameTone;
+    Archify.processFrame.emit('probe', { notCloneable: () => 1 });
+    setTimeout(() => resolve(seen), 50);
+  })`);
+  assert.equal(seen.tone, 'overdue');
+  assert.equal(seen.later, 1);
+  assert.equal(seen.errors.length, 2, JSON.stringify(seen.errors));
+  assert.match(seen.errors[0], /listener boom/);
+  assert.match(seen.errors[1], /could not be cloned/);
+});
