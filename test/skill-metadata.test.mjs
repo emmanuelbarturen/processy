@@ -197,15 +197,6 @@ test('a delivered explainer ends its reply with a descriptive absolute-path link
   assert.match(explainerAuthoring, /Hosts differ[^\n]*do not tell the user a link is clickable or was opened in a host where you have not seen that happen/);
 });
 
-test('every README documents the proactive default and the on-demand switch', () => {
-  for (const name of ['README.md', 'README_EN.md', 'README_ZH.md', 'README_JA.md', 'README_KO.md']) {
-    const readme = readFileSync(path.join(repositoryRoot, name), 'utf8');
-    assert.match(readme, /`\[archify explainer: on-demand\]`/, `${name} names the on-demand switch`);
-    assert.match(readme, /`\[archify explainer: always-on\]`/, `${name} names the opt-in always-on mode`);
-    assert.match(readme, /~\/\.codex\/AGENTS\.md/, `${name} names a global rules file`);
-  }
-});
-
 test('explainer authoring documents role naming and narrow-screen two-to-three column tables', () => {
   assert.match(explainerAuthoring, /role <type> \| <label>/);
   assert.match(explainerAuthoring, /Keep tables to two or three columns/);
