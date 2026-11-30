@@ -36,3 +36,12 @@ test('update checks are off unless explicitly enabled', async () => {
 test('SKILL.md does not ask the agent to show update notices', () => {
   assert.doesNotMatch(skill, /update\.noticeRequired/);
 });
+
+test('the skill sends a described business process to bpmn auto layout', () => {
+  const skill = readFileSync(path.join(root, 'archify/SKILL.md'), 'utf8');
+  const readme = readFileSync(path.join(root, 'archify/renderers/bpmn/README.md'), 'utf8');
+  assert.match(skill, /"layout": "auto"/);
+  assert.doesNotMatch(skill, /is not written by hand/);
+  assert.match(readme, /"layout": "auto"/);
+  assert.doesNotMatch(readme, /Do not write a `bpmn` file by hand/);
+});
