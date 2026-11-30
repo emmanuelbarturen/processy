@@ -8,7 +8,8 @@ const u16 = (b, o) => b.readUInt16LE(o);
 const u32 = (b, o) => b.readUInt32LE(o);
 
 // Entry names are only Map keys; nothing here ever touches the filesystem.
-export function readZip(buffer, { maxEntries = 2000, maxEntryBytes = 20 * 2 ** 20, maxTotalBytes = 200 * 2 ** 20 } = {}) {
+// `usage`, when given, receives the entries counted and bytes inflated, so nested zips can share one budget.
+export function readZip(buffer, { maxEntries = 2000, maxEntryBytes = 20 * 2 ** 20, maxTotalBytes = 200 * 2 ** 20 } = {}, usage = {}) {
   if (!Buffer.isBuffer(buffer) || buffer.length < 22 || u32(buffer, 0) !== 0x04034b50) throw new ImportError('not-a-zip', 'Not a zip file.');
   let eocd = -1;
   for (let i = buffer.length - 22; i >= Math.max(0, buffer.length - 22 - 0xffff); i--) {
@@ -55,5 +56,6 @@ export function readZip(buffer, { maxEntries = 2000, maxEntryBytes = 20 * 2 ** 2
     if (total > maxTotalBytes) throw new ImportError('zip-too-large', `Zip contents exceed ${maxTotalBytes} bytes.`);
     out.set(name, Buffer.from(data));
   }
+  Object.assign(usage, { entries: count, bytes: total });
   return out;
 }

@@ -68,6 +68,16 @@ test('bpmn-xml: a drawn data input association ends on its activity, not on the 
   assert.deepEqual(warnings.map((w) => w.code), ['unknown-element']);
 });
 
+test('bpmn-xml: a data store reference without a name shows the name of its store, as Bizagi draws it', () => {
+  const text = addShapes(CAMUNDA
+    .replace('<bpmn:process ', '<bpmn:dataStore id="DS_1" name="Orders DB" /><bpmn:process ')
+    .replace('<bpmn:startEvent ', '<bpmn:dataStoreReference id="DSR_1" dataStoreRef="DS_1" /><bpmn:startEvent '),
+  shapeXml('DSR_1', 260, 20, 50, 50));
+  const { diagrams, warnings } = importBpmnXml(text, { fileName: 'camunda-style.bpmn' });
+  assert.equal(diagrams[0].document.nodes.find((n) => n.id === 'DSR_1').label, 'Orders DB');
+  assert.deepEqual(warnings.map((w) => w.code), ['unknown-element']);
+});
+
 test('bpmn-xml: a boundary event whose host is not drawn becomes a free event, and the document still renders', async () => {
   const { compileBpmn } = await import('../archify/renderers/bpmn/bpmn-compiler.mjs');
   const text = CAMUNDA.replace(/<bpmndi:BPMNShape id="Task_review_di"[\s\S]*?<\/bpmndi:BPMNShape>/, '');
