@@ -518,6 +518,7 @@
   "legend.timeline.action": "대응",
   "legend.timeline.recovery": "복구",
   "diagram.description.waterfall": "Archify로 생성한 실행 워터폴입니다.",
+  "diagram.description.bpmn": "Archify로 생성한 BPMN 프로세스 다이어그램입니다.",
   "waterfall.evidence.measured": "측정된 시간",
   "waterfall.evidence.illustrative": "예시 시간",
   "waterfall.wall": "전체 경과 {duration}",

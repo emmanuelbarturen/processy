@@ -93,7 +93,13 @@
       "width": 40,
       "height": 40,
       "gatewayType": "exclusive",
-      "label": "¿Presupuesto?"
+      "label": "¿Presupuesto?",
+      "labelBox": {
+        "x": 355,
+        "y": 106,
+        "width": 90,
+        "height": 20
+      }
     },
     {
       "id": "aprobar",
@@ -226,7 +232,13 @@
       "y": 60,
       "width": 40,
       "height": 40,
-      "label": "Solicitud"
+      "label": "Solicitud",
+      "labelBox": {
+        "x": 284,
+        "y": 70,
+        "width": 70,
+        "height": 20
+      }
     },
     {
       "id": "erp",

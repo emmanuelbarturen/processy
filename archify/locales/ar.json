@@ -518,6 +518,7 @@
   "legend.timeline.action": "استجابة",
   "legend.timeline.recovery": "تعافٍ",
   "diagram.description.waterfall": "شلالُ تنفيذٍ مُولَّد بـArchify.",
+  "diagram.description.bpmn": "مخطّطُ عمليةٍ بصيغة BPMN مُولَّد بـArchify.",
   "waterfall.evidence.measured": "توقيتٌ مقيس",
   "waterfall.evidence.illustrative": "توقيتٌ توضيحي",
   "waterfall.wall": "الزمنُ الفعلي {duration}",

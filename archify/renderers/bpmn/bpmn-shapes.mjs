@@ -122,7 +122,7 @@ export function genericShape(box) {
 }
 
 export function outlineKind(node) {
-  return node?.type === 'event' ? 'ellipse' : node?.type === 'gateway' ? 'diamond' : 'rect';
+  return node?.kind === 'event' ? 'ellipse' : node?.kind === 'gateway' ? 'diamond' : 'rect';
 }
 
 // Where the segment inside→outside leaves the outline. Works in box-normalised space where every
