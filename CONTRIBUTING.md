@@ -319,6 +319,12 @@ files, then run `pnpm run generate:viewer` from `archify/`; the delivered templa
 is generated and its freshness is checked by `pnpm run test:generated` (also part
 of `test:full`).
 
+A viewer or renderer change that affects the process frame also needs, from the
+repository root, `pnpm run build:embed` (the browser bundle
+`archify/dist/processy-embed.mjs`) and then `node scripts/build-frame-demo.mjs`
+(`examples/process-frame-demo.html`). `pnpm run test:generated` fails with a
+clear message when either is stale.
+
 Published artifacts must be reproducible from tracked content. Use a tracked-only, symlink-safe staging path or explicit allowlist, with negative coverage for untracked files and external symlinks. Test the extracted package outside the repository on the affected advertised hosts.
 
 Review source and focused tests before regenerating artifacts. Regenerate only outputs whose authoritative inputs changed, from the final combined source:

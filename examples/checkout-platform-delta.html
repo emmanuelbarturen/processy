@@ -23077,8 +23077,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
       }
 
-      function clear() {
-        Array.prototype.forEach.call(svg.querySelectorAll(&#39;.frame-detail, .frame-here, .frame-pulse&#39;), function (el) {
+      function clear(again) {
+        Array.prototype.forEach.call(svg.querySelectorAll(again ? &#39;.frame-detail, .frame-here&#39; : &#39;.frame-detail, .frame-here, .frame-pulse&#39;), function (el) {
           el.parentNode.removeChild(el);
         });
         Object.keys(labels).forEach(function (id) {
@@ -23090,7 +23090,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         labels = Object.create(null);
       }
 
-      function paintNode(id, entry) {
+      function paintNode(id, entry, again) {
         var g = nodes[id];
         var box = shapeBox(g);
         labels[id] = g.getAttribute(&#39;aria-label&#39;);
@@ -23128,7 +23128,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           rect.setAttribute(&#39;x&#39;, left);
           rect.setAttribute(&#39;y&#39;, top - 15.5);
           rect.setAttribute(&#39;width&#39;, width);
-          if (!entry.hereStill) (incoming[id] || []).forEach(function (edge) {
+          if (!entry.hereStill &amp;&amp; !again) (incoming[id] || []).forEach(function (edge) {
             var path = edge.querySelector(&#39;path&#39;);
             if (!path) return;
             edge.appendChild(svgEl(&#39;path&#39;, { &#39;class&#39;: &#39;frame-pulse&#39;, d: path.getAttribute(&#39;d&#39;), pathLength: 100, &#39;data-frame-tone&#39;: entry.tone }));
@@ -23142,6 +23142,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         listeners.forEach(function (fn) {
           try { fn(state()); } catch (error) { report(error); }
         });
+      }
+
+      // Geometry is measured at paint time, so a hidden frame or a late font needs the same state laid out again.
+      // It is silent: no listeners, no host message, and the arrival pulse already running is kept.
+      function layout() {
+        clear(true);
+        Object.keys(current.nodes).forEach(function (id) { paintNode(id, current.nodes[id], true); });
       }
 
       function state() {
@@ -23191,7 +23198,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           var title = lane.querySelector(&#39;text&#39;);
           if (!rect || !title) return;
           try { var r = rect.getBBox(); } catch (_) { return; }
-          if (x &gt;= r.x &amp;&amp; x &lt;= r.x + r.width &amp;&amp; y &gt;= r.y &amp;&amp; y &lt;= r.y + r.height) found = title.textContent.trim();
+          if (x &gt;= r.x &amp;&amp; x &lt;= r.x + r.width &amp;&amp; y &gt;= r.y &amp;&amp; y &lt;= r.y + r.height) found = Array.prototype.map.call(title.querySelectorAll(&#39;tspan&#39;), function (t) { return t.textContent.trim(); }).filter(Boolean).join(&#39; &#39;) || title.textContent.trim();
         });
         return found;
       }
@@ -23231,7 +23238,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         else {
           if (!chip) {
             chip = el(&#39;span&#39;, &#39;frame-card-state&#39;);
-            card.insertBefore(chip, card.querySelector(&#39;.frame-card-text, .frame-card-close&#39;));
+            card.insertBefore(chip, card.querySelector(&#39;.frame-card-text, .frame-card-action, .frame-card-close&#39;));
           }
           chip.textContent = words;
           chip.setAttribute(&#39;data-frame-tone&#39;, entry.tone);
@@ -23316,7 +23323,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         event.preventDefault();
         closeCard(true);
       });
-      window.addEventListener(&#39;resize&#39;, function () { if (selectedId) placeCard(); });
+      window.addEventListener(&#39;resize&#39;, function () { layout(); if (selectedId) placeCard(); });
+      // A frame shown after display:none changes size without a reliable window resize.
+      if (window.ResizeObserver) new ResizeObserver(function () { layout(); if (selectedId) placeCard(); }).observe(container);
+      if (document.fonts &amp;&amp; document.fonts.ready) document.fonts.ready.then(layout);
       listeners.push(function () {
         if (!selectedId) return;
         // A new chip or action changes the card&#39;s height, so it is placed again.
@@ -40654,8 +40664,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
       }
 
-      function clear() {
-        Array.prototype.forEach.call(svg.querySelectorAll(&#39;.frame-detail, .frame-here, .frame-pulse&#39;), function (el) {
+      function clear(again) {
+        Array.prototype.forEach.call(svg.querySelectorAll(again ? &#39;.frame-detail, .frame-here&#39; : &#39;.frame-detail, .frame-here, .frame-pulse&#39;), function (el) {
           el.parentNode.removeChild(el);
         });
         Object.keys(labels).forEach(function (id) {
@@ -40667,7 +40677,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         labels = Object.create(null);
       }
 
-      function paintNode(id, entry) {
+      function paintNode(id, entry, again) {
         var g = nodes[id];
         var box = shapeBox(g);
         labels[id] = g.getAttribute(&#39;aria-label&#39;);
@@ -40705,7 +40715,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           rect.setAttribute(&#39;x&#39;, left);
           rect.setAttribute(&#39;y&#39;, top - 15.5);
           rect.setAttribute(&#39;width&#39;, width);
-          if (!entry.hereStill) (incoming[id] || []).forEach(function (edge) {
+          if (!entry.hereStill &amp;&amp; !again) (incoming[id] || []).forEach(function (edge) {
             var path = edge.querySelector(&#39;path&#39;);
             if (!path) return;
             edge.appendChild(svgEl(&#39;path&#39;, { &#39;class&#39;: &#39;frame-pulse&#39;, d: path.getAttribute(&#39;d&#39;), pathLength: 100, &#39;data-frame-tone&#39;: entry.tone }));
@@ -40719,6 +40729,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         listeners.forEach(function (fn) {
           try { fn(state()); } catch (error) { report(error); }
         });
+      }
+
+      // Geometry is measured at paint time, so a hidden frame or a late font needs the same state laid out again.
+      // It is silent: no listeners, no host message, and the arrival pulse already running is kept.
+      function layout() {
+        clear(true);
+        Object.keys(current.nodes).forEach(function (id) { paintNode(id, current.nodes[id], true); });
       }
 
       function state() {
@@ -40768,7 +40785,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           var title = lane.querySelector(&#39;text&#39;);
           if (!rect || !title) return;
           try { var r = rect.getBBox(); } catch (_) { return; }
-          if (x &gt;= r.x &amp;&amp; x &lt;= r.x + r.width &amp;&amp; y &gt;= r.y &amp;&amp; y &lt;= r.y + r.height) found = title.textContent.trim();
+          if (x &gt;= r.x &amp;&amp; x &lt;= r.x + r.width &amp;&amp; y &gt;= r.y &amp;&amp; y &lt;= r.y + r.height) found = Array.prototype.map.call(title.querySelectorAll(&#39;tspan&#39;), function (t) { return t.textContent.trim(); }).filter(Boolean).join(&#39; &#39;) || title.textContent.trim();
         });
         return found;
       }
@@ -40808,7 +40825,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         else {
           if (!chip) {
             chip = el(&#39;span&#39;, &#39;frame-card-state&#39;);
-            card.insertBefore(chip, card.querySelector(&#39;.frame-card-text, .frame-card-close&#39;));
+            card.insertBefore(chip, card.querySelector(&#39;.frame-card-text, .frame-card-action, .frame-card-close&#39;));
           }
           chip.textContent = words;
           chip.setAttribute(&#39;data-frame-tone&#39;, entry.tone);
@@ -40893,7 +40910,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         event.preventDefault();
         closeCard(true);
       });
-      window.addEventListener(&#39;resize&#39;, function () { if (selectedId) placeCard(); });
+      window.addEventListener(&#39;resize&#39;, function () { layout(); if (selectedId) placeCard(); });
+      // A frame shown after display:none changes size without a reliable window resize.
+      if (window.ResizeObserver) new ResizeObserver(function () { layout(); if (selectedId) placeCard(); }).observe(container);
+      if (document.fonts &amp;&amp; document.fonts.ready) document.fonts.ready.then(layout);
       listeners.push(function () {
         if (!selectedId) return;
         // A new chip or action changes the card&#39;s height, so it is placed again.

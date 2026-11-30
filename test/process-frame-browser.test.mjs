@@ -538,3 +538,42 @@ test('demo: the host page drives the frame end to end with the browser bundle', 
   await inFrame(`document.querySelector('g[data-node-id="aprobar"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))`);
   assert.match(await run(`document.getElementById('last-event').textContent`), /select/);
 });
+
+test('frame: a state added to an open action-only card puts the chip before the action', options, async () => {
+  ctx = await openHost();
+  await click(G);
+  await tell({ type: 'state', nodes: { [G]: { tone: 'agent', action: { label: 'Abrir' } } } });
+  await tell({ type: 'state', nodes: { [G]: { tone: 'agent', stateLabel: 'En curso', action: { label: 'Abrir' } } } });
+  const order = await frame(`[...document.getElementById('frame-card').children].map((c) => c.className)`);
+  assert.ok(order.indexOf('frame-card-state') >= 0 && order.indexOf('frame-card-state') < order.indexOf('frame-card-action'), JSON.stringify(order));
+});
+
+test('frame: a lane title wrapped into several lines reads with single spaces in the card', options, async () => {
+  ctx = await openHost();
+  const actor = await frame(`(() => { const g = document.querySelector('g[data-node-id="${T}"]');
+    const lane = [...document.querySelectorAll('g[data-bpmn-lane]')].find((l) => { const r = l.querySelector('rect').getBBox(), b = g.querySelector('[data-animate="node"]').getBBox();
+      return b.x + b.width / 2 >= r.x && b.x + b.width / 2 <= r.x + r.width && b.y + b.height / 2 >= r.y && b.y + b.height / 2 <= r.y + r.height; });
+    const t = lane.querySelector('text'); t.textContent = '';
+    for (const w of ['Equipo de', 'operaciones']) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); s.textContent = w; t.appendChild(s); }
+    Archify.processFrame.receive({ channel: 'processy-frame', type: 'select', id: '${T}' });
+    return document.querySelector('.frame-card-actor').textContent; })()`);
+  assert.equal(actor, 'Equipo de operaciones');
+});
+
+test('frame: a state received while the iframe is hidden is placed when it is shown', options, async () => {
+  ctx = await openHost();
+  await wait(); // let the frame report its first size before it is hidden
+  await host(`document.querySelector('iframe').style.display = 'none'`);
+  await wait();
+  await tell({ type: 'state', nodes: { [T]: { tone: 'agent', detail: '2 en curso', here: 'Aquí' } } });
+  await host(`document.querySelector('iframe').style.display = ''`);
+  await wait();
+  await wait();
+  const geo = await frame(`(() => { const g = document.querySelector('g[data-node-id="${T}"]');
+    const b = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
+    return { shape: b(g.querySelector('[data-animate="node"]')), detail: b(g.querySelector('.frame-detail')), pill: b(g.querySelector('.frame-here rect')),
+      pulses: document.querySelectorAll('.frame-pulse').length }; })()`);
+  assert.ok(geo.detail.t >= geo.shape.b - 1 && geo.detail.t - geo.shape.b < 30, JSON.stringify(geo));
+  assert.ok(geo.pill.b <= geo.shape.t + 1 && geo.shape.t - geo.pill.t < 30, JSON.stringify(geo));
+  assert.equal(geo.pulses, 1);
+});

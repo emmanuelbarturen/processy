@@ -16896,8 +16896,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
       }
 
-      function clear() {
-        Array.prototype.forEach.call(svg.querySelectorAll('.frame-detail, .frame-here, .frame-pulse'), function (el) {
+      function clear(again) {
+        Array.prototype.forEach.call(svg.querySelectorAll(again ? '.frame-detail, .frame-here' : '.frame-detail, .frame-here, .frame-pulse'), function (el) {
           el.parentNode.removeChild(el);
         });
         Object.keys(labels).forEach(function (id) {
@@ -16909,7 +16909,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         labels = Object.create(null);
       }
 
-      function paintNode(id, entry) {
+      function paintNode(id, entry, again) {
         var g = nodes[id];
         var box = shapeBox(g);
         labels[id] = g.getAttribute('aria-label');
@@ -16947,7 +16947,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           rect.setAttribute('x', left);
           rect.setAttribute('y', top - 15.5);
           rect.setAttribute('width', width);
-          if (!entry.hereStill) (incoming[id] || []).forEach(function (edge) {
+          if (!entry.hereStill && !again) (incoming[id] || []).forEach(function (edge) {
             var path = edge.querySelector('path');
             if (!path) return;
             edge.appendChild(svgEl('path', { 'class': 'frame-pulse', d: path.getAttribute('d'), pathLength: 100, 'data-frame-tone': entry.tone }));
@@ -16961,6 +16961,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         listeners.forEach(function (fn) {
           try { fn(state()); } catch (error) { report(error); }
         });
+      }
+
+      // Geometry is measured at paint time, so a hidden frame or a late font needs the same state laid out again.
+      // It is silent: no listeners, no host message, and the arrival pulse already running is kept.
+      function layout() {
+        clear(true);
+        Object.keys(current.nodes).forEach(function (id) { paintNode(id, current.nodes[id], true); });
       }
 
       function state() {
@@ -17010,7 +17017,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           var title = lane.querySelector('text');
           if (!rect || !title) return;
           try { var r = rect.getBBox(); } catch (_) { return; }
-          if (x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height) found = title.textContent.trim();
+          if (x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height) found = Array.prototype.map.call(title.querySelectorAll('tspan'), function (t) { return t.textContent.trim(); }).filter(Boolean).join(' ') || title.textContent.trim();
         });
         return found;
       }
@@ -17050,7 +17057,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         else {
           if (!chip) {
             chip = el('span', 'frame-card-state');
-            card.insertBefore(chip, card.querySelector('.frame-card-text, .frame-card-close'));
+            card.insertBefore(chip, card.querySelector('.frame-card-text, .frame-card-action, .frame-card-close'));
           }
           chip.textContent = words;
           chip.setAttribute('data-frame-tone', entry.tone);
@@ -17135,7 +17142,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         event.preventDefault();
         closeCard(true);
       });
-      window.addEventListener('resize', function () { if (selectedId) placeCard(); });
+      window.addEventListener('resize', function () { layout(); if (selectedId) placeCard(); });
+      // A frame shown after display:none changes size without a reliable window resize.
+      if (window.ResizeObserver) new ResizeObserver(function () { layout(); if (selectedId) placeCard(); }).observe(container);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
       listeners.push(function () {
         if (!selectedId) return;
         // A new chip or action changes the card's height, so it is placed again.
