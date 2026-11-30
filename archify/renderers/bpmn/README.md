@@ -42,8 +42,8 @@ Do not write a `bpmn` file by hand from a description. Use `workflow`.
 ```
 
 Top-level arrays: `pools`, `lanes` (each names its `pool`), `milestones`
-(phase bands: `id`, `label`, box), `nodes`, `edges`, `cards`. Only `meta.title`
-and `nodes` are required. `meta.source` (`format` `bpmn-xml` or `bizagi-bpm`,
+(phase bands: `id`, `label`, box), `nodes`, `edges`, `cards`. Required:
+`schema_version`, `diagram_type`, `meta` (with `title`) and `nodes`. `meta.source` (`format` `bpmn-xml` or `bizagi-bpm`,
 `file`, `diagram`) records where an import came from. `locale`, `translations`,
 `visual_preset` and `feedback_links` work as in the other types.
 
@@ -71,6 +71,10 @@ An edge has `id`, `from`, `to` (node ids) and `kind`: `sequence`, `message`,
 slash and diamond markers on a sequence flow). An edge with a missing endpoint
 or no usable waypoints is drawn straight or skipped, with a `bad-edge` warning.
 
+Layout-quality findings (crossings, label clearance, page height, small
+projected text) are warnings for `bpmn` at every quality profile, so
+`finalize bpmn` delivers an imported model as it is.
+
 The renderer prints `bpmn warning: ...` lines on stderr. `label-truncated`
 means a label did not fit its box and was shortened; the full text stays in the
 element detail.
@@ -86,9 +90,11 @@ archify import bpmn <file.bpmn|file.bpm|dir> <out-dir> [--no-render] [--json]
 - Each diagram becomes `<name>.bpmn.json` and `<name>.html` in `out-dir`, named
   after the diagram (slugified; a repeated name gets `-2`, `-3`), not after the
   source file. `--no-render` writes only the JSON.
-- It is all or nothing, rendering included: if any file fails to import or
-  render, nothing is written. Files already in `out-dir` are never deleted; a
-  re-run overwrites only its own outputs.
+- Everything is imported and rendered into a staging folder inside `out-dir`
+  first, then moved in. If any file fails to import or render, nothing is
+  moved. A failure while moving (rare: for example a folder already named like
+  an output) can leave the files moved before it in place. Files already in
+  `out-dir` are never deleted; a re-run overwrites only its own outputs.
 - A call activity or sub-process that points at another imported diagram gets a
   drilldown link to it. Links resolve across all files of a folder import.
 - `--json` prints `{ ok, files, warnings }`. On failure the exit code is 1 and
@@ -131,6 +137,9 @@ in it: at most 2000 entries, 20 MiB per entry and 200 MiB inflated in total.
 - Lane positions in a Bizagi `.bpmn` export are relative to the pool; they are
   shifted to where Bizagi draws them. The same applies to lanes and phases in
   a `.bpm`.
+- Bizagi stores every drawn data link as a plain association. A Bizagi
+  association with exactly one end on a data object or data store becomes a
+  `dataAssociation`, so it keeps its arrowhead.
 - Phases (`milestones`), the diagram header and formatted text exist only in
   the native `.bpm`. A Bizagi header keeps only the diagram name; author,
   version and logo are not carried over.
