@@ -5,8 +5,8 @@ import { throwDiagnosticProblems } from '../shared/diagnostics.mjs';
 
 const SIZE = { task: [100, 60], subprocess: [100, 60], event: [36, 36], gateway: [40, 40] };
 const COL = 170;        // column pitch
-const ROW = 120;        // row pitch: a 60px shape, its outside label below, and a routing zone on top
-const NODE_CY = 56;     // shape centre inside its row
+const ROW = 124;        // row pitch: a 60px shape, its outside label below, and a routing zone on top
+const NODE_CY = 60;     // shape centre inside its row
 const BAND = 30;        // title band of a pool or a lane
 const PAD = 70;         // from the last band to the first column centre
 const CLOSED = 60;      // height of a participant drawn closed
@@ -15,6 +15,10 @@ const HALF = 50;        // half of the widest shape: where a column gap starts
 const SLOT = 10;        // spacing of parallel vertical runs in a column gap
 const TRACK = 5;        // spacing of parallel horizontal runs in a row's top zone
 const PORT = 16;        // spacing of message flows leaving the same shape
+const CHAR = 6.2;       // width of one character of a flow label
+const LABEL_MAX = 260;  // a column gap grows this far for a label; a longer one overflows
+
+const labelWidth = (e) => (e.label?.trim() ? e.label.length * CHAR : 0);
 
 const seq = (e) => e.kind === 'sequence';
 
@@ -136,7 +140,13 @@ export function placeBpmn(diagram) {
   const anyLanes = lanes.length > 0;
   const left = pools.length ? BAND + (anyLanes ? BAND : 0) : 0;
   const lastCol = Math.max(0, ...col.values());
-  const width = left + PAD + lastCol * COL + PAD;
+  // A column gap widens to hold the label of a flow that starts beside it.
+  const colX = [left + PAD];
+  for (let c = 0; c < lastCol; c++) {
+    const widest = Math.max(0, ...forward.filter((e) => col.get(e.from) === c).map((e) => Math.min(labelWidth(e), LABEL_MAX)));
+    colX.push(colX[c] + COL + Math.max(0, widest + 46 - (COL - 2 * HALF)));
+  }
+  const width = colX[lastCol] + PAD;
   const top = new Map(); // container id -> y of its first row
   const placedPools = [], placedLanes = [];
   let y = 0;
@@ -159,14 +169,14 @@ export function placeBpmn(diagram) {
 
   const placedNodes = nodes.map((n) => {
     const [w, h] = SIZE[n.kind];
-    const cx = left + PAD + col.get(n.id) * COL;
+    const cx = colX[col.get(n.id)];
     const cy = top.get(containerOf(n)) + row.get(n.id) * ROW + NODE_CY;
     return { ...n, x: cx - w / 2, y: cy - h / 2, width: w, height: h };
   });
   // Lanes keep the order they were declared in, whatever pool order they were placed in.
   const laneOrder = new Map(lanes.map((l, i) => [l.id, i]));
   placedLanes.sort((a, b) => laneOrder.get(a.id) - laneOrder.get(b.id));
-  return { pools: placedPools, lanes: placedLanes, nodes: placedNodes, back, col, left };
+  return { pools: placedPools, lanes: placedLanes, nodes: placedNodes, back, col, colX };
 }
 
 // Routing: every flow tries its shapes in order of preference and takes the first that crosses
@@ -180,8 +190,8 @@ function route(diagram, placed, warnings) {
   const cx = (n) => n.x + n.width / 2, cy = (n) => n.y + n.height / 2;
   const colOf = (n) => placed.col.get(n.id);
   const rowTop = (n) => cy(n) - NODE_CY;
-  const gapX = (c, i) => placed.left + PAD + c * COL + HALF + 12 + SLOT * i; // run i in the gap right of column c
-  const trackY = (top, k) => top + 8 + TRACK * k;                            // run k in a row's top zone
+  const gapX = (c, i) => placed.colX[c] + HALF + 12 + SLOT * i; // run i in the gap right of column c
+  const trackY = (top, k) => top + 12 + TRACK * k;                           // run k in a row's top zone
   const SLOTS = [0, 1, 2, 3, 4], TRACKS = [0, 1, 2];
 
   const clean = (points) => points.filter((p, i) => i === 0 || p[0] !== points[i - 1][0] || p[1] !== points[i - 1][1]);
@@ -212,25 +222,26 @@ function route(diagram, placed, warnings) {
     const a = node.get(e.from), b = node.get(e.to);
     const [ax, bx, ay, by] = [a.x + a.width, b.x, cy(a), cy(b)];
     const [ca, cb] = [colOf(a), colOf(b)];
+    const w = labelWidth(e);
     if (placed.back.has(e.id) || cb <= ca) {
       // Back around through the top zone of a row; into another row it changes row in a column gap.
       const sameRow = rowTop(a) === rowTop(b);
       for (const k of TRACKS) {
         const ya = trackY(rowTop(a), k);
-        if (sameRow) yield { points: [[cx(a), a.y], [cx(a), ya], [cx(b), ya], [cx(b), b.y]], label: [cx(a) - 34, ya + 9] };
+        if (sameRow) yield { points: [[cx(a), a.y], [cx(a), ya], [cx(b), ya], [cx(b), b.y]], label: [cx(a) - 8 - w / 2, ya - 7] };
         else for (const i of SLOTS) for (const k2 of TRACKS) {
           const [gx, yb] = [gapX(cb, i), trackY(rowTop(b), k2)];
-          yield { points: [[cx(a), a.y], [cx(a), ya], [gx, ya], [gx, yb], [cx(b), yb], [cx(b), b.y]], label: [cx(a) - 34, ya + 9] };
+          yield { points: [[cx(a), a.y], [cx(a), ya], [gx, ya], [gx, yb], [cx(b), yb], [cx(b), b.y]], label: [cx(a) - 8 - w / 2, ya - 7] };
         }
       }
       return;
     }
-    if (ay === by) yield { points: [[ax, ay], [bx, by]], label: [ax + 22, ay - 10] };
-    for (const i of SLOTS) { const x = gapX(ca, i); yield { points: [[ax, ay], [x, ay], [x, by], [bx, by]], label: [x + 18, by - 10] }; }
-    if (cb - 1 !== ca) for (const i of SLOTS) { const x = gapX(cb - 1, i); yield { points: [[ax, ay], [x, ay], [x, by], [bx, by]], label: [ax + 22, ay - 10] }; }
+    if (ay === by) yield { points: [[ax, ay], [bx, by]], label: [ax + 8 + w / 2, ay - 10] };
+    for (const i of SLOTS) { const x = gapX(ca, i); yield { points: [[ax, ay], [x, ay], [x, by], [bx, by]], label: [x + 6 + w / 2, by - 10] }; }
+    if (cb - 1 !== ca) for (const i of SLOTS) { const x = gapX(cb - 1, i); yield { points: [[ax, ay], [x, ay], [x, by], [bx, by]], label: [ax + 8 + w / 2, ay - 10] }; }
     for (const top of new Set([rowTop(b), rowTop(a)])) for (const k of TRACKS) for (const i of SLOTS) for (const j of SLOTS) {
       const [x1, x2, y] = [gapX(ca, i), gapX(cb - 1, j), trackY(top, k)];
-      yield { points: [[ax, ay], [x1, ay], [x1, y], [x2, y], [x2, by], [bx, by]], label: [(x1 + x2) / 2, y + 9] };
+      yield { points: [[ax, ay], [x1, ay], [x1, y], [x2, y], [x2, by], [bx, by]], label: [(x1 + x2) / 2, y - 7] };
     }
   }
 
@@ -285,7 +296,7 @@ function route(diagram, placed, warnings) {
         if (into && xB !== xm) points.push([xm, yB], [xB, yB]);
         if (into) points.push(...into.slice(1)); else points.push([xm, borderB]);
         const [p, q] = [points[0], points[1]];
-        yield { points, label: [p[0] + 24, p[1] + (q[1] > p[1] ? 12 : -12)] };
+        yield { points, label: [p[0] + 8 + labelWidth(e) / 2, p[1] + (q[1] > p[1] ? 12 : -12)] };
       }
     }
   }

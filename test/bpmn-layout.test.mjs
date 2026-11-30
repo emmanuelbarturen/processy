@@ -166,3 +166,20 @@ test('bpmn auto: flows stepping between lanes do not run over each other', () =>
   const lanes = ['l1', 'l2', 'l3'].map((id) => ({ id, pool: 'p', label: id }));
   laidOut(doc({ pools, lanes, nodes: [task('x', { lane: 'l1' }), task('a', { lane: 'l2' }), task('y', { lane: 'l2' }), task('b', { lane: 'l3' })], edges: [flow('x', 'y'), flow('a', 'b')] }));
 });
+
+test('bpmn auto: a long flow label sits clear of every shape', () => {
+  const source = clone(compra);
+  source.edges.find((e) => e.id === 'e3').label = 'Hay presupuesto disponible';
+  source.edges.find((e) => e.id === 'e4').label = 'No hay presupuesto este mes';
+  source.edges.find((e) => e.id === 'm1').label = 'Orden de compra firmada';
+  const back = clone(ciclo);
+  back.edges.find((e) => e.id === 'vuelta').label = 'Necesita más correcciones';
+  for (const doc of [source, back]) {
+    const out = laidOut(doc);
+    for (const e of out.edges.filter((x) => x.label)) {
+      const w = e.label.length * 6.2;
+      const box = { x: e.labelAt[0] - w / 2, y: e.labelAt[1] - 6, width: w, height: 12 };
+      for (const n of out.nodes) assert.ok(!overlap(box, n), `label of ${e.id} overlaps ${n.id}`);
+    }
+  }
+});
