@@ -11,7 +11,7 @@ import {
   svgAccessibleText,
   svgRootAttrs,
   wrapSingleChildAnchor,
-} from '../shared/cli.mjs';
+} from '../shared/svg-attrs.mjs';
 import { throwDiagnosticProblems } from '../shared/diagnostics.mjs';
 import { arrowheadTriangle } from '../shared/arrowhead.mjs';
 import {
