@@ -7,7 +7,8 @@ const num = (v) => String(r2(v));
 const pt = (x, y) => `${num(x)},${num(y)}`;
 const line = (cls, d, extra = '') => `<path d="${d}" class="${cls}"${extra}/>`;
 const stroke = (d, extra = '') => line('a-default', d, extra);
-const fillGlyph = (d) => `<path d="${d}" class="t-primary"/>`;
+// Stroked as well as filled so line-only parts (cancel X, envelope flap) still show.
+const fillGlyph = (d) => `<path d="${d}" class="t-primary" stroke="var(--text)" stroke-width="2" stroke-linejoin="round"/>`;
 const circleD = (cx, cy, r) => `M${num(cx - r)},${num(cy)}a${num(r)},${num(r)} 0 1,0 ${num(2 * r)},0a${num(r)},${num(r)} 0 1,0 ${num(-2 * r)},0`;
 const poly = (cx, cy, r, n) => Array.from({ length: n }, (_, i) => {
   const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
@@ -153,7 +154,9 @@ export function clipToOutline(kind, box, inside, outside) {
   }
   if (lo === undefined) return f0 ? done(u0 / f0, v0 / f0) : done(1, 0); // line misses the outline: nearest point along the ray from centre
   // inside: leave through hi (stop at `outside` if that is still inside); outside: nearest crossing, preferring the segment's direction.
-  const t = f0 < 1 ? Math.min(hi, 1) : lo > 0 ? lo : hi;
+  const eps = 1e-9;
+  if (f0 >= 1 - eps && (Math.abs(lo) <= eps || Math.abs(hi) <= eps)) return done(u0, v0); // already on the outline
+  const t = f0 < 1 - eps ? Math.min(hi, 1) : lo > 0 ? lo : hi;
   return done(u0 + t * du, v0 + t * dv);
 }
 const r9 = (v) => Math.round(v * 1e9) / 1e9;

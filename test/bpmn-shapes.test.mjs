@@ -55,3 +55,12 @@ test('fitLabel: never overflows the box, for empty, long and CJK text', () => {
   assert.ok(long.lines.at(-1).endsWith('…'));
   assert.equal(fitLabel({ text: 'Check', width, height }).truncated, false);
 });
+
+test('fix round 1: filled cancel glyph has a stroke; on-outline points are returned unchanged', () => {
+  assert.match(shapes.eventShape(box, { position: 'end', trigger: 'cancel' }), /class="t-primary"[^>]*stroke="var\(--text\)"/);
+  const on = { diamond: [120, 200], ellipse: [140, 220], rect: [100, 230] };
+  for (const [kind, p] of Object.entries(on)) {
+    assert.deepEqual(shapes.clipToOutline(kind, box, p, [120, 220]), p, kind);
+    assert.ok(shapes.clipToOutline(kind, box, p, p).every(Number.isFinite), kind);
+  }
+});
