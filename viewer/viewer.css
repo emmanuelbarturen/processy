@@ -452,6 +452,81 @@ html[data-frame] .reader-rail { display: none !important; }
 #frame-theme:hover,
 #frame-theme:focus-visible { opacity: 1; }
 #frame-theme:focus-visible { outline: 2px solid var(--frontend-stroke); outline-offset: 2px; }
+/* Live state from the host: each tone reaches 3:1 against the frame background. */
+html[data-frame] {
+  --tone-neutral: #94a3b8;
+  --tone-agent: #60a5fa;
+  --tone-human: #a78bfa;
+  --tone-done: #34d399;
+  --tone-done_late: #a3e635;
+  --tone-near_deadline: #fbbf24;
+  --tone-overdue: #f87171;
+  --tone-pending: #9ca3af;
+  --tone-external: #22d3ee;
+}
+html[data-frame][data-theme="light"] {
+  --tone-neutral: #64748b;
+  --tone-agent: #2563eb;
+  --tone-human: #7c3aed;
+  --tone-done: #047857;
+  --tone-done_late: #4d7c0f;
+  --tone-near_deadline: #b45309;
+  --tone-overdue: #dc2626;
+  --tone-pending: #6b7280;
+  --tone-external: #0e7490;
+}
+[data-frame-tone="neutral"] { --frame-tone: var(--tone-neutral); }
+[data-frame-tone="agent"] { --frame-tone: var(--tone-agent); }
+[data-frame-tone="human"] { --frame-tone: var(--tone-human); }
+[data-frame-tone="done"] { --frame-tone: var(--tone-done); }
+[data-frame-tone="done_late"] { --frame-tone: var(--tone-done_late); }
+[data-frame-tone="near_deadline"] { --frame-tone: var(--tone-near_deadline); }
+[data-frame-tone="overdue"] { --frame-tone: var(--tone-overdue); }
+[data-frame-tone="pending"] { --frame-tone: var(--tone-pending); }
+[data-frame-tone="external"] { --frame-tone: var(--tone-external); }
+html[data-frame] svg [data-frame-tone] [class*="c-"]:not(.c-mask) {
+  stroke: var(--frame-tone);
+  fill: color-mix(in srgb, var(--frame-tone) 16%, var(--mask));
+}
+/* State repaints at once; a fade would show a stale opacity. */
+html[data-frame] svg [data-frame-tone="pending"] { opacity: 0.5; transition: none; }
+html[data-frame] svg [data-frame-tone="pending"] [class*="c-"]:not(.c-mask) { stroke-dasharray: 4 3; }
+html[data-frame] svg .frame-detail {
+  fill: var(--frame-tone);
+  font-size: 10px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+html[data-frame] svg .frame-here { pointer-events: none; }
+html[data-frame] svg .frame-here rect { fill: var(--frame-tone); }
+html[data-frame] svg .frame-here text { fill: var(--bg); font-size: 9px; font-weight: 700; }
+html[data-frame] svg .frame-pulse {
+  fill: none;
+  stroke: var(--frame-tone);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-dasharray: 8 100;
+  stroke-dashoffset: 108;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* The heartbeat and arrival pulse follow only the system setting, not Live/Still. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-frame] svg [data-frame-here="live"] [class*="c-"]:not(.c-mask) { animation: frame-heartbeat 1.6s ease-in-out infinite; }
+  html[data-frame] svg .frame-pulse { visibility: visible; animation: frame-pulse 1.8s linear infinite; }
+}
+@keyframes frame-heartbeat {
+  0%, 40%, 100% { stroke-width: 1.5px; }
+  10% { stroke-width: 3.5px; }
+  25% { stroke-width: 2.75px; }
+}
+@keyframes frame-pulse {
+  to { stroke-dashoffset: 0; }
+}
 
 /* Presentation Stage is a viewer-only layer: it gives the live diagram
    the viewport while keeping guided views, theme, focus, and exports real.
