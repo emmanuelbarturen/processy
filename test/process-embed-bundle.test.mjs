@@ -68,3 +68,12 @@ test('embed bundle: runs without Node globals and matches the Node renderer', ()
   assert.equal(results[6].error.name, 'TypeError');
   assert.equal(results[7].error.name, 'TypeError');
 });
+
+test('embed bundle: carries only the bpmn validator and stays small', () => {
+  const source = fs.readFileSync(bundlePath, 'utf8');
+  assert.match(source, /schemas\/bpmn\.schema\.json/);
+  for (const type of ['architecture', 'sequence', 'workflow', 'erd']) {
+    assert.doesNotMatch(source, new RegExp(`schemas/${type}\\.schema\\.json`), `${type} validator leaked into the bundle`);
+  }
+  assert.ok(Buffer.byteLength(source) < 1_720_000, `bundle is ${Buffer.byteLength(source)} bytes`);
+});

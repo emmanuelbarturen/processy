@@ -91,7 +91,7 @@ description (`explanation`).
 ```js
 import { renderProcessEmbed } from './archify/dist/processy-embed.mjs'; // browser bundle
 // Node: import { renderProcessEmbed } from './archify/embed/index.mjs';
-html = renderProcessEmbed(diagram, { preset: 'classic', motion: 'live', theme: 'light', locale, template });
+const html = renderProcessEmbed(diagram, { preset: 'classic', motion: 'live', theme: 'light' }); // `locale` and `template` are optional too
 ```
 
 `preset` is `classic`, `signal-flow`, `blueprint` or `editorial`; `motion` is

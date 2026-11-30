@@ -10,6 +10,7 @@ import { build } from 'esbuild';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const entry = path.join(root, 'archify/embed/index.mjs');
+const generatedValidators = path.join(root, 'archify/renderers/shared/generated-validators.mjs');
 const outFile = path.join(root, 'archify/dist/processy-embed.mjs');
 // Machine-independent module URLs, so the output is the same everywhere.
 const FAKE_ROOT = 'file:///processy/';
@@ -48,10 +49,25 @@ export const process = { env: {}, argv: [], platform: 'browser' };
 export const Buffer = { byteLength: (text) => new TextEncoder().encode(text).length };
 `;
 
-const plugin = {
+// The generated validators end every function with a top-level `name.evaluated =
+// ...` assignment. esbuild must keep those as side effects, and that keeps every
+// diagram type's schema alive. `keep` lists the names whose assignment to keep:
+// a first pass drops them all, the second restores them for the survivors.
+const evaluatedAssignment = /\b([A-Za-z_$][\w$]*)\.evaluated = [^;]*;/gu;
+const pluginFor = keep => ({
   name: 'inline-node-reads',
   setup(b) {
     b.onResolve({ filter: /^embed-process-shim$/ }, args => ({ path: args.path, namespace: 'virtual-node' }));
+    // The frame only validates bpmn. validator.mjs indexes the generated module
+    // dynamically, which keeps every validator alive, so give it a bpmn-only view.
+    b.onResolve({ filter: /generated-validators\.mjs$/ }, args => {
+      if (args.importer === 'bpmn-validator-only') return { path: generatedValidators };
+      if (!/[\\/]validator\.mjs$/u.test(args.importer)) return undefined;
+      if (!/^export function bpmn\(/mu.test(fs.readFileSync(generatedValidators, 'utf8'))) {
+        return { errors: [{ text: 'embed build: generated-validators.mjs no longer exports bpmn' }] };
+      }
+      return { path: 'bpmn-validator-only', namespace: 'virtual-node' };
+    });
     b.onResolve({ filter: /^node:/ }, args => {
       if (!['node:fs', 'node:url', 'node:path'].includes(args.path)) {
         return { errors: [{ text: `embed bundle cannot use ${args.path} (imported from ${path.relative(root, args.importer)})` }] };
@@ -59,13 +75,14 @@ const plugin = {
       return { path: args.path, namespace: 'virtual-node' };
     });
     b.onLoad({ filter: /.*/, namespace: 'virtual-node' }, args => ({
-      contents: { 'embed-process-shim': processShim, 'node:fs': virtualFs(), 'node:url': virtualUrl, 'node:path': virtualPath }[args.path],
+      contents: { 'embed-process-shim': processShim, 'node:fs': virtualFs(), 'node:url': virtualUrl, 'node:path': virtualPath,
+        'bpmn-validator-only': `export { bpmn } from ${JSON.stringify(generatedValidators)};` }[args.path],
       loader: 'js',
     }));
     b.onLoad({ filter: /\.mjs$/ }, args => {
       const url = FAKE_ROOT + path.relative(root, args.path).split(path.sep).join('/');
       let contents = fs.readFileSync(args.path, 'utf8').replaceAll('import.meta.url', JSON.stringify(url));
-      if (path.basename(args.path) === 'diagnostics.mjs') {
+      if (/[\\/]diagnostics\.mjs$/u.test(args.path)) {
         // SharedArrayBuffer is missing on pages that are not cross-origin isolated.
         // readerSignal is only waited on by the CLI's uncaughtException handler,
         // which the browser never installs, so a plain buffer is safe here.
@@ -73,12 +90,15 @@ const plugin = {
         if (!contents.includes(shared)) throw new Error('embed build: diagnostics.mjs no longer has the readerSignal SharedArrayBuffer to replace');
         contents = contents.replace(shared, 'new Int32Array(new ArrayBuffer(4))');
       }
+      if (args.path === generatedValidators) {
+        contents = contents.replace(evaluatedAssignment, (text, name) => (keep.has(name) ? text : ''));
+      }
       return { contents, loader: 'js' };
     });
   },
-};
+});
 
-const result = await build({
+const bundle = keep => build({
   entryPoints: [entry],
   bundle: true,
   write: false,
@@ -88,12 +108,14 @@ const result = await build({
   legalComments: 'none',
   logLevel: 'silent',
   inject: ['embed-process-shim'],
-  plugins: [plugin],
+  plugins: [pluginFor(keep)],
 }).catch(error => {
   console.error(error.message);
   process.exit(1);
 });
-const output = result.outputFiles[0].text;
+const first = await bundle(new Set());
+const survivors = new Set([...first.outputFiles[0].text.matchAll(/^function ([\w$]+)\(/gmu)].map(match => match[1]));
+const output = (await bundle(survivors)).outputFiles[0].text;
 
 if (process.argv.includes('--check')) {
   if (!fs.existsSync(outFile) || fs.readFileSync(outFile, 'utf8') !== output) {
