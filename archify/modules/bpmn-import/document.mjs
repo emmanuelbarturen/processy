@@ -45,7 +45,14 @@ export function addEdge(edges, drawn, warn, { ref, id, from, to, kind, label, la
   return edge;
 }
 
-export function bpmnDocument(name, format, file, { pools, lanes, milestones = [], nodes, edges }) {
+const DATA = new Set(['dataObject', 'dataStore']);
+
+// `bizagi`: the file comes from Bizagi, which stores every drawn data link as a plain association (no arrow).
+export function bpmnDocument(name, format, file, { pools, lanes, milestones = [], nodes, edges, bizagi = false }) {
+  if (bizagi) {
+    const kind = new Map(nodes.map((n) => [n.id, n.kind]));
+    for (const e of edges) if (e.kind === 'association' && DATA.has(kind.get(e.from)) !== DATA.has(kind.get(e.to))) e.kind = 'dataAssociation';
+  }
   const document = { schema_version: 1, diagram_type: 'bpmn', meta: { title: name, source: { format, file, diagram: name } } };
   if (pools.length) document.pools = pools;
   if (lanes.length) document.lanes = lanes;

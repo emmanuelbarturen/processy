@@ -136,7 +136,7 @@ export function importBpmnXml(text, { fileName = 'diagram.bpmn' } = {}) {
       warn('missing-geometry', `"${type}" "${clean(attr(el, 'name')) || normId(id)}" has no shape in the diagram and was skipped.`, id);
     }
 
-    return { name, processIds, calls, document: bpmnDocument(name, 'bpmn-xml', fileName, { pools, lanes, nodes, edges }) };
+    return { name, processIds, calls, document: bpmnDocument(name, 'bpmn-xml', fileName, { pools, lanes, nodes, edges, bizagi }) };
   });
   return { diagrams, warnings };
 }

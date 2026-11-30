@@ -109,7 +109,7 @@ export function importXpdl(text, { fileName = 'diagram.xpdl' } = {}) {
   }
 
   const processIds = pick('WorkflowProcesses', 'WorkflowProcess').map((p) => normId(attr(p, 'Id')));
-  const document = bpmnDocument(name, 'bizagi-bpm', fileName, { pools, lanes, milestones, nodes, edges });
+  const document = bpmnDocument(name, 'bizagi-bpm', fileName, { pools, lanes, milestones, nodes, edges, bizagi: true });
   return { diagrams: [{ name, processIds, calls, document }], warnings };
 }
 

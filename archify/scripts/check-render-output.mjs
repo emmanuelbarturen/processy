@@ -485,12 +485,14 @@ if (svgBlocks.length === 1) {
     labels: relationshipLabels,
     viewBox: viewBoxRect(svgAttrs),
   });
-  const crossingIsError = qualityProfile === 'showcase';
-  const corridorIsError = qualityProfile === 'showcase';
-  const rhythmIsError = qualityProfile === 'showcase';
-  const labelClearanceIsError = qualityProfile === 'showcase';
-  const labelContainmentIsError = qualityProfile === 'showcase';
-  const desktopReadabilityIsError = qualityProfile === 'showcase';
+  // bpmn draws the source file's own coordinates, so its layout findings stay warnings at every profile.
+  const showcaseErrors = qualityProfile === 'showcase' && svgAttrs['data-diagram-type'] !== 'bpmn';
+  const crossingIsError = showcaseErrors;
+  const corridorIsError = showcaseErrors;
+  const rhythmIsError = showcaseErrors;
+  const labelClearanceIsError = showcaseErrors;
+  const labelContainmentIsError = showcaseErrors;
+  const desktopReadabilityIsError = showcaseErrors;
   // Certain geometry, but new: surface it as evidence first (CONTRIBUTING.md#product-and-compatibility-contracts).
   const viewportHeightIsError = false;
   const compositionErrors = (crossingAnalysis.exhausted ? 1 : 0)

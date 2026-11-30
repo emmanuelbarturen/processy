@@ -73,3 +73,14 @@ test('bpmn: the CLI renders the example and it passes the artifact checker', () 
   const layout = spawnSync(process.execPath, [renderer, input, output, '--layout-json'], { cwd: dir, encoding: 'utf8' });
   assert.equal(JSON.parse(layout.stdout).diagram_type, 'bpmn');
 });
+
+test('bpmn: finalize delivers an imported Bizagi diagram at the default quality', () => {
+  const dir = createScratchDirectory(path.join(os.tmpdir(), 'archify-bpmn-finalize-'));
+  const cli = path.join(root, 'bin', 'archify.mjs');
+  const bpm = path.resolve(root, '..', 'test', 'fixtures', 'bpmn', 'public-works', 'FNDE Public Works Macroprocess - AS-IS.bpm');
+  const imported = spawnSync(process.execPath, [cli, 'import', 'bpmn', bpm, dir, '--no-render'], { encoding: 'utf8', timeout: 120000 });
+  assert.equal(imported.status, 0, imported.stderr);
+  // Layout findings are warnings for bpmn (spec §4): its geometry comes from the source file and cannot be "repaired".
+  const run = spawnSync(process.execPath, [cli, 'finalize', 'bpmn', 'p15-submission-of-proposals.bpmn.json', 'p15.html', '--json'], { cwd: dir, encoding: 'utf8', timeout: 180000 });
+  assert.equal(run.status, 0, run.stdout.slice(0, 3000) + run.stderr);
+});

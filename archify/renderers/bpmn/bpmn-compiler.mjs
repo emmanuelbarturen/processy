@@ -67,12 +67,20 @@ function multiMark(node) {
   return `<path d="${d}" class="a-default" stroke-width="1.5"/>`;
 }
 
-function textLines({ lines, fontSize }, [cx, cy], attrs = 'class="t-primary"') {
+function textLines({ lines, fontSize }, [cx, cy], attrs = 'class="t-primary"', anchor = 'middle') {
   if (!lines.length) return '';
   const lh = fontSize * LINE_HEIGHT;
   const top = cy - ((lines.length - 1) * lh) / 2 + fontSize * 0.35;
   const tspans = lines.map((line, i) => `<tspan x="${r2(cx)}" y="${r2(top + i * lh)}">${esc(line)}</tspan>`).join('');
-  return `<text ${attrs} font-size="${fontSize}" text-anchor="middle">${tspans}</text>`;
+  return `<text ${attrs} font-size="${fontSize}" text-anchor="${anchor}">${tspans}</text>`;
+}
+
+// Name shown for an element without a label (index, detail, hover), instead of its id.
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+function kindName(node) {
+  if (node.kind === 'gateway') return `${cap(node.gatewayType === 'eventBased' ? 'event-based' : node.gatewayType ?? 'exclusive')} gateway`;
+  if (node.kind === 'event') return `${cap(node.position ?? 'intermediate')} event`;
+  return { dataObject: 'Data object', dataStore: 'Data store' }[node.kind] ?? cap(node.kind);
 }
 
 // The area a node's label is fitted into, and whether it sits outside the shape.
@@ -92,14 +100,18 @@ function labelArea(node) {
 function renderLabel(node, warnings) {
   if (!node.label?.trim()) return '';
   const area = labelArea(node);
-  const fit = fitLabel({ text: node.label, width: Math.max(0, area.width), height: Math.max(0, area.height), preferred: LABEL_FONT });
+  const fit = fitLabel({ text: node.label, width: Math.max(0, area.width), height: Math.max(0, area.height), preferred: LABEL_FONT, paragraphs: node.kind === 'text' });
   if (fit.truncated) warnings.push({ code: 'label-truncated', message: `Label of "${node.id}" does not fit its box and was shortened; the full text stays in the element detail.`, elementId: node.id });
+  // Outside labels and text blocks start at the top of their box, as Bizagi draws them (its label box often overlaps the shape).
+  const top = area.y + (fit.lines.length * fit.fontSize * LINE_HEIGHT) / 2;
+  if (node.kind === 'text') return textLines(fit, [area.x, top], 'data-node-label="" class="t-primary"', 'start');
   // Outside labels get a halo so a flow passing underneath does not run through the text.
-  return textLines(fit, centre(area), `data-node-label="" class="t-primary${EXTERNAL.has(node.kind) ? ' bpmn-halo' : ''}"`);
+  if (EXTERNAL.has(node.kind)) return textLines(fit, [area.x + area.width / 2, top], 'data-node-label="" class="t-primary bpmn-halo"');
+  return textLines(fit, centre(area), 'data-node-label="" class="t-primary"');
 }
 
 function renderNode(node, locale, warnings) {
-  const label = node.label?.trim() ? node.label : node.id;
+  const label = node.label?.trim() ? node.label : kindName(node);
   const drilldowns = resolveNodeDrilldowns(node);
   const passport = { kind: node.kind, drilldowns };
   const mark = drilldowns.length ? `\n          ${renderDrilldownMark(node)}` : '';
@@ -111,19 +123,21 @@ function renderNode(node, locale, warnings) {
 }
 
 // Pools and lanes: a title band on the left with the title turned -90°; a collapsed pool is a titled bar.
-function renderContainer(box, kind) {
+// A pool's band reaches to where its lanes start; their own edge then draws the divider.
+function renderContainer(box, kind, { band = BAND, divider = true } = {}) {
   const rect = `<rect x="${r2(box.x)}" y="${r2(box.y)}" width="${r2(box.width)}" height="${r2(box.height)}" class="bpmn-${kind}" stroke-width="1.25"/>`;
-  const fit = fitLabel({ text: box.label, width: box.collapsed ? box.width - 2 * INNER : box.height - 2 * INNER, height: box.collapsed ? box.height - 2 * INNER : BAND - INNER, preferred: 12 });
+  const fit = fitLabel({ text: box.label, width: box.collapsed ? box.width - 2 * INNER : box.height - 2 * INNER, height: box.collapsed ? box.height - 2 * INNER : band - INNER, preferred: 12 });
   if (box.collapsed) return `        <g data-bpmn-${kind}="${esc(box.id)}">${rect}${textLines(fit, centre(box))}</g>`;
-  const [bx, by] = [box.x + BAND / 2, box.y + box.height / 2];
-  const band = `<path d="M${pt([box.x + BAND, box.y])}V${r2(box.y + box.height)}" class="bpmn-band" stroke-width="1"/>`;
+  const [bx, by] = [box.x + band / 2, box.y + box.height / 2];
+  const line = divider ? `<path d="M${pt([box.x + band, box.y])}V${r2(box.y + box.height)}" class="bpmn-band" stroke-width="1"/>` : '';
   const title = fit.lines.length ? `<g transform="rotate(-90 ${r2(bx)} ${r2(by)})">${textLines(fit, [bx, by])}</g>` : '';
-  return `        <g data-bpmn-${kind}="${esc(box.id)}">${rect}${band}${title}</g>`;
+  return `        <g data-bpmn-${kind}="${esc(box.id)}">${rect}${line}${title}</g>`;
 }
 
+// Phases are drawn over pools and lanes, outline only, so the pool fill does not wash them out.
 function renderMilestone(m) {
   const fit = fitLabel({ text: m.label, width: m.width - 2 * INNER, height: Math.min(m.height, 2 * 12 * LINE_HEIGHT), preferred: 12 });
-  return `        <g data-bpmn-milestone="${esc(m.id)}"><rect x="${r2(m.x)}" y="${r2(m.y)}" width="${r2(m.width)}" height="${r2(m.height)}" class="c-lane" stroke-width="1"/>${textLines(fit, [m.x + m.width / 2, m.y + Math.min(m.height, 30) / 2])}</g>`;
+  return `        <g data-bpmn-milestone="${esc(m.id)}"><rect x="${r2(m.x)}" y="${r2(m.y)}" width="${r2(m.width)}" height="${r2(m.height)}" class="bpmn-lane" stroke-width="1"/>${textLines(fit, [m.x + m.width / 2, m.y + Math.min(m.height, 30) / 2])}</g>`;
 }
 
 // Polyline through every point with each corner rounded (radius 6, at most half of either adjacent segment).
@@ -260,7 +274,12 @@ export function compileBpmn({ diagram }) {
   const isGroup = (n) => n.kind === 'group';
   const isBoundary = (n) => n.attachedTo !== undefined;
   const layer = (name, body) => `        <!-- ${name} -->\n${body}`;
-  const svg = `      <svg viewBox="${viewBox.join(' ')}" ${svgRootAttrs(meta)} data-bpmn-ui="">
+  const poolStyle = (pool) => {
+    const own = lanes.filter((l) => l.pool === pool.id);
+    const band = own.length ? Math.min(...own.map((l) => l.x - pool.x)) : 0;
+    return { band: band >= 12 ? band : BAND, divider: !own.length };
+  };
+  const svg = `      <svg viewBox="${viewBox.join(' ')}" ${svgRootAttrs(meta)} data-diagram-type="bpmn" data-bpmn-ui="">
 ${svgAccessibleText(meta, 'bpmn')}
 ${renderDefinitions()}
         <style>
@@ -271,9 +290,9 @@ ${renderDefinitions()}
           svg[data-bpmn-ui] .bpmn-hit { fill: transparent; stroke: none; }
           svg[data-bpmn-ui] :is(.bpmn-edge-label, .bpmn-halo) { paint-order: stroke; stroke: var(--mask); stroke-width: 3px; stroke-linejoin: round; }
         </style>
-${layer('Milestones', milestones.map(renderMilestone).join('\n'))}
-${layer('Pools', pools.map((p) => renderContainer(p, 'pool')).join('\n'))}
+${layer('Pools', pools.map((p) => renderContainer(p, 'pool', poolStyle(p))).join('\n'))}
 ${layer('Lanes', lanes.map((l) => renderContainer(l, 'lane')).join('\n'))}
+${layer('Milestones', milestones.map(renderMilestone).join('\n'))}
 ${layer('Groups', nodes.filter(isGroup).map((n) => renderNode(n, locale, warnings)).join('\n'))}
 ${layer('Edges', routed.map(renderEdge).join('\n'))}
 ${layer('Nodes', nodes.filter((n) => !isGroup(n) && !isBoundary(n)).map((n) => renderNode(n, locale, warnings)).join('\n'))}
