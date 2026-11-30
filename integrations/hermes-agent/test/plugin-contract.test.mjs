@@ -78,18 +78,9 @@ test('docs stay community opt-in, cover Windows, and refuse a Python rewrite', (
   assert.match(docs, /not an agent-switcher target/i);
 });
 
-test('README install tables mention Hermes without adding a switcher agent', () => {
-  const english = fs.readFileSync(path.join(repoRoot, 'README.md'), 'utf8');
-  const chinese = fs.readFileSync(path.join(repoRoot, 'README_ZH.md'), 'utf8');
-  const japanese = fs.readFileSync(path.join(repoRoot, 'README_JA.md'), 'utf8');
+// Processy's README carries no agent install table; the adapter stays opt-in.
+test('the start page adds no Hermes switcher agent', () => {
   const start = fs.readFileSync(path.join(repoRoot, 'docs', 'start.html'), 'utf8');
-  assert.match(english, /\| \*\*Hermes Agent\*\* \|/);
-  assert.match(chinese, /\| \*\*Hermes Agent\*\* \|/);
-  assert.match(japanese, /\| \*\*Hermes Agent\*\* \|/);
-  assert.match(english, /integrations\/hermes-agent\/README\.md/);
-  assert.match(english, /hermes skills install skills-sh\/tt-a1i\/archify\/archify -y/);
-  const skill = fs.readFileSync(path.join(repoRoot, 'archify', 'SKILL.md'), 'utf8');
-  assert.match(skill, /^name: archify$/m);
   assert.doesNotMatch(start, /data-agent="hermes"/);
 });
 

@@ -400,6 +400,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # Processy publishes no Archify stable Release; this binding only holds upstream.
+          if [[ "$GITHUB_REPOSITORY" != "tt-a1i/archify" ]]; then
+            echo "::notice::Skipping the Archify stable Release binding in ${GITHUB_REPOSITORY}"
+            exit 0
+          fi
           manifest_version="$(node --input-type=module -e 'import fs from "node:fs"; import { validateStableUpdateManifest } from "./archify/scripts/update-contract.mjs"; process.stdout.write(validateStableUpdateManifest(JSON.parse(fs.readFileSync("./docs/skill-updates/archify/stable.json", "utf8"))).version);')"
           # Independent adapter releases such as archify-dsh-v1.1.0 are stable
           # GitHub releases too, so releases/latest can name them instead of the
@@ -720,7 +725,8 @@ jobs:
         run: scripts/windows-path-fixtures.ps1 -NodeVersion '${{ matrix.node-version }}' -Cleanup
 
   deploy-pages:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Only upstream publishes the Archify website to GitHub Pages.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'tt-a1i/archify'
     needs: [test, canonical-test, webm-artifact, zip-freshness, published-update-manifest, package-smoke, windows-test-portability, website]
     runs-on: ubuntu-latest
     concurrency:
