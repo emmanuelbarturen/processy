@@ -41,6 +41,54 @@ test('bpmn-xml: a supported element without a shape is skipped and reported, wit
     ['bad-edge:Flow_4', 'bad-edge:Flow_5', 'missing-geometry:End_1', 'unknown-element:Choreo_1']);
 });
 
+const CAMUNDA = read('own/camunda-style.bpmn');
+const P15 = 'public-works/P15. Submission of Proposals.bpmn';
+const shapeXml = (id, x, y, w, h) => `<bpmndi:BPMNShape id="${id}_di2" bpmnElement="${id}"><dc:Bounds x="${x}" y="${y}" width="${w}" height="${h}" /></bpmndi:BPMNShape>`;
+const addShapes = (text, xml) => text.replace('</bpmndi:BPMNPlane>', `${xml}</bpmndi:BPMNPlane>`);
+
+test('bpmn-xml: on a Bizagi file only the pool tagged isMainParticipant is hidden; an empty 700x350 pool is kept', () => {
+  const text = read(P15)
+    .replace(/(<collaboration [^>]*>)/, '$1<participant id="Id_bb" name="Customer" />')
+    .replace('</BPMNPlane>', '<BPMNShape id="DI_bb" bpmnElement="Id_bb"><Bounds x="30" y="900" width="700" height="350" xmlns="http://www.omg.org/spec/DD/20100524/DC" /></BPMNShape></BPMNPlane>');
+  const { diagrams, warnings } = importBpmnXml(text, { fileName: 'P15.bpmn' });
+  const pools = diagrams[0].document.pools;
+  assert.deepEqual(pools.map((p) => [p.id, p.collapsed ?? false]),
+    [['bb', true], ['f7d3653f-6049-4d83-901b-166d46ba57b1', false]]);
+  assert.deepEqual(warnings, []);
+});
+
+test('bpmn-xml: a drawn data input association ends on its activity, not on the activity\'s input property', () => {
+  const text = addShapes(CAMUNDA
+    .replace('<bpmn:startEvent ', '<bpmn:dataObject id="DO_1" /><bpmn:dataObjectReference id="DOR_1" name="Order form" dataObjectRef="DO_1" /><bpmn:startEvent ')
+    .replace('</bpmn:documentation>', '</bpmn:documentation><bpmn:property id="Property_1" /><bpmn:dataInputAssociation id="DIA_1"><bpmn:sourceRef>DOR_1</bpmn:sourceRef><bpmn:targetRef>Property_1</bpmn:targetRef></bpmn:dataInputAssociation>'),
+  `${shapeXml('DOR_1', 260, 20, 36, 50)}<bpmndi:BPMNEdge id="DIA_1_di" bpmnElement="DIA_1"><di:waypoint x="278" y="70" /><di:waypoint x="278" y="115" /></bpmndi:BPMNEdge>`);
+  const { diagrams, warnings } = importBpmnXml(text, { fileName: 'camunda-style.bpmn' });
+  const edge = diagrams[0].document.edges.find((e) => e.id === 'DIA_1');
+  assert.deepEqual([edge.from, edge.to, edge.kind], ['DOR_1', 'Task_review', 'dataAssociation']);
+  assert.deepEqual(warnings.map((w) => w.code), ['unknown-element']);
+});
+
+test('bpmn-xml: a boundary event whose host is not drawn becomes a free event, and the document still renders', async () => {
+  const { compileBpmn } = await import('../archify/renderers/bpmn/bpmn-compiler.mjs');
+  const text = CAMUNDA.replace(/<bpmndi:BPMNShape id="Task_review_di"[\s\S]*?<\/bpmndi:BPMNShape>/, '');
+  const { diagrams, warnings } = importBpmnXml(text, { fileName: 'camunda-style.bpmn' });
+  const d = diagrams[0].document;
+  assert.equal(d.nodes.find((n) => n.id === 'Timer_1').attachedTo, undefined);
+  assert.ok(warnings.some((w) => w.code === 'missing-geometry' && w.elementId === 'Timer_1'));
+  valid(d);
+  assert.doesNotThrow(() => compileBpmn({ diagram: { ...d, meta: { ...d.meta, output: 'x.html' } } }));
+});
+
+test('bpmn-xml: a second shape for an element is ignored with a warning; ids that clash are refused', () => {
+  const twice = importBpmnXml(addShapes(CAMUNDA, shapeXml('Start_1', 900, 137, 36, 36)), { fileName: 'a.bpmn' });
+  assert.equal(twice.diagrams[0].document.nodes.find((n) => n.id === 'Start_1').x, 172);
+  assert.deepEqual(twice.warnings.map((w) => `${w.code}:${w.elementId}`), ['duplicate-element:Start_1', 'unknown-element:Choreo_1']);
+  const clash = addShapes(CAMUNDA.replace('<bpmn:endEvent ', '<bpmn:endEvent id="Id_End_1" /><bpmn:endEvent '), shapeXml('Id_End_1', 632, 200, 36, 36));
+  assert.throws(() => importBpmnXml(clash, { fileName: 'a.bpmn' }), (e) => e instanceof ImportError && e.code === 'duplicate-id');
+  const same = CAMUNDA.replace('<bpmn:endEvent id="End_1" name="Done" />', '<bpmn:endEvent id="End_1" name="Done" /><bpmn:endEvent id="End_1" />');
+  assert.throws(() => importBpmnXml(same, { fileName: 'a.bpmn' }), (e) => e instanceof ImportError && e.code === 'duplicate-id');
+});
+
 test('bpmn-xml: Bizagi export of P00 is corrected to what Bizagi draws', () => {
   const { diagrams, warnings } = importBpmnXml(read(P00), { fileName: 'P00.bpmn' });
   assert.deepEqual(warnings, []);                          // Bizagi's undrawn duplicate data associations are not losses

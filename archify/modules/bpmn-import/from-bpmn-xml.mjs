@@ -9,7 +9,6 @@ const OTHER = { dataObjectReference: 'dataObject', dataObject: 'dataObject', dat
 const EDGE = { sequenceFlow: 'sequence', messageFlow: 'message', association: 'association', dataInputAssociation: 'dataAssociation', dataOutputAssociation: 'dataAssociation' };
 const TRIGGER = { message: 'message', timer: 'timer', link: 'link', terminate: 'terminate', error: 'error', signal: 'signal', conditional: 'conditional', escalation: 'escalation', compensate: 'compensation', cancel: 'cancel' };
 const EXTERNAL_LABEL = new Set(['event', 'gateway', 'dataObject', 'dataStore']); // the only kinds the renderer places a labelBox for
-const BIZAGI_DEFAULT_POOL = new Set(['main process', 'processo principal', 'proceso principal']);
 const NO_GEOMETRY = 'el archivo no trae la disposición del diagrama (BPMNDiagram)';
 
 const nodeKind = (t) => (EVENT[t] ? 'event' : TASK[t] ? 'task' : SUBPROCESS.has(t) ? 'subprocess' : GATEWAY[t] ? 'gateway' : OTHER[t]);
@@ -34,7 +33,12 @@ export function importBpmnXml(text, { fileName = 'diagram.bpmn' } = {}) {
   if (!diagramEls.some((d) => d.getElementsByTagNameNS('*', 'BPMNShape').length)) throw new ImportError('no-geometry', NO_GEOMETRY);
 
   const byId = new Map();
-  for (const t of top.filter((e) => e.localName !== 'BPMNDiagram')) for (const el of [t, ...descendants(t)]) { const id = attr(el, 'id'); if (id && !byId.has(id)) byId.set(id, el); }
+  for (const t of top.filter((e) => e.localName !== 'BPMNDiagram')) for (const el of [t, ...descendants(t)]) {
+    const id = attr(el, 'id');
+    if (!id || ancestor(el, ['extensionElements'])) continue; // vendor extension ids are not BPMN element ids
+    if (byId.has(id)) throw new ImportError('duplicate-id', `Two elements share the id "${id}".`);
+    byId.set(id, el);
+  }
   const bizagi = [...root.attributes].some((a) => (a.name === 'targetNamespace' || a.name.startsWith('xmlns')) && a.value.includes('bizagi.com'));
   const collaboration = top.find((e) => e.localName === 'collaboration');
   const firstProcess = top.find((e) => e.localName === 'process');
@@ -48,8 +52,11 @@ export function importBpmnXml(text, { fileName = 'diagram.bpmn' } = {}) {
     const warn = (code, message, id) => warnings.push({ code, message, diagram: name, ...(id ? { elementId: normId(id) } : {}) });
 
     const shapes = new Map(), edgeDi = new Map();
-    for (const s of plane ? children(plane, 'BPMNShape') : []) shapes.set(attr(s, 'bpmnElement'), s);
-    for (const e of plane ? children(plane, 'BPMNEdge') : []) edgeDi.set(attr(e, 'bpmnElement'), e);
+    for (const [map, tag] of [[shapes, 'BPMNShape'], [edgeDi, 'BPMNEdge']]) for (const di of children(plane, tag)) {
+      const ref = attr(di, 'bpmnElement');
+      if (map.has(ref)) warn('duplicate-element', `"${ref}" is drawn twice; the second ${tag} was ignored.`, ref);
+      else map.set(ref, di);
+    }
 
     // Semantic scope of this diagram: its plane element, plus the processes a collaboration's participants reference.
     const participants = planeEl?.localName === 'collaboration' ? children(planeEl, 'participant') : [];
@@ -105,13 +112,22 @@ export function importBpmnXml(text, { fileName = 'diagram.bpmn' } = {}) {
       nodes.push(node);
     }
 
-    const drawn = new Set([...pools, ...lanes, ...nodes].map((b) => b.id));
+    const drawn = new Set();
+    for (const { id } of [...pools, ...lanes, ...nodes]) {
+      if (drawn.has(id)) throw new ImportError('duplicate-id', `Two drawn elements share the id "${id}" once the "Id_" prefix is removed.`);
+      drawn.add(id);
+    }
+    for (const node of nodes) if (node.attachedTo !== undefined && !drawn.has(node.attachedTo)) {
+      warn('missing-geometry', `Boundary event "${node.id}" is attached to "${node.attachedTo}", which is not drawn; it is drawn as a free event.`, node.id);
+      delete node.attachedTo;
+    }
     for (const [ref, di] of edgeDi) {
       const el = byId.get(ref);
       const kind = EDGE[el?.localName];
       if (!kind) { warn('unknown-element', `Connector "${ref}" (${el?.localName ?? 'missing element'}) is not a supported BPMN flow and was not drawn.`, ref); continue; }
       const [from, to] = edgeEnds(el).map(normId);
       if (!drawn.has(from) || !drawn.has(to)) { warn('bad-edge', `Flow "${normId(ref)}" connects "${!drawn.has(from) ? from : to}", which is not drawn; the flow was skipped.`, ref); continue; }
+      if (edges.some((e) => e.id === normId(ref))) throw new ImportError('duplicate-id', `Two flows share the id "${normId(ref)}" once the "Id_" prefix is removed.`);
       const edge = { id: normId(ref), from, to, kind };
       const label = clean(attr(el, 'name'));
       if (label) edge.label = label;
@@ -150,12 +166,10 @@ export function importBpmnXml(text, { fileName = 'diagram.bpmn' } = {}) {
   return { diagrams, warnings };
 }
 
-// Bizagi exports a shape for its invisible default pool. It is 700×350, named after the default process (or has
-// no lanes), and none of its own process's drawn elements sit inside it: they float elsewhere on the canvas.
+// Bizagi exports a shape for its invisible default pool, tagged with the isMainParticipant property. None of its
+// own process's drawn elements sit inside it: they float elsewhere on the canvas.
 function isHiddenDefaultPool(participant, box, proc, shapes) {
-  if (box.width !== 700 || box.height !== 350) return false;
-  const lanes = proc ? descendants(proc).filter((e) => e.localName === 'lane') : [];
-  if (!BIZAGI_DEFAULT_POOL.has(clean(attr(participant, 'name')).toLowerCase()) && lanes.length) return false;
+  if (!descendants(participant).some((e) => e.localName === 'BizagiProperty' && attr(e, 'name') === 'isMainParticipant')) return false;
   const own = proc ? descendants(proc).map((e) => shapes.get(attr(e, 'id'))).filter(Boolean).map(bounds).filter(Boolean) : [];
   return !own.some((b) => inside(b, box));
 }
@@ -182,9 +196,10 @@ function groupLabel(el, byId) {
   return attr(byId.get(attr(el, 'categoryValueRef')), 'value');
 }
 
-// Data associations name their ends in child elements; the activity they sit in is the missing end.
+// Data associations sit inside their activity; the activity side always points at one of its own inputs or outputs
+// (a property or dataInput/dataOutput), so the drawn end there is the activity itself.
 function edgeEnds(el) {
-  if (el.localName === 'dataInputAssociation') return [child(el, 'sourceRef')?.textContent, child(el, 'targetRef')?.textContent || attr(el.parentNode, 'id')];
+  if (el.localName === 'dataInputAssociation') return [child(el, 'sourceRef')?.textContent, attr(el.parentNode, 'id')];
   if (el.localName === 'dataOutputAssociation') return [attr(el.parentNode, 'id'), child(el, 'targetRef')?.textContent];
   return [attr(el, 'sourceRef'), attr(el, 'targetRef')];
 }
