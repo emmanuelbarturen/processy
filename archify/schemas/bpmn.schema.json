@@ -1,0 +1,586 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tt-a1i/archify/schemas/bpmn.schema.json",
+  "title": "Archify BPMN Diagram",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "diagram_type",
+    "meta",
+    "nodes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "diagram_type": {
+      "const": "bpmn"
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "output": {
+          "type": "string"
+        },
+        "locale": {
+          "$ref": "common.schema.json#/$defs/locale"
+        },
+        "translations": {
+          "$ref": "common.schema.json#/$defs/translations"
+        },
+        "visual_preset": {
+          "$ref": "common.schema.json#/$defs/visualPreset"
+        },
+        "feedback_links": {
+          "type": "boolean",
+          "description": "false hides the page footer with feedback and GitHub star links."
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "format": {
+              "enum": [
+                "bpmn-xml",
+                "bizagi-bpm"
+              ]
+            },
+            "file": {
+              "type": "string"
+            },
+            "diagram": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "pools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "height": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "collapsed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "lanes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "pool",
+          "label",
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pool": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "height": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "milestones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "height": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "event",
+              "task",
+              "subprocess",
+              "gateway",
+              "dataObject",
+              "dataStore",
+              "annotation",
+              "group",
+              "text",
+              "generic"
+            ]
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "height": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "explanation": {
+            "type": "string",
+            "maxLength": 1200
+          },
+          "drilldowns": {
+            "$ref": "common.schema.json#/$defs/drilldowns"
+          },
+          "labelBox": {
+            "$ref": "#/$defs/box"
+          },
+          "position": {
+            "enum": [
+              "start",
+              "intermediate",
+              "end"
+            ]
+          },
+          "trigger": {
+            "enum": [
+              "none",
+              "message",
+              "timer",
+              "link",
+              "terminate",
+              "error",
+              "signal",
+              "conditional",
+              "escalation",
+              "compensation",
+              "cancel",
+              "multiple"
+            ],
+            "default": "none"
+          },
+          "throwing": {
+            "type": "boolean"
+          },
+          "attachedTo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "interrupting": {
+            "type": "boolean"
+          },
+          "taskType": {
+            "enum": [
+              "none",
+              "user",
+              "manual",
+              "service",
+              "send",
+              "receive",
+              "script",
+              "businessRule"
+            ]
+          },
+          "loop": {
+            "enum": [
+              "none",
+              "standard",
+              "multiParallel",
+              "multiSequential"
+            ]
+          },
+          "collapsed": {
+            "type": "boolean",
+            "default": true
+          },
+          "gatewayType": {
+            "enum": [
+              "exclusive",
+              "parallel",
+              "inclusive",
+              "eventBased",
+              "complex"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "event"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "position"
+              ],
+              "properties": {
+                "position": true
+              }
+            },
+            "else": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "position"
+                    ],
+                    "properties": {
+                      "position": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "trigger"
+                    ],
+                    "properties": {
+                      "trigger": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "throwing"
+                    ],
+                    "properties": {
+                      "throwing": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "attachedTo"
+                    ],
+                    "properties": {
+                      "attachedTo": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "interrupting"
+                    ],
+                    "properties": {
+                      "interrupting": true
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "task"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "taskType"
+                ],
+                "properties": {
+                  "taskType": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "task",
+                    "subprocess"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "loop"
+                ],
+                "properties": {
+                  "loop": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "subprocess"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "collapsed"
+                ],
+                "properties": {
+                  "collapsed": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "gateway"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "gatewayType"
+              ],
+              "properties": {
+                "gatewayType": true
+              }
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "gatewayType"
+                ],
+                "properties": {
+                  "gatewayType": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "from",
+          "to",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "sequence",
+              "message",
+              "association",
+              "dataAssociation"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "labelAt": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "waypoints": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "conditional": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "cards": {
+      "$ref": "common.schema.json#/$defs/cards"
+    }
+  },
+  "$defs": {
+    "box": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    }
+  }
+}
