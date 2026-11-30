@@ -1,0 +1,347 @@
+{
+  "schema_version": 1,
+  "diagram_type": "bpmn",
+  "meta": {
+    "title": "Publicación de contenido web",
+    "subtitle": "Ejemplo ficticio para la página de demostración del marco de proceso.",
+    "output": "seo-bpmn.html"
+  },
+  "pools": [
+    {
+      "id": "pool-web",
+      "label": "Sitio web",
+      "x": 40,
+      "y": 60,
+      "width": 1200,
+      "height": 450
+    }
+  ],
+  "lanes": [
+    {
+      "id": "lane-autoria",
+      "pool": "pool-web",
+      "label": "Autoría",
+      "x": 80,
+      "y": 60,
+      "width": 1160,
+      "height": 150
+    },
+    {
+      "id": "lane-revision",
+      "pool": "pool-web",
+      "label": "Revisión",
+      "x": 80,
+      "y": 210,
+      "width": 1160,
+      "height": 150
+    },
+    {
+      "id": "lane-publicacion",
+      "pool": "pool-web",
+      "label": "Publicación",
+      "x": 80,
+      "y": 360,
+      "width": 1160,
+      "height": 150
+    }
+  ],
+  "nodes": [
+    {
+      "id": "inicio",
+      "kind": "event",
+      "x": 120,
+      "y": 115,
+      "width": 40,
+      "height": 40,
+      "position": "start",
+      "label": "Pedido de contenido",
+      "explanation": "Un equipo pide una nueva página o artículo para el sitio."
+    },
+    {
+      "id": "redactar",
+      "kind": "task",
+      "x": 200,
+      "y": 95,
+      "width": 120,
+      "height": 80,
+      "label": "Redactar borrador",
+      "taskType": "user",
+      "explanation": "La persona autora escribe el texto con el tema, el público y las palabras clave del pedido."
+    },
+    {
+      "id": "gw-criterios",
+      "kind": "gateway",
+      "x": 380,
+      "y": 265,
+      "width": 40,
+      "height": 40,
+      "gatewayType": "exclusive",
+      "label": "¿Cumple criterios?",
+      "labelBox": {
+        "x": 345,
+        "y": 239,
+        "width": 110,
+        "height": 20
+      },
+      "explanation": "Se comprueba el borrador contra la lista de criterios editoriales."
+    },
+    {
+      "id": "aprobar",
+      "kind": "task",
+      "x": 460,
+      "y": 245,
+      "width": 120,
+      "height": 80,
+      "label": "Aprobar contenido",
+      "taskType": "user",
+      "explanation": "La persona revisora lee el borrador y lo aprueba o lo devuelve con comentarios."
+    },
+    {
+      "id": "optimizar",
+      "kind": "task",
+      "x": 580,
+      "y": 395,
+      "width": 120,
+      "height": 80,
+      "label": "Optimizar ficha",
+      "taskType": "service",
+      "explanation": "Se ajustan el título, la descripción y los enlaces internos antes de salir."
+    },
+    {
+      "id": "gw-urgente",
+      "kind": "gateway",
+      "x": 760,
+      "y": 415,
+      "width": 40,
+      "height": 40,
+      "gatewayType": "exclusive",
+      "label": "¿Publicar ya?",
+      "labelBox": {
+        "x": 725,
+        "y": 389,
+        "width": 110,
+        "height": 20
+      },
+      "explanation": "Si no hay fecha fija, el contenido sale de inmediato; si la hay, se programa."
+    },
+    {
+      "id": "programar",
+      "kind": "task",
+      "x": 840,
+      "y": 245,
+      "width": 120,
+      "height": 80,
+      "label": "Programar fecha",
+      "taskType": "user",
+      "explanation": "Se agenda la salida en el calendario editorial."
+    },
+    {
+      "id": "publicar",
+      "kind": "task",
+      "x": 860,
+      "y": 395,
+      "width": 120,
+      "height": 80,
+      "label": "Publicar",
+      "taskType": "service",
+      "explanation": "El contenido queda visible en el sitio y se avisa al equipo que lo pidió."
+    },
+    {
+      "id": "fin",
+      "kind": "event",
+      "x": 1040,
+      "y": 415,
+      "width": 40,
+      "height": 40,
+      "position": "end",
+      "label": "Contenido publicado",
+      "explanation": "El pedido se da por cerrado."
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "inicio",
+      "to": "redactar",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          160,
+          135
+        ],
+        [
+          200,
+          135
+        ]
+      ]
+    },
+    {
+      "id": "e2",
+      "from": "redactar",
+      "to": "gw-criterios",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          320,
+          135
+        ],
+        [
+          400,
+          135
+        ],
+        [
+          400,
+          265
+        ]
+      ]
+    },
+    {
+      "id": "e3",
+      "from": "gw-criterios",
+      "to": "aprobar",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          420,
+          285
+        ],
+        [
+          460,
+          285
+        ]
+      ],
+      "label": "Sí",
+      "conditional": true
+    },
+    {
+      "id": "e4",
+      "from": "gw-criterios",
+      "to": "redactar",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          380,
+          285
+        ],
+        [
+          240,
+          285
+        ],
+        [
+          240,
+          175
+        ]
+      ],
+      "label": "No",
+      "conditional": true
+    },
+    {
+      "id": "e5",
+      "from": "aprobar",
+      "to": "optimizar",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          580,
+          285
+        ],
+        [
+          640,
+          285
+        ],
+        [
+          640,
+          395
+        ]
+      ]
+    },
+    {
+      "id": "e6",
+      "from": "optimizar",
+      "to": "gw-urgente",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          700,
+          435
+        ],
+        [
+          760,
+          435
+        ]
+      ]
+    },
+    {
+      "id": "e7",
+      "from": "gw-urgente",
+      "to": "publicar",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          800,
+          435
+        ],
+        [
+          860,
+          435
+        ]
+      ],
+      "label": "Sí",
+      "conditional": true
+    },
+    {
+      "id": "e8",
+      "from": "gw-urgente",
+      "to": "programar",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          780,
+          415
+        ],
+        [
+          780,
+          285
+        ],
+        [
+          840,
+          285
+        ]
+      ],
+      "label": "No",
+      "conditional": true
+    },
+    {
+      "id": "e9",
+      "from": "programar",
+      "to": "publicar",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          900,
+          325
+        ],
+        [
+          900,
+          395
+        ]
+      ]
+    },
+    {
+      "id": "e10",
+      "from": "publicar",
+      "to": "fin",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          980,
+          435
+        ],
+        [
+          1040,
+          435
+        ]
+      ]
+    }
+  ]
+}

@@ -79,6 +79,68 @@ The renderer prints `bpmn warning: ...` lines on stderr. `label-truncated`
 means a label did not fit its box and was shortened; the full text stays in the
 element detail.
 
+## Process frame
+
+A process frame is a minimal, interactive render of a `bpmn` diagram for a host
+application: no toolbar, header or navigation, just the diagram, fitted to its
+box. The host loads it in an `<iframe srcdoc>` and drives it with `postMessage`.
+The frame never reads or writes `localStorage`, and a step never navigates
+inside it: clicking a step opens a card with its name, lane, state and
+description (`explanation`).
+
+```js
+import { renderProcessEmbed } from './archify/dist/processy-embed.mjs'; // browser bundle
+// Node: import { renderProcessEmbed } from './archify/embed/index.mjs';
+html = renderProcessEmbed(diagram, { preset: 'classic', motion: 'live', theme: 'light', locale, template });
+```
+
+`preset` is `classic`, `signal-flow`, `blueprint` or `editorial`; `motion` is
+`live` or `still`; `theme` is `light` or `dark`. A bad option throws a
+`TypeError`; a bad diagram throws the usual validation error. The bundle is
+built by `node scripts/build-embed.mjs` and loads on pages that are not
+cross-origin isolated.
+
+Every message carries `channel: 'processy-frame'`. The frame accepts messages
+only from its parent window; the host should check `event.source` too.
+
+| Host to frame | Fields | Effect |
+| --- | --- | --- |
+| `state` | `nodes: { [nodeId]: { tone, detail?, stateLabel?, here?, hereStill?, action?: { label } } }` | Replaces the whole state. |
+| `theme` | `theme: 'light' or 'dark'` | Switches theme. |
+| `motion` | `motion: 'live' or 'still'` | Switches motion. |
+| `select` | `id: string or null` | Opens or closes the card without echoing. |
+
+| Frame to host | Fields | When |
+| --- | --- | --- |
+| `ready` | none | The frame is listening; send `state` now. |
+| `select` | `id: string or null` | A person opened or closed a card. |
+| `action` | `id` | A person pressed the card's action button. |
+
+`tone` is `neutral`, `agent`, `human`, `done`, `done_late`, `near_deadline`,
+`overdue`, `pending` or `external`; anything else is `neutral`. `detail`,
+`here`, `stateLabel` and `action.label` are plain text, capped at 80
+characters. Unknown nodes and malformed messages are ignored.
+
+```js
+const frame = document.createElement('iframe');
+frame.srcdoc = renderProcessEmbed(diagram, { preset: 'signal-flow' });
+document.body.append(frame);
+const send = (message) => frame.contentWindow.postMessage({ channel: 'processy-frame', ...message }, '*');
+addEventListener('message', (e) => {
+  if (e.source !== frame.contentWindow || e.data?.channel !== 'processy-frame') return;
+  if (e.data.type === 'ready') {
+    send({ type: 'state', nodes: { redactar: { tone: 'human', here: 'Aqui' }, aprobar: { tone: 'pending' } } });
+  } else if (e.data.type === 'select') {
+    console.log('selected', e.data.id);
+  }
+});
+```
+
+A working host page, with the bundle and the example diagram
+(`archify/examples/seo.bpmn.json`) inlined, is `examples/process-frame-demo.html`.
+Open it from disk or from a static server; regenerate it with
+`node scripts/build-frame-demo.mjs`.
+
 ## Importing
 
 ```bash

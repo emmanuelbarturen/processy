@@ -15,7 +15,7 @@
     "test:core": "node scripts/run-tests.mjs test/core-smoke.test.mjs",
     "build:embed": "node scripts/build-embed.mjs",
     "check:embed": "node scripts/build-embed.mjs --check",
-    "test:generated": "pnpm --dir archify run check:viewer && pnpm --dir archify run check:brand-marks && pnpm --dir archify run check:validators && pnpm --dir archify run check:release-identity && pnpm run check:embed && node test/golden.mjs",
+    "test:generated": "pnpm --dir archify run check:viewer && pnpm --dir archify run check:brand-marks && pnpm --dir archify run check:validators && pnpm --dir archify run check:release-identity && pnpm run check:embed && node scripts/build-frame-demo.mjs --check && node test/golden.mjs",
     "test:full": "pnpm run test:generated && pnpm --dir archify/modules/code-analysis test && node scripts/run-tests.mjs",
     "test:affected": "node scripts/run-affected-tests.mjs"
   },

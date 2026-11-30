@@ -524,3 +524,17 @@ test('frame: a step with one drilldown opens the card on click and Enter and nev
   assert.equal(await frame(`location.href`), 'about:srcdoc');
   assert.equal(await isOpen(), true);
 });
+
+test('demo: the host page drives the frame end to end with the browser bundle', options, async () => {
+  const { run, load } = await open();
+  await load(pathToFileURL(path.join(root, 'examples/process-frame-demo.html')).href);
+  await run(`new Promise((r) => { const t = setInterval(() => { if (window.frameReady) { clearInterval(t); r(); } }, 50); })`);
+  await run(`document.querySelector('[data-view="case"]').click()`);
+  const inFrame = (js) => run(`document.querySelector('iframe').contentWindow.eval(${JSON.stringify(js)})`);
+  assert.equal(await inFrame(`document.querySelectorAll('[data-frame-here]').length`), 1);
+  const first = await inFrame(`document.querySelector('[data-frame-here]').dataset.nodeId`);
+  await run(`document.getElementById('advance').click()`);
+  assert.notEqual(await inFrame(`document.querySelector('[data-frame-here]').dataset.nodeId`), first);
+  await inFrame(`document.querySelector('g[data-node-id="aprobar"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))`);
+  assert.match(await run(`document.getElementById('last-event').textContent`), /select/);
+});
