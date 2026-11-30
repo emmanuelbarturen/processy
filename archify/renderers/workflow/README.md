@@ -115,6 +115,32 @@ only the contract and causal diagnostics. Failed geometry is repair evidence,
 not acceptance; migration failure reports may also gain measured canvas evidence
 without accepting the rejected plan.
 
+## Node shapes
+
+With `schema_version: 2`, a node may set `shape`: `card` (the default),
+`decision`, `start` or `end`. A v1 document that sets another shape than `card`
+is refused with a diagnostic.
+
+```json
+{ "id": "amount", "lane": "buying", "col": 2, "type": "cloud", "shape": "decision", "label": "Amount > 1000?" }
+```
+
+- `decision` draws a diamond (default 104 x 64) with the label inside it.
+- `start` and `end` draw a circle (default 44 x 44) with the label below it,
+  fitted to 90 px and at most two lines.
+- A shaped node is drawn in the tone of its own `type`, exactly like a card.
+  For the conventional BPMN look use `type: "cloud"` for decisions (amber),
+  `"backend"` for start (green) and `"security"` for end (rose), as
+  `examples/purchase-approval.workflow.json` does, and name them in
+  `meta.legend`.
+- A label that does not fit is shortened and reported as
+  `workflow/shape-label-shortened`; the full text stays in the node detail.
+- `sublabel`, `tag`, change badges, brand marks and icons are not drawn on a
+  shaped node. Arrows meet the outline of the diamond or circle.
+
+For a model that already exists in BPMN, import it instead; see
+[`../bpmn/README.md`](../bpmn/README.md).
+
 ## Legend
 
 The default legend derives component kinds from `nodes[].type`. Supported

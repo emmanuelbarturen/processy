@@ -521,6 +521,23 @@ are inclusive and never summed. Do not mark a critical path or waiting time
 unless the input states the dependency. See
 [`../renderers/waterfall/README.md`](../renderers/waterfall/README.md).
 
+### BPMN and node shapes
+
+A process described in words is a `workflow` with `schema_version: 2`. Give
+every branch a node with `"shape": "decision"` and the ends `"shape": "start"`
+and `"shape": "end"`; `shape` is `card` (default), `decision`, `start` or `end`
+and is refused on v1. A shaped node takes the tone of its `type`, so use
+`cloud` for decisions, `backend` for start and `security` for end, and name
+them in `meta.legend`. Decision labels sit inside the diamond; start/end labels
+sit below the circle and are shortened to two lines
+(`workflow/shape-label-shortened`). `sublabel`, `tag`, icons and brand marks are
+not drawn on shaped nodes.
+
+`bpmn` does not support automatic placement: every pool, lane, node and edge
+waypoint needs coordinates, so never write one from a description. Import the
+user's `.bpm` or `.bpmn` with `archify import bpmn` and edit the result. See
+[`../renderers/bpmn/README.md`](../renderers/bpmn/README.md).
+
 ### Lifecycle
 
 Schema v3 is the only lifecycle contract. `mainPath` lists the happy path from

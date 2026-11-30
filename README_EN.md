@@ -359,6 +359,7 @@ Then ask: `Use the archify skill to map this repository's runtime architecture.`
 | **Tree** | Single-parent hierarchies: repositories, modules, capability breakdowns | Root, levels, what each branch contains |
 | **Timeline** | When things happened: incident reviews, release histories | Timestamps with time zone, events, source lanes, whether times are observed or illustrative |
 | **Waterfall** | Where the time went in one request or agent run | Spans, start times and durations, nesting, whether timings are measured or illustrative |
+| **BPMN** | An existing BPMN or Bizagi model, drawn where its author placed it | A `.bpmn` or Bizagi `.bpm` file (see below) |
 
 Architecture's optional `deployment-ownership` profile fails closed when authored owners, region placement, private database scope, or named crossings are missing; it is never implicit and does not inspect live infrastructure. See the [checked deployment proof](https://archify.si/gallery.html#proof-deployment-ownership).
 
@@ -418,6 +419,21 @@ Explore these examples: [`ERD`](https://archify.si/gallery/artifacts/orders.erd.
 Architecture examples: [`web-app`](examples/web-app.html) · [`Archify pipeline`](examples/archify-repo.html) · [`grid placement`](examples/archify-repo-grid.html) · [`desktop agent`](examples/maka-architecture.html)
 
 </details>
+
+## BPMN and Bizagi import
+
+Archify imports BPMN 2.0 (`.bpmn`) and Bizagi (`.bpm`) files and renders them
+at their original layout, in light and dark themes, with linked sub-processes:
+
+```bash
+node archify/bin/archify.mjs import bpmn "Process.bpm" out/
+```
+
+It writes an editable `<diagram>.bpmn.json` and a `<diagram>.html` for each
+diagram, reports what it could not draw, and refuses malformed, encrypted or
+oversized archives. For a process you describe in words, a `workflow` diagram
+now also has decision, start and end shapes. Details:
+[`archify/renderers/bpmn/README.md`](archify/renderers/bpmn/README.md).
 
 ## Why Archify
 
