@@ -36,7 +36,7 @@ The picture above came from that paragraph, written in Spanish.
 
 - Participants and their lanes, with tasks, events, gateways and collapsed subprocesses.
 - A customer or a supplier as a separate participant, with the messages you exchange.
-- Processes of up to about 20 steps come out clean. Larger ones are drawn, but arrows may cross.
+- It is tuned for processes of up to about 20 steps. Larger ones are drawn, but arrows may cross, and Processy tells the agent when one has no clean route.
 
 ## It also does
 

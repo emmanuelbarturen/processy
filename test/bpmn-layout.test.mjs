@@ -137,3 +137,32 @@ test('bpmn auto: layout leaves its input untouched', () => {
   layoutBpmn(compra);
   assert.deepEqual(compra, before);
 });
+
+const doc = (parts) => ({ schema_version: 1, diagram_type: 'bpmn', layout: 'auto', meta: { title: 'T' }, ...parts });
+const task = (id, where = {}) => ({ id, kind: 'task', label: id, ...where });
+const flow = (from, to, kind = 'sequence') => ({ id: `${from}-${to}`, from, to, kind });
+const laidOut = (source) => { const warnings = []; const out = layoutBpmn(source, warnings); assertPlaced(source, out); assertRouted(out); assert.deepEqual(warnings, []); return out; };
+
+test('bpmn auto: a message that skips a participant goes around its shapes', () => {
+  const pools = ['a', 'b', 'c'].map((id) => ({ id, label: id }));
+  laidOut(doc({ pools, nodes: [task('a1', { pool: 'a' }), task('b1', { pool: 'b' }), task('c1', { pool: 'c' })], edges: [flow('a1', 'c1', 'message')] }));
+  laidOut(doc({ pools: [...pools, { id: 'd', label: 'd' }], nodes: [task('a1', { pool: 'a' }), task('b1', { pool: 'b' }), task('c1', { pool: 'c' })], edges: [flow('a1', 'd', 'message'), flow('c1', 'a1', 'message')] }));
+});
+
+test('bpmn auto: a flow going back does not cross a shape in its target column', () => {
+  laidOut(doc({ nodes: ['s', 't', 'u', 'a', 'c', 'd'].map((id) => task(id)), edges: [flow('s', 't'), flow('s', 'u'), flow('t', 'a'), flow('t', 'c'), flow('t', 'd'), flow('d', 't')] }));
+});
+
+test('bpmn auto: staggered and crossing messages never share a line, in either order', () => {
+  const pools = [{ id: 'A', label: 'A' }, { id: 'B', label: 'B' }];
+  const nodes = [task('a1', { pool: 'A' }), task('a2', { pool: 'A' }), task('b1', { pool: 'B' }), task('b2', { pool: 'B' }), task('b3', { pool: 'B' })];
+  const seqs = [flow('a1', 'a2'), flow('b1', 'b2'), flow('b2', 'b3')];
+  const pairs = [[flow('a1', 'b2', 'message'), flow('a2', 'b3', 'message')], [flow('a1', 'b2', 'message'), flow('a2', 'b1', 'message')], [flow('a1', 'b1', 'message'), flow('b1', 'a1', 'message')]];
+  for (const [m, n] of pairs) for (const messages of [[m, n], [n, m]]) laidOut(doc({ pools, nodes, edges: [...seqs, ...messages] }));
+});
+
+test('bpmn auto: flows stepping between lanes do not run over each other', () => {
+  const pools = [{ id: 'p', label: 'p' }];
+  const lanes = ['l1', 'l2', 'l3'].map((id) => ({ id, pool: 'p', label: id }));
+  laidOut(doc({ pools, lanes, nodes: [task('x', { lane: 'l1' }), task('a', { lane: 'l2' }), task('y', { lane: 'l2' }), task('b', { lane: 'l3' })], edges: [flow('x', 'y'), flow('a', 'b')] }));
+});

@@ -169,72 +169,76 @@ export function placeBpmn(diagram) {
   return { pools: placedPools, lanes: placedLanes, nodes: placedNodes, back, col, left };
 }
 
-// Hands out parallel positions so two unrelated runs never share a line. Runs of one group
-// (the flows leaving one shape, or the flows entering one) share theirs on purpose.
-function allocator() {
-  const used = new Map(); // key -> [{ slot, lo, hi, group }]
-  return (key, lo, hi, group, limit) => {
-    const list = used.get(key) ?? used.set(key, []).get(key);
-    const mine = list.find((u) => u.group === group);
-    let slot = mine ? mine.slot : 0;
-    if (!mine) while (slot < limit && list.some((u) => u.slot === slot && u.lo <= hi && lo <= u.hi)) slot++;
-    list.push({ slot, lo, hi, group });
-    return slot;
-  };
-}
-
-function route(diagram, placed) {
+// Routing: every flow tries its shapes in order of preference and takes the first that crosses
+// no shape and runs over no unrelated flow. Flows that leave one shape, or enter one, may share
+// a trunk. A flow with no clean shape keeps its best one and is reported.
+function route(diagram, placed, warnings) {
   const { edges, nodeById: sourceNodes } = index(diagram);
   const node = new Map(placed.nodes.map((n) => [n.id, n]));
   const pool = new Map(placed.pools.map((p) => [p.id, p]));
   const laneById = new Map(placed.lanes.map((l) => [l.id, l]));
   const cx = (n) => n.x + n.width / 2, cy = (n) => n.y + n.height / 2;
   const colOf = (n) => placed.col.get(n.id);
-  const gapX = (c) => placed.left + PAD + c * COL + HALF + 12; // first slot of the gap right of column c
   const rowTop = (n) => cy(n) - NODE_CY;
-  const slotOf = allocator();
-  const vertical = (c, y1, y2, group) => gapX(c) + SLOT * slotOf(`v${c}`, Math.min(y1, y2), Math.max(y1, y2), group, 6);
-  const track = (top, x1, x2, group) => top + 8 + TRACK * slotOf(`h${top}`, Math.min(x1, x2), Math.max(x1, x2), group, 3);
-  const others = (a, b) => placed.nodes.filter((n) => n !== a && n !== b);
-  const rowClear = (y, x1, x2, a, b) => !others(a, b).some((n) => n.y < y && y < n.y + n.height && n.x < Math.max(x1, x2) && Math.min(x1, x2) < n.x + n.width);
-  const columnClear = (x, y1, y2, a) => !others(a).some((n) => n.x < x && x < n.x + n.width && n.y < Math.max(y1, y2) && Math.min(y1, y2) < n.y + n.height);
-  const incoming = new Map(), outgoing = new Map();
-  for (const e of edges.filter(seq)) { incoming.set(e.to, (incoming.get(e.to) ?? 0) + 1); outgoing.set(e.from, (outgoing.get(e.from) ?? 0) + 1); }
-  // Flows that fan out of one shape share a trunk; so do flows that merge into one.
-  const groupOf = (e) => ((incoming.get(e.to) ?? 0) > 1 && (outgoing.get(e.from) ?? 0) <= 1 ? `to:${e.to}` : `from:${e.from}`);
+  const gapX = (c, i) => placed.left + PAD + c * COL + HALF + 12 + SLOT * i; // run i in the gap right of column c
+  const trackY = (top, k) => top + 8 + TRACK * k;                            // run k in a row's top zone
+  const SLOTS = [0, 1, 2, 3, 4], TRACKS = [0, 1, 2];
 
-  const sequence = (e) => {
-    const a = node.get(e.from), b = node.get(e.to);
-    const [ax, bx] = [a.x + a.width, b.x];
-    const [ay, by] = [cy(a), cy(b)];
-    const group = groupOf(e);
-    if (placed.back.has(e.id) || colOf(b) <= colOf(a)) {
-      // Back around: up from the source, along its row's top zone, down into the target.
-      const y = track(rowTop(a), cx(a), cx(b), `back:${e.id}`);
-      const enterTop = y <= b.y;
-      return { points: [[cx(a), a.y], [cx(a), y], [cx(b), y], [cx(b), enterTop ? b.y : b.y + b.height]], label: [cx(a) - 34, y + 9] };
-    }
-    if (ay === by && rowClear(ay, ax, bx, a, b)) return { points: [[ax, ay], [bx, by]], label: [ax + 22, ay - 10] };
-    if (colOf(b) === colOf(a) + 1 || rowClear(by, ax + 1, bx, a, b)) {
-      const x = vertical(colOf(a), ay, by, group);
-      return { points: [[ax, ay], [x, ay], [x, by], [bx, by]], label: [x + 18, by - 10] };
-    }
-    if (rowClear(ay, ax, bx - 1, a, b)) {
-      const x = vertical(colOf(b) - 1, ay, by, group);
-      return { points: [[ax, ay], [x, ay], [x, by], [bx, by]], label: [ax + 22, ay - 10] };
-    }
-    const x1 = vertical(colOf(a), ay, rowTop(b), group);
-    const x2 = vertical(colOf(b) - 1, rowTop(b), by, `in:${e.id}`);
-    const y = track(rowTop(b), x1, x2, `long:${e.id}`);
-    return { points: [[ax, ay], [x1, ay], [x1, y], [x2, y], [x2, by], [bx, by]], label: [(x1 + x2) / 2, y + 9] };
+  const clean = (points) => points.filter((p, i) => i === 0 || p[0] !== points[i - 1][0] || p[1] !== points[i - 1][1]);
+  const runsOf = (points, e) => points.slice(1).map((b, i) => {
+    const a = points[i], h = a[1] === b[1];
+    return { h, at: h ? a[1] : a[0], lo: Math.min(h ? a[0] : a[1], h ? b[0] : b[1]), hi: Math.max(h ? a[0] : a[1], h ? b[0] : b[1]), from: e.from, to: e.to };
+  });
+  const drawn = [];
+  const bad = (run) => {
+    const [x1, x2, y1, y2] = run.h ? [run.lo, run.hi, run.at, run.at] : [run.at, run.at, run.lo, run.hi];
+    if (placed.nodes.some((n) => n.id !== run.from && n.id !== run.to && x2 > n.x && x1 < n.x + n.width && y2 > n.y && y1 < n.y + n.height)) return true;
+    return drawn.some((d) => d.h === run.h && d.at === run.at && d.lo < run.hi && run.lo < d.hi && d.from !== run.from && d.to !== run.to);
   };
+  const settle = (e, candidates) => {
+    let best = null;
+    for (const c of candidates) {
+      const points = clean(c.points);
+      const faults = runsOf(points, e).filter(bad).length;
+      if (!best || faults < best.faults) best = { points, label: c.label, faults };
+      if (!faults) break;
+    }
+    if (best.faults) warnings.push({ code: 'auto-layout', message: `Flow "${e.id}" has no clean route; it may cross a shape or run over another flow.`, elementId: e.id });
+    drawn.push(...runsOf(best.points, e));
+    return best;
+  };
+
+  function* sequence(e) {
+    const a = node.get(e.from), b = node.get(e.to);
+    const [ax, bx, ay, by] = [a.x + a.width, b.x, cy(a), cy(b)];
+    const [ca, cb] = [colOf(a), colOf(b)];
+    if (placed.back.has(e.id) || cb <= ca) {
+      // Back around through the top zone of a row; into another row it changes row in a column gap.
+      const sameRow = rowTop(a) === rowTop(b);
+      for (const k of TRACKS) {
+        const ya = trackY(rowTop(a), k);
+        if (sameRow) yield { points: [[cx(a), a.y], [cx(a), ya], [cx(b), ya], [cx(b), b.y]], label: [cx(a) - 34, ya + 9] };
+        else for (const i of SLOTS) for (const k2 of TRACKS) {
+          const [gx, yb] = [gapX(cb, i), trackY(rowTop(b), k2)];
+          yield { points: [[cx(a), a.y], [cx(a), ya], [gx, ya], [gx, yb], [cx(b), yb], [cx(b), b.y]], label: [cx(a) - 34, ya + 9] };
+        }
+      }
+      return;
+    }
+    if (ay === by) yield { points: [[ax, ay], [bx, by]], label: [ax + 22, ay - 10] };
+    for (const i of SLOTS) { const x = gapX(ca, i); yield { points: [[ax, ay], [x, ay], [x, by], [bx, by]], label: [x + 18, by - 10] }; }
+    if (cb - 1 !== ca) for (const i of SLOTS) { const x = gapX(cb - 1, i); yield { points: [[ax, ay], [x, ay], [x, by], [bx, by]], label: [ax + 22, ay - 10] }; }
+    for (const top of new Set([rowTop(b), rowTop(a)])) for (const k of TRACKS) for (const i of SLOTS) for (const j of SLOTS) {
+      const [x1, x2, y] = [gapX(ca, i), gapX(cb - 1, j), trackY(top, k)];
+      yield { points: [[ax, ay], [x1, ay], [x1, y], [x2, y], [x2, by], [bx, by]], label: [(x1 + x2) / 2, y + 9] };
+    }
+  }
 
   // Message flows leave a shape through its top or bottom; several on one side spread out.
   const ports = new Map();
   for (const e of edges.filter((x) => !seq(x))) for (const id of [e.from, e.to]) if (node.has(id)) {
     const other = id === e.from ? e.to : e.from;
-    const o = node.get(other) ?? pool.get(other);
-    const side = o.y > node.get(id).y ? 'down' : 'up';
+    const side = (node.get(other) ?? pool.get(other)).y > node.get(id).y ? 'down' : 'up';
     const key = `${id}|${side}`;
     (ports.get(key) ?? ports.set(key, []).get(key)).push(e.id);
   }
@@ -246,50 +250,54 @@ function route(diagram, placed) {
     const src = sourceNodes.get(n.id);
     return pool.get(src.lane !== undefined ? laneById.get(src.lane).pool : src.pool);
   };
-  // From a shape out to the edge of its participant. Straight when the column is free; otherwise
-  // a short step sideways into the column gap, turning in the top zone of the next row.
+  // From a shape to the edge of its participant: straight, or with a step sideways into a
+  // column gap that turns in the top zone of the row it passes.
   const leave = (n, side, edgeId) => {
     const own = poolOfNode(n);
     const edgeY = side === 'down' ? own.y + own.height : own.y;
     const x = portX(n, side, edgeId);
     const startY = side === 'down' ? n.y + n.height : n.y;
-    if (columnClear(x, startY, edgeY, n)) return [[x, startY], [x, edgeY]];
     const top = side === 'down' ? rowTop(n) + ROW : rowTop(n);
-    const gx = vertical(colOf(n), top, edgeY, `msg:${edgeId}`);
-    const y = track(top, x, gx, `msg:${edgeId}`);
-    return [[x, startY], [x, y], [gx, y], [gx, edgeY]];
+    const ways = [[[x, startY], [x, edgeY]]];
+    if (side === 'up' || top < edgeY) for (const i of [0, 1, 2]) for (const k of [0, 1]) {
+      const [gx, y] = [gapX(colOf(n), i), trackY(top, k)];
+      ways.push([[x, startY], [x, y], [gx, y], [gx, edgeY]]);
+    }
+    return ways;
   };
-  const message = (e) => {
+  function* message(e) {
     const a = node.get(e.from), b = node.get(e.to);
     const pa = a ? poolOfNode(a) : pool.get(e.from), pb = b ? poolOfNode(b) : pool.get(e.to);
     const down = pb.y > pa.y;
-    const [aSide, bSide] = down ? ['down', 'up'] : ['up', 'down'];
-    const out = a ? leave(a, aSide, e.id) : null;
-    const into = b ? leave(b, bSide, e.id).reverse() : null;
     const borderA = down ? pa.y + pa.height : pa.y, borderB = down ? pb.y : pb.y + pb.height;
-    let points;
-    if (!into) points = [...out.slice(0, -1), [out.at(-1)[0], borderB]];
-    else if (!out) points = [[into[0][0], borderA], ...into.slice(1)];
-    else if (out.at(-1)[0] === into[0][0]) points = [...out.slice(0, -1), ...into.slice(1)];
-    else {
-      const [x1, x2] = [out.at(-1)[0], into[0][0]];
-      const gapTop = Math.min(borderA, borderB);
-      const y = gapTop + 12 + 8 * slotOf(`g${gapTop}`, Math.min(x1, x2), Math.max(x1, x2), `msg:${e.id}`, 4);
-      points = [...out.slice(0, -1), [x1, y], [x2, y], ...into.slice(1)];
+    // The gap beside each participant, named by its top so two ends in one gap share its runs.
+    const topA = down ? borderA : borderA - POOL_GAP, topB = down ? borderB - POOL_GAP : borderB;
+    const outs = a ? leave(a, down ? 'down' : 'up', e.id) : [null];
+    const ins = b ? leave(b, down ? 'up' : 'down', e.id).map((w) => [...w].reverse()) : [null];
+    for (const out of outs) for (const into of ins) {
+      const xA = out?.at(-1)[0], xB = into?.[0][0];
+      // Where the flow crosses whatever lies between the two participants.
+      const through = [...new Set([xA, xB, ...[0, 1, 2].map((i) => gapX(colOf(a ?? b), i))].filter((x) => x !== undefined))];
+      for (const xm of through) for (const u of [0, 1, 2, 3]) for (const v of [0, 1, 2, 3]) {
+        const [yA, yB] = [topA + 12 + 8 * u, topB + 12 + 8 * v];
+        const points = out ? out.slice(0, -1) : [[xm, borderA]];
+        if (out && xA !== xm) points.push([xA, yA], [xm, yA]);
+        if (into && xB !== xm) points.push([xm, yB], [xB, yB]);
+        if (into) points.push(...into.slice(1)); else points.push([xm, borderB]);
+        const [p, q] = [points[0], points[1]];
+        yield { points, label: [p[0] + 24, p[1] + (q[1] > p[1] ? 12 : -12)] };
+      }
     }
-    const [p, q] = [points[0], points[1]];
-    return { points, label: [p[0] + 24, p[1] + (q[1] > p[1] ? 12 : -12)] };
-  };
+  }
 
   return edges.map((e) => {
-    const { points, label } = seq(e) ? sequence(e) : message(e);
-    // Drop a point that repeats the one before it (a zero-length run).
-    const clean = points.filter((p, i) => i === 0 || p[0] !== points[i - 1][0] || p[1] !== points[i - 1][1]);
-    return { ...e, waypoints: clean, ...(e.label?.trim() ? { labelAt: label } : {}) };
+    const { points, label } = settle(e, seq(e) ? sequence(e) : message(e));
+    return { ...e, waypoints: points, ...(e.label?.trim() ? { labelAt: label } : {}) };
   });
 }
 
-export function layoutBpmn(diagram) {
+// warnings: an array that receives a finding for every flow drawn without a clean route.
+export function layoutBpmn(diagram, warnings = []) {
   checkAutoBpmn(diagram);
   const placed = placeBpmn(diagram);
   const { layout, ...rest } = diagram;
@@ -299,6 +307,6 @@ export function layoutBpmn(diagram) {
     ...(diagram.pools ? { pools: placed.pools } : {}),
     ...(diagram.lanes ? { lanes: placed.lanes } : {}),
     nodes: placed.nodes.map(strip),
-    ...(diagram.edges ? { edges: route(diagram, placed) } : {}),
+    ...(diagram.edges ? { edges: route(diagram, placed, warnings) } : {}),
   };
 }

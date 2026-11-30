@@ -36,7 +36,7 @@ La imagen de arriba salió de ese mismo párrafo.
 
 - Participantes y sus carriles, con tareas, eventos, compuertas y subprocesos cerrados.
 - Un cliente o un proveedor como participante aparte, con los mensajes que se cruzan.
-- Los procesos de hasta unos 20 pasos salen limpios. Los más grandes se dibujan, pero las flechas pueden cruzarse.
+- Está afinado para procesos de hasta unos 20 pasos. Los más grandes se dibujan, pero las flechas pueden cruzarse, y Processy le avisa al agente cuando una no tiene una ruta limpia.
 
 ## También hace
 
