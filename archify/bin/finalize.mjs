@@ -128,14 +128,14 @@ function allChecksPassed(checks) {
     && checks.every((check) => isReceiptObject(check) && check.ok === true);
 }
 
-function validCheckComposition(receipt, quality) {
+function validCheckComposition(receipt, quality, { allowShowcaseWarnings = false } = {}) {
   const composition = receipt?.composition;
   return isReceiptObject(composition)
     && composition.schemaVersion === 1
     && composition.profile === quality
     && composition.status === 'pass'
     && composition.summary?.errors === 0
-    && (quality !== 'showcase' || composition.summary?.warnings === 0);
+    && (quality !== 'showcase' || allowShowcaseWarnings || composition.summary?.warnings === 0);
 }
 
 function exactViewportCoverage(entries, viewports, predicate) {
@@ -210,7 +210,7 @@ function validStageReceipt(stage, receipt, quality, options) {
       && allChecksPassed(receipt.checks)
       && receipt.provenance === 'current'
       && validReceiptId(receipt.deliveryReceiptId)
-      && validCheckComposition(receipt, quality);
+      && validCheckComposition(receipt, quality, options);
   }
   return receipt.command === 'browser-check'
     && receipt.schemaVersion === 1
@@ -388,9 +388,9 @@ function finalArtifactDiagnostic({ output, expectedArtifact, expectedReceiptId, 
   };
 }
 
-function stageStatus(stage, exitCode, receipt, quality) {
+function stageStatus(stage, exitCode, receipt, quality, options) {
   if (exitCode === 2 || receipt?.status === 'skipped') return 'skipped';
-  return exitCode === 0 && validStageReceipt(stage, receipt, quality) ? 'pass' : 'fail';
+  return exitCode === 0 && validStageReceipt(stage, receipt, quality, options) ? 'pass' : 'fail';
 }
 
 function consolidateDiagnostics(diagnostics) {
@@ -449,9 +449,9 @@ function consolidateDiagnostics(diagnostics) {
   return result;
 }
 
-function failureDiagnostics(stage, result, receipt, quality) {
+function failureDiagnostics(stage, result, receipt, quality, options) {
   if (Array.isArray(receipt?.diagnostics) && receipt.diagnostics.length) return receipt.diagnostics;
-  const invalidReceipt = (result.status ?? 1) === 0 && !validStageReceipt(stage, receipt, quality);
+  const invalidReceipt = (result.status ?? 1) === 0 && !validStageReceipt(stage, receipt, quality, options);
   return [{
     code: invalidReceipt ? 'finalize/invalid-stage-receipt' : 'finalize/stage-failure',
     severity: 'error',
@@ -1044,6 +1044,8 @@ export async function runFinalize({
       receipt.autoRepair = { ...repair.record, outcome: 'restore-failed', reason: error.message };
     }
   };
+  // spec §4: bpmn keeps the source file's coordinates, so its composition warnings never block delivery.
+  const stageOptions = { allowShowcaseWarnings: type === 'bpmn' };
   try {
     let exitCode = 0;
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -1121,7 +1123,7 @@ export async function runFinalize({
         const stageReceipt = parsedReceipt(result.stdout);
         if (stage === 'browser-check') receipt.browserCheck.ran = Boolean(stageReceipt?.containment?.viewports?.length);
         const code = result.status ?? 1;
-        let status = stageStatus(stage, code, stageReceipt, quality);
+        let status = stageStatus(stage, code, stageReceipt, quality, stageOptions);
         let stageDiagnostics;
         const command = [process.execPath, cliPath, ...args];
         const elapsed = durationMs(stageStarted);
@@ -1213,7 +1215,7 @@ export async function runFinalize({
           exitCode = status === 'skipped' ? 2 : (code || 1);
           receipt.status = status;
           receipt.diagnostics = consolidateDiagnostics(
-            stageDiagnostics || failureDiagnostics(stage, result, stageReceipt, quality),
+            stageDiagnostics || failureDiagnostics(stage, result, stageReceipt, quality, stageOptions),
           );
           receipt.failedStage = stage === 'deliver'
             && receipt.stages.validate.status === 'fail' ? 'validate' : stage;

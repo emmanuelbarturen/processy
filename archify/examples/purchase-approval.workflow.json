@@ -1,0 +1,45 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Aprobación de compras",
+    "subtitle": "Solicitud de compra con decisión por monto",
+    "locale": "es",
+    "legend": {
+      "entries": {
+        "backend": { "label": "Inicio" },
+        "frontend": { "label": "Tarea" },
+        "cloud": { "label": "Decisión" },
+        "security": { "label": "Fin" }
+      }
+    },
+    "output": "purchase-approval.html"
+  },
+  "lanes": [
+    { "id": "compras", "label": "Compras" },
+    { "id": "gerencia", "label": "Gerencia" }
+  ],
+  "mainPath": ["inicio", "registrar", "monto", "directa", "emitir", "fin"],
+  "nodes": [
+    { "id": "inicio", "lane": "compras", "col": 0, "type": "backend", "shape": "start", "label": "Solicitud recibida" },
+    { "id": "registrar", "lane": "compras", "col": 1, "type": "frontend", "label": "Registrar solicitud" },
+    { "id": "monto", "lane": "compras", "col": 2, "type": "cloud", "shape": "decision", "label": "¿Monto > 1000?" },
+    { "id": "directa", "lane": "compras", "col": 3, "type": "frontend", "label": "Aprobación directa" },
+    { "id": "emitir", "lane": "compras", "col": 4, "type": "frontend", "label": "Emitir orden" },
+    { "id": "fin", "lane": "compras", "col": 5, "type": "security", "shape": "end", "label": "Orden emitida" },
+    { "id": "gerencia_aprueba", "lane": "gerencia", "col": 3, "type": "frontend", "label": "Aprobación gerencia" },
+    { "id": "aprobada", "lane": "gerencia", "col": 4, "type": "cloud", "shape": "decision", "label": "¿Aprobada?" },
+    { "id": "rechazada", "lane": "gerencia", "col": 5, "type": "security", "shape": "end", "label": "Rechazada" }
+  ],
+  "edges": [
+    { "id": "inicio-registrar", "from": "inicio", "to": "registrar" },
+    { "id": "registrar-monto", "from": "registrar", "to": "monto" },
+    { "id": "monto-si", "from": "monto", "to": "gerencia_aprueba", "label": "Sí" },
+    { "id": "monto-no", "from": "monto", "to": "directa", "label": "No" },
+    { "id": "gerencia-decide", "from": "gerencia_aprueba", "to": "aprobada" },
+    { "id": "aprobada-si", "from": "aprobada", "to": "emitir", "label": "Sí" },
+    { "id": "aprobada-no", "from": "aprobada", "to": "rechazada", "label": "No", "variant": "security" },
+    { "id": "directa-emitir", "from": "directa", "to": "emitir" },
+    { "id": "emitir-fin", "from": "emitir", "to": "fin" }
+  ]
+}

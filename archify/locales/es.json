@@ -518,6 +518,7 @@
   "legend.timeline.action": "Respuesta",
   "legend.timeline.recovery": "Recuperación",
   "diagram.description.waterfall": "Una cascada de ejecución generada por Archify.",
+  "diagram.description.bpmn": "Un diagrama de proceso BPMN generado por Archify.",
   "waterfall.evidence.measured": "Tiempos medidos",
   "waterfall.evidence.illustrative": "Tiempos ilustrativos",
   "waterfall.wall": "Tiempo total {duration}",

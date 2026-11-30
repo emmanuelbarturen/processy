@@ -8,7 +8,7 @@ import { publishOutputAtomically } from './cli.mjs';
 import { BAKE_PRESETS, BAKE_THEMES, assertCamoSafeSvg, authoredPreset, bakeSvg, extractCanonicalSvg, loadViewerStyles } from './svg-bake.mjs';
 
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const EXPORT_TYPES = ['architecture', 'workflow', 'sequence', 'dataflow', 'lifecycle', 'erd', 'tree', 'class', 'timeline', 'waterfall'];
+export const EXPORT_TYPES = ['architecture', 'workflow', 'sequence', 'dataflow', 'lifecycle', 'erd', 'tree', 'class', 'timeline', 'waterfall', 'bpmn'];
 export const THEME_SELECTIONS = ['both', 'light', 'dark'];
 
 export class SvgExportError extends Error {

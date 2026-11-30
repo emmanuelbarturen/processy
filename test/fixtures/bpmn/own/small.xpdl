@@ -1,0 +1,236 @@
+<?xml version="1.0"?>
+<Package xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Id="pkg-small" Name="Small XPDL" xmlns="http://www.wfmc.org/2009/XPDL2.2">
+  <PackageHeader>
+    <XPDLVersion>2.2</XPDLVersion>
+    <Vendor>Bizagi Process Modeler.</Vendor>
+  </PackageHeader>
+  <Pools>
+    <Pool Id="pool-hidden" Name="Main process" Process="proc-hidden" BoundaryVisible="false">
+      <Lanes />
+      <NodeGraphicsInfos>
+        <NodeGraphicsInfo ToolId="BizAgi_Process_Modeler" Height="350" Width="700">
+          <Coordinates XCoordinate="30" YCoordinate="30" />
+        </NodeGraphicsInfo>
+      </NodeGraphicsInfos>
+    </Pool>
+    <Pool Id="pool-1" Name=" Order handling " Process="proc-1" BoundaryVisible="true">
+      <Lanes>
+        <Lane Id="lane-1" Name="Sales" ParentPool="pool-1">
+          <NodeGraphicsInfos>
+            <NodeGraphicsInfo ToolId="BizAgi_Process_Modeler" Height="200" Width="870">
+              <Coordinates XCoordinate="30" YCoordinate="0" />
+            </NodeGraphicsInfo>
+          </NodeGraphicsInfos>
+        </Lane>
+        <Lane Id="lane-2" Name="Warehouse" ParentPool="pool-1">
+          <NodeGraphicsInfos>
+            <NodeGraphicsInfo ToolId="BizAgi_Process_Modeler" Height="200" Width="870">
+              <Coordinates XCoordinate="30" YCoordinate="200" />
+            </NodeGraphicsInfo>
+          </NodeGraphicsInfos>
+        </Lane>
+      </Lanes>
+      <NodeGraphicsInfos>
+        <NodeGraphicsInfo ToolId="BizAgi_Process_Modeler" Height="400" Width="900">
+          <Coordinates XCoordinate="100" YCoordinate="50" />
+        </NodeGraphicsInfo>
+      </NodeGraphicsInfos>
+      <Milestones>
+        <Milestone Id="phase-1" Name="Phase 1" ParentPool="pool-1">
+          <NodeGraphicsInfos>
+            <NodeGraphicsInfo ToolId="BizAgi_Process_Modeler" Height="400" Width="870">
+              <Coordinates XCoordinate="30" YCoordinate="0" />
+            </NodeGraphicsInfo>
+          </NodeGraphicsInfos>
+        </Milestone>
+      </Milestones>
+    </Pool>
+  </Pools>
+  <MessageFlows>
+    <MessageFlow Id="mf-1" Source="end-1" Target="start-hidden">
+      <ConnectorGraphicsInfos>
+        <ConnectorGraphicsInfo ToolId="BizAgi_Process_Modeler">
+          <Coordinates XCoordinate="935" YCoordinate="135" />
+          <Coordinates XCoordinate="935" YCoordinate="515" />
+        </ConnectorGraphicsInfo>
+      </ConnectorGraphicsInfos>
+    </MessageFlow>
+  </MessageFlows>
+  <Associations>
+    <Association Id="as-1" Source="store-ref-1" Target="task-1">
+      <ConnectorGraphicsInfos>
+        <ConnectorGraphicsInfo ToolId="BizAgi_Process_Modeler">
+          <Coordinates XCoordinate="305" YCoordinate="300" />
+          <Coordinates XCoordinate="305" YCoordinate="150" />
+        </ConnectorGraphicsInfo>
+      </ConnectorGraphicsInfos>
+    </Association>
+  </Associations>
+  <Artifacts>
+    <Artifact BizAgiArtifactType="FormattedText" BizAgiArtifactTypeSpecified="true" Id="note-1" ArtifactType="DataObject" TextAnnotation="&lt;p style=&quot;margin:0pt&quot;&gt;&lt;span style=&quot;font-weight:bold&quot;&gt;Read &amp;amp; sign&lt;/span&gt;&lt;/p&gt;&lt;p&gt;then file it&lt;/p&gt;">
+      <NodeGraphicsInfos>
+        <NodeGraphicsInfo ToolId="BizAgi_Process_Modeler" Height="60" Width="200">
+          <Coordinates XCoordinate="100" YCoordinate="470" />
+        </NodeGraphicsInfo>
+      </NodeGraphicsInfos>
+    </Artifact>
+    <Artifact Id="odd-1" Name="Sticker" ArtifactType="Sticker">
+      <NodeGraphicsInfos>
+        <NodeGraphicsInfo ToolId="BizAgi_Process_Modeler" Height="40" Width="80">
+          <Coordinates XCoordinate="320" YCoordinate="470" />
+        </NodeGraphicsInfo>
+      </NodeGraphicsInfos>
+    </Artifact>
+  </Artifacts>
+  <DataStores>
+    <DataStore Id="store-1" Name="Orders DB" IsUnlimited="true" />
+  </DataStores>
+  <WorkflowProcesses>
+    <WorkflowProcess Id="proc-hidden" Name="Main process">
+      <Activities>
+        <Activity Id="start-hidden" Name="Order received">
+          <Event>
+            <StartEvent Trigger="Message">
+              <TriggerResultMessage />
+            </StartEvent>
+          </Event>
+          <NodeGraphicsInfos>
+            <NodeGraphicsInfo ToolId="BizAgi_Process_Modeler" Height="30" Width="30" TextX="900" TextY="550" TextWidth="70" TextHeight="20">
+              <Coordinates XCoordinate="920" YCoordinate="515" />
+            </NodeGraphicsInfo>
+          </NodeGraphicsInfos>
+        </Activity>
+      </Activities>
+    </WorkflowProcess>
+    <WorkflowProcess Id="proc-1" Name="Order handling">
+      <Activities>
+        <Activity Id="start-1" Name="Start">
+          <Event>
+            <StartEvent Trigger="None" />
+          </Event>
+          <NodeGraphicsInfos>
+            <NodeGraphicsInfo ToolId="BizAgi_Process_Modeler" Height="30" Width="30" TextX="160" TextY="160" TextWidth="40" TextHeight="20">
+              <Coordinates XCoordinate="165" YCoordinate="120" />
+            </NodeGraphicsInfo>
+          </NodeGraphicsInfos>
+        </Activity>
+        <Activity Id="task-1" Name="Review order">
+          <Implementation>
+            <Task>
+              <TaskUser />
+            </Task>
+          </Implementation>
+          <Documentation>&lt;p&gt;Check the &lt;b&gt;order&lt;/b&gt;.&lt;/p&gt;</Documentation>
+          <Loop LoopType="None" />
+          <NodeGraphicsInfos>
+            <NodeGraphicsInfo ToolId="BizAgi_Process_Modeler" Height="60" Width="90">
+              <Coordinates XCoordinate="260" YCoordinate="105" />
+            </NodeGraphicsInfo>
+          </NodeGraphicsInfos>
+        </Activity>
+        <Activity Id="timer-1" Name="2 days">
+          <Event>
+            <IntermediateEvent Trigger="Timer" Target="task-1">
+              <TriggerTimer />
+            </IntermediateEvent>
+          </Event>
+          <NodeGraphicsInfos>
+            <NodeGraphicsInfo ToolId="BizAgi_Process_Modeler" Height="30" Width="30" TextX="300" TextY="190" TextWidth="50" TextHeight="20">
+              <Coordinates XCoordinate="310" YCoordinate="150" />
+            </NodeGraphicsInfo>
+          </NodeGraphicsInfos>
+        </Activity>
+        <Activity Id="split-1" Name="">
+          <Route GatewayType="Parallel" GatewayDirection="Diverging" />
+          <NodeGraphicsInfos>
+            <NodeGraphicsInfo ToolId="BizAgi_Process_Modeler" Height="40" Width="40">
+              <Coordinates XCoordinate="420" YCoordinate="115" />
+            </NodeGraphicsInfo>
+          </NodeGraphicsInfos>
+        </Activity>
+        <Activity Id="sub-1" Name="Ship order">
+          <Implementation>
+            <SubFlow Id="proc-ship" />
+          </Implementation>
+          <Loop LoopType="None" />
+          <NodeGraphicsInfos>
+            <NodeGraphicsInfo ToolId="BizAgi_Process_Modeler" Height="60" Width="90" Expanded="false">
+              <Coordinates XCoordinate="560" YCoordinate="305" />
+            </NodeGraphicsInfo>
+          </NodeGraphicsInfos>
+        </Activity>
+        <Activity Id="end-1" Name="Done">
+          <Event>
+            <EndEvent Result="Message">
+              <TriggerResultMessage CatchThrow="THROW" />
+            </EndEvent>
+          </Event>
+          <NodeGraphicsInfos>
+            <NodeGraphicsInfo ToolId="BizAgi_Process_Modeler" Height="30" Width="30" TextX="910" TextY="160" TextWidth="50" TextHeight="20">
+              <Coordinates XCoordinate="920" YCoordinate="120" />
+            </NodeGraphicsInfo>
+          </NodeGraphicsInfos>
+        </Activity>
+      </Activities>
+      <DataStoreReferences>
+        <DataStoreReference DataStoreRef="store-1" Id="store-ref-1" State="">
+          <NodeGraphicsInfos>
+            <NodeGraphicsInfo ToolId="BizAgi_Process_Modeler" Height="50" Width="50" TextX="270" TextY="355" TextWidth="70" TextHeight="20">
+              <Coordinates XCoordinate="280" YCoordinate="300" />
+            </NodeGraphicsInfo>
+          </NodeGraphicsInfos>
+        </DataStoreReference>
+      </DataStoreReferences>
+      <Transitions>
+        <Transition Id="t-1" From="start-1" To="task-1">
+          <Condition />
+          <ConnectorGraphicsInfos>
+            <ConnectorGraphicsInfo ToolId="BizAgi_Process_Modeler">
+              <Coordinates XCoordinate="195" YCoordinate="135" />
+              <Coordinates XCoordinate="260" YCoordinate="135" />
+            </ConnectorGraphicsInfo>
+          </ConnectorGraphicsInfos>
+        </Transition>
+        <Transition Id="t-2" From="task-1" To="split-1">
+          <Condition />
+          <ConnectorGraphicsInfos>
+            <ConnectorGraphicsInfo ToolId="BizAgi_Process_Modeler">
+              <Coordinates XCoordinate="350" YCoordinate="135" />
+              <Coordinates XCoordinate="420" YCoordinate="135" />
+            </ConnectorGraphicsInfo>
+          </ConnectorGraphicsInfos>
+        </Transition>
+        <Transition Id="t-3" From="split-1" To="sub-1" Name="ship">
+          <Condition />
+          <ConnectorGraphicsInfos>
+            <ConnectorGraphicsInfo ToolId="BizAgi_Process_Modeler" TextX="445" TextY="200" TextWidth="40" TextHeight="20">
+              <Coordinates XCoordinate="440" YCoordinate="155" />
+              <Coordinates XCoordinate="440" YCoordinate="335" />
+              <Coordinates XCoordinate="560" YCoordinate="335" />
+            </ConnectorGraphicsInfo>
+          </ConnectorGraphicsInfos>
+        </Transition>
+        <Transition Id="t-4" From="split-1" To="end-1">
+          <Condition />
+          <ConnectorGraphicsInfos>
+            <ConnectorGraphicsInfo ToolId="BizAgi_Process_Modeler">
+              <Coordinates XCoordinate="460" YCoordinate="135" />
+              <Coordinates XCoordinate="920" YCoordinate="135" />
+            </ConnectorGraphicsInfo>
+          </ConnectorGraphicsInfos>
+        </Transition>
+        <Transition Id="t-5" From="timer-1" To="end-1">
+          <Condition />
+          <ConnectorGraphicsInfos>
+            <ConnectorGraphicsInfo ToolId="BizAgi_Process_Modeler">
+              <Coordinates XCoordinate="325" YCoordinate="180" />
+              <Coordinates XCoordinate="325" YCoordinate="230" />
+              <Coordinates XCoordinate="935" YCoordinate="230" />
+              <Coordinates XCoordinate="935" YCoordinate="150" />
+            </ConnectorGraphicsInfo>
+          </ConnectorGraphicsInfos>
+        </Transition>
+      </Transitions>
+    </WorkflowProcess>
+  </WorkflowProcesses>
+</Package>

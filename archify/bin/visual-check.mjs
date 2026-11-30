@@ -1962,8 +1962,11 @@ function observation({ width, height, theme, metrics }) {
   const minimumProjectedEdgeTextPx = metrics.minimumProjectedEdgeTextPx == null
     ? null
     : Number(metrics.minimumProjectedEdgeTextPx);
-  const readabilityOk = minimumProjectedNodeTextPx == null
+  const readabilityFloorMet = minimumProjectedNodeTextPx == null
     || minimumProjectedNodeTextPx >= MIN_PROJECTED_NODE_TEXT_PX;
+  // bpmn keeps the source file's geometry (spec §4): small projected text is a warning there, not a failure.
+  const bpmn = metrics.diagramType === 'bpmn';
+  const readabilityOk = readabilityFloorMet || bpmn;
   const readerLayout = metrics.readerLayout || null;
   const readerOverflow = metrics.readerOverflow || null;
   const readerFit = metrics.readerFit || null;
@@ -1974,7 +1977,8 @@ function observation({ width, height, theme, metrics }) {
     && Number.isFinite(minimumProjectedNodeTextPx)
     && ((readerLayout === 'adaptive' && readerOverflow === 'authored' && (readerFit === 'intrinsic-height' || readerFit === 'width-first'))
       || (readerFit === 'authored-height' && metrics.diagramType === 'architecture'
-        && metrics.documentScrollUnclipped === true))
+        && metrics.documentScrollUnclipped === true)
+      || (bpmn && metrics.documentScrollUnclipped === true))
   );
   const authoredClipped = readerFit === 'authored-height' && metrics.diagramType === 'architecture'
     && metrics.documentScrollUnclipped !== true;
@@ -2010,6 +2014,7 @@ function observation({ width, height, theme, metrics }) {
     readerOverflow,
     readerFit,
     ...(readerFit === 'authored-height' ? { diagramType: metrics.diagramType, documentScrollUnclipped: metrics.documentScrollUnclipped === true } : {}),
+    ...(bpmn ? { diagramType: 'bpmn', readabilityFloorMet } : {}),
     ok: containmentOk,
     readerWidth: Number(metrics.readerWidth) || null,
     diagramWidth: Number(metrics.diagramWidth) || null,
@@ -2263,9 +2268,10 @@ function observationDiagnostics({ artifact, allObservations, readabilityObservat
     }
   }
   for (const entry of readabilityObservations) {
-    if (entry.readabilityOk) continue;
+    if (entry.readabilityOk && entry.readabilityFloorMet !== false) continue;
     diagnostics.push(failureDiagnostic({
       code: 'viewer/projected-text-readability',
+      severity: entry.readabilityOk ? 'warning' : 'error',
       message: `Projected ${entry.minimumProjectedNodeTextDetail || 'node'} text is below the readability floor at ${entry.width}x${entry.height}.`,
       subject: viewportSubject(artifact, entry),
       evidence: {

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1" name="Order handling">
+    <bpmn:participant id="Participant_shop" name="Shop" processRef="Process_main" />
+    <bpmn:participant id="Participant_customer" name="Customer" />
+    <bpmn:messageFlow id="Flow_msg" name="Confirmation" sourceRef="Task_review" targetRef="Participant_customer" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_main" name="Main order process" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_clerk" name="Clerk">
+        <bpmn:flowNodeRef>Start_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_manager" name="Manager">
+        <bpmn:flowNodeRef>Gateway_ok</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Call_child</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_1" name="Order received" />
+    <bpmn:userTask id="Task_review" name="  Review
+      order  ">
+      <bpmn:documentation>Check the &lt;b&gt;items&lt;/b&gt; and the address.</bpmn:documentation>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="Timer_1" name="2 days" attachedToRef="Task_review" cancelActivity="false">
+      <bpmn:timerEventDefinition id="TimerDef_1" />
+    </bpmn:boundaryEvent>
+    <bpmn:exclusiveGateway id="Gateway_ok" name="Approved?" default="Flow_4" />
+    <bpmn:callActivity id="Call_child" name="Ship order" calledElement="Process_child" />
+    <bpmn:endEvent id="End_1" name="Done" />
+    <bpmn:choreographyTask id="Choreo_1" name="Negotiate" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_1" targetRef="Task_review" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_review" targetRef="Gateway_ok" />
+    <bpmn:sequenceFlow id="Flow_3" name="yes" sourceRef="Gateway_ok" targetRef="Call_child" />
+    <bpmn:sequenceFlow id="Flow_4" name="no" sourceRef="Gateway_ok" targetRef="End_1" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Call_child" targetRef="End_1" />
+  </bpmn:process>
+</bpmn:definitions>

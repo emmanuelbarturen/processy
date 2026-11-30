@@ -17,6 +17,7 @@ against one of the schemas in this folder before any layout work happens.
 | `class.schema.json` | `diagram_type: "class"` | `types`, `relationships` |
 | `timeline.schema.json` | `diagram_type: "timeline"` | `events` (`lanes` optional) |
 | `waterfall.schema.json` | `diagram_type: "waterfall"` | `spans` (each with optional `parent`) |
+| `bpmn.schema.json` | `diagram_type: "bpmn"` | `pools`, `lanes`, `milestones`, `nodes`, `edges` (all with coordinates) |
 | `common.schema.json` | shared `$defs` only (no top-level document) | — |
 
 Every diagram schema requires `schema_version`, `diagram_type`, `meta` (with

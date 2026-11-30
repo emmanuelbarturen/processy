@@ -1,0 +1,585 @@
+{
+  "schema_version": 1,
+  "diagram_type": "bpmn",
+  "meta": {
+    "title": "Solicitud de compra",
+    "subtitle": "Ejemplo ficticio con todos los elementos BPMN soportados.",
+    "output": "all-elements-bpmn.html"
+  },
+  "pools": [
+    {
+      "id": "pool-compras",
+      "label": "Empresa",
+      "x": 40,
+      "y": 60,
+      "width": 1200,
+      "height": 360
+    },
+    {
+      "id": "pool-proveedor",
+      "label": "Proveedor",
+      "x": 40,
+      "y": 560,
+      "width": 1200,
+      "height": 60,
+      "collapsed": true
+    }
+  ],
+  "lanes": [
+    {
+      "id": "lane-solicitante",
+      "pool": "pool-compras",
+      "label": "Solicitante",
+      "x": 80,
+      "y": 60,
+      "width": 1160,
+      "height": 180
+    },
+    {
+      "id": "lane-compras",
+      "pool": "pool-compras",
+      "label": "Compras",
+      "x": 80,
+      "y": 240,
+      "width": 1160,
+      "height": 180
+    }
+  ],
+  "milestones": [
+    {
+      "id": "ms-solicitud",
+      "label": "Solicitud",
+      "x": 80,
+      "y": 20,
+      "width": 520,
+      "height": 40
+    },
+    {
+      "id": "ms-ejecucion",
+      "label": "Ejecución",
+      "x": 600,
+      "y": 20,
+      "width": 640,
+      "height": 40
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "event",
+      "x": 120,
+      "y": 130,
+      "width": 40,
+      "height": 40,
+      "position": "start",
+      "label": "Necesidad detectada"
+    },
+    {
+      "id": "registrar",
+      "kind": "task",
+      "x": 200,
+      "y": 110,
+      "width": 120,
+      "height": 80,
+      "label": "Registrar solicitud",
+      "taskType": "user",
+      "explanation": "El solicitante captura el bien o servicio y el monto estimado."
+    },
+    {
+      "id": "gw-excl",
+      "kind": "gateway",
+      "x": 380,
+      "y": 130,
+      "width": 40,
+      "height": 40,
+      "gatewayType": "exclusive",
+      "label": "¿Presupuesto?",
+      "labelBox": {
+        "x": 355,
+        "y": 106,
+        "width": 90,
+        "height": 20
+      }
+    },
+    {
+      "id": "aprobar",
+      "kind": "subprocess",
+      "x": 460,
+      "y": 110,
+      "width": 120,
+      "height": 80,
+      "label": "Aprobar",
+      "collapsed": true
+    },
+    {
+      "id": "rechazo",
+      "kind": "task",
+      "x": 340,
+      "y": 290,
+      "width": 120,
+      "height": 80,
+      "label": "Notificar rechazo",
+      "taskType": "send"
+    },
+    {
+      "id": "gw-par",
+      "kind": "gateway",
+      "x": 620,
+      "y": 130,
+      "width": 40,
+      "height": 40,
+      "gatewayType": "parallel"
+    },
+    {
+      "id": "gw-inc",
+      "kind": "gateway",
+      "x": 700,
+      "y": 130,
+      "width": 40,
+      "height": 40,
+      "gatewayType": "inclusive"
+    },
+    {
+      "id": "gw-evt",
+      "kind": "gateway",
+      "x": 780,
+      "y": 130,
+      "width": 40,
+      "height": 40,
+      "gatewayType": "eventBased"
+    },
+    {
+      "id": "gw-cpx",
+      "kind": "gateway",
+      "x": 860,
+      "y": 130,
+      "width": 40,
+      "height": 40,
+      "gatewayType": "complex"
+    },
+    {
+      "id": "end-a",
+      "kind": "event",
+      "x": 940,
+      "y": 130,
+      "width": 40,
+      "height": 40,
+      "position": "end",
+      "label": "Cerrada"
+    },
+    {
+      "id": "orden",
+      "kind": "task",
+      "x": 580,
+      "y": 290,
+      "width": 120,
+      "height": 80,
+      "label": "Emitir orden",
+      "taskType": "service",
+      "loop": "standard"
+    },
+    {
+      "id": "timer",
+      "kind": "event",
+      "x": 660,
+      "y": 350,
+      "width": 40,
+      "height": 40,
+      "position": "intermediate",
+      "trigger": "timer",
+      "attachedTo": "orden",
+      "interrupting": false,
+      "label": "48 h"
+    },
+    {
+      "id": "msg-out",
+      "kind": "event",
+      "x": 760,
+      "y": 310,
+      "width": 40,
+      "height": 40,
+      "position": "intermediate",
+      "trigger": "message",
+      "throwing": true,
+      "label": "Enviar orden"
+    },
+    {
+      "id": "msg-in",
+      "kind": "event",
+      "x": 860,
+      "y": 310,
+      "width": 40,
+      "height": 40,
+      "position": "intermediate",
+      "trigger": "message",
+      "label": "Recibir confirmación"
+    },
+    {
+      "id": "end-b",
+      "kind": "event",
+      "x": 940,
+      "y": 310,
+      "width": 40,
+      "height": 40,
+      "position": "end",
+      "trigger": "terminate",
+      "label": "Fin"
+    },
+    {
+      "id": "doc",
+      "kind": "dataObject",
+      "x": 240,
+      "y": 60,
+      "width": 40,
+      "height": 40,
+      "label": "Solicitud",
+      "labelBox": {
+        "x": 284,
+        "y": 70,
+        "width": 70,
+        "height": 20
+      }
+    },
+    {
+      "id": "erp",
+      "kind": "dataStore",
+      "x": 200,
+      "y": 300,
+      "width": 60,
+      "height": 60,
+      "label": "ERP"
+    },
+    {
+      "id": "nota",
+      "kind": "annotation",
+      "x": 460,
+      "y": 64,
+      "width": 120,
+      "height": 40,
+      "label": "Umbral: 1000"
+    },
+    {
+      "id": "grupo",
+      "kind": "group",
+      "x": 680,
+      "y": 100,
+      "width": 240,
+      "height": 100,
+      "label": "Evaluación"
+    },
+    {
+      "id": "texto",
+      "kind": "text",
+      "x": 100,
+      "y": 385,
+      "width": 220,
+      "height": 30,
+      "label": "Ejemplo ficticio"
+    },
+    {
+      "id": "otro",
+      "kind": "generic",
+      "x": 1040,
+      "y": 130,
+      "width": 100,
+      "height": 60,
+      "label": "Elemento no reconocido"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "start",
+      "to": "registrar",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          160,
+          150
+        ],
+        [
+          200,
+          150
+        ]
+      ]
+    },
+    {
+      "id": "e2",
+      "from": "registrar",
+      "to": "gw-excl",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          320,
+          150
+        ],
+        [
+          380,
+          150
+        ]
+      ]
+    },
+    {
+      "id": "e3",
+      "from": "gw-excl",
+      "to": "aprobar",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          420,
+          150
+        ],
+        [
+          460,
+          150
+        ]
+      ],
+      "label": "Sí",
+      "conditional": true
+    },
+    {
+      "id": "e4",
+      "from": "gw-excl",
+      "to": "rechazo",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          400,
+          170
+        ],
+        [
+          400,
+          290
+        ]
+      ],
+      "label": "No",
+      "default": true
+    },
+    {
+      "id": "e5",
+      "from": "aprobar",
+      "to": "gw-par",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          580,
+          150
+        ],
+        [
+          620,
+          150
+        ]
+      ]
+    },
+    {
+      "id": "e6",
+      "from": "gw-par",
+      "to": "orden",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          640,
+          170
+        ],
+        [
+          640,
+          290
+        ]
+      ]
+    },
+    {
+      "id": "e7",
+      "from": "gw-par",
+      "to": "gw-inc",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          660,
+          150
+        ],
+        [
+          700,
+          150
+        ]
+      ]
+    },
+    {
+      "id": "e8",
+      "from": "gw-inc",
+      "to": "gw-evt",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          740,
+          150
+        ],
+        [
+          780,
+          150
+        ]
+      ]
+    },
+    {
+      "id": "e9",
+      "from": "gw-evt",
+      "to": "gw-cpx",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          820,
+          150
+        ],
+        [
+          860,
+          150
+        ]
+      ]
+    },
+    {
+      "id": "e10",
+      "from": "gw-cpx",
+      "to": "end-a",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          900,
+          150
+        ],
+        [
+          940,
+          150
+        ]
+      ]
+    },
+    {
+      "id": "e11",
+      "from": "orden",
+      "to": "msg-out",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          700,
+          330
+        ],
+        [
+          760,
+          330
+        ]
+      ]
+    },
+    {
+      "id": "e12",
+      "from": "msg-out",
+      "to": "msg-in",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          800,
+          330
+        ],
+        [
+          860,
+          330
+        ]
+      ]
+    },
+    {
+      "id": "e13",
+      "from": "msg-in",
+      "to": "end-b",
+      "kind": "sequence",
+      "waypoints": [
+        [
+          900,
+          330
+        ],
+        [
+          940,
+          330
+        ]
+      ]
+    },
+    {
+      "id": "m1",
+      "from": "msg-out",
+      "to": "pool-proveedor",
+      "kind": "message",
+      "waypoints": [
+        [
+          780,
+          350
+        ],
+        [
+          780,
+          560
+        ]
+      ],
+      "label": "Orden"
+    },
+    {
+      "id": "m2",
+      "from": "pool-proveedor",
+      "to": "msg-in",
+      "kind": "message",
+      "waypoints": [
+        [
+          880,
+          560
+        ],
+        [
+          880,
+          350
+        ]
+      ],
+      "label": "Confirmación"
+    },
+    {
+      "id": "d1",
+      "from": "registrar",
+      "to": "doc",
+      "kind": "dataAssociation",
+      "waypoints": [
+        [
+          260,
+          110
+        ],
+        [
+          260,
+          100
+        ]
+      ]
+    },
+    {
+      "id": "d2",
+      "from": "rechazo",
+      "to": "erp",
+      "kind": "dataAssociation",
+      "waypoints": [
+        [
+          340,
+          330
+        ],
+        [
+          260,
+          330
+        ]
+      ]
+    },
+    {
+      "id": "a1",
+      "from": "nota",
+      "to": "aprobar",
+      "kind": "association",
+      "waypoints": [
+        [
+          520,
+          104
+        ],
+        [
+          520,
+          110
+        ]
+      ]
+    }
+  ]
+}

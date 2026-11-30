@@ -518,6 +518,7 @@
   "legend.timeline.action": "处置",
   "legend.timeline.recovery": "恢复",
   "diagram.description.waterfall": "由 Archify 生成的执行瀑布图。",
+  "diagram.description.bpmn": "由 Archify 生成的 BPMN 流程图。",
   "waterfall.evidence.measured": "实测耗时",
   "waterfall.evidence.illustrative": "示例耗时",
   "waterfall.wall": "总耗时 {duration}",

@@ -1,0 +1,20 @@
+Baseline captured at HEAD before Task 1 changes (clean git worktree), 2026-11-29.
+Node: v26.11.1  pnpm: 12.21.0
+
+## pnpm run test:full (as written)
+test:generated passed; code-analysis suite failed (1 test, Rust toolchain missing/too slow under load):
+  - Rust trait impl calls separate definite targets from trait-only candidates
+  (test:full stops there because of && chaining, so scripts/run-tests.mjs did not run in that invocation)
+
+## node scripts/run-tests.mjs (main suite, run separately)
+ℹ tests 4276
+ℹ pass 4071
+ℹ fail 4
+Failing:
+✖ Cloudflare output accepts static files and extensionless canonical routes
+✖ Cloudflare output rejects a missing 404 before implicit SPA fallback can ship
+✖ Cloudflare output resolves nested-page assets against the HTML base
+✖ two promoters cannot replace and then steal a stale empty active claim
+
+Note: 'two promoters cannot replace...' and 'a killed checker holding the cache claim...' are timing-flaky cache-claim tests (each failed in one of two concurrent runs). The 3 Cloudflare output tests fail in both runs.
+Not run: browser tests (test:browser), webm tests.

@@ -129,7 +129,7 @@
         new MutationObserver(syncCurrent).observe(svg, { attributes: true, subtree: true, attributeFilter: ['aria-pressed', 'data-intent-trace-active'] });
       }
       if (count) count.textContent = String(nodes.length);
-      panel.hidden = nodes.length < 2;
+      panel.hidden = nodes.length < 2 || svg.getAttribute('data-node-outline') === 'off';
       syncCurrent();
       if (Archify.readerLayout && typeof Archify.readerLayout.schedule === 'function') Archify.readerLayout.schedule();
 

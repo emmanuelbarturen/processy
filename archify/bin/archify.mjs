@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const skillRoot = path.resolve(__dirname, '..');
 
-const TYPES = new Set(['architecture', 'workflow', 'sequence', 'dataflow', 'lifecycle', 'erd', 'tree', 'class', 'timeline', 'waterfall', 'explainer']);
+const TYPES = new Set(['architecture', 'workflow', 'sequence', 'dataflow', 'lifecycle', 'erd', 'tree', 'class', 'timeline', 'waterfall', 'bpmn', 'explainer']);
 const DELIVERY_SIDECAR_SUFFIXES = Object.freeze([
   '.delivery.json',
   '.delivery-pending.json',
@@ -2222,6 +2222,7 @@ const COMMAND_USAGE = {
   'export-svg': '<type> <input.json> <output.svg|stem> [--theme both|light|dark] [--preset name] [--animate-flow] [--json] [--quality standard|showcase] [--repo-root path]',
   pr: ['preflight [--repo-root path] [--base ref] [--head ref] [--init dir] [--mode ask|on-demand|proactive] [--target body|comment] [--global-rules path] [--json]', 'validate <manifest.json> [--repo-root path] [--json]', 'build <manifest.json> --out-dir <dir> [--repo-root path] [--platform github|gitlab|generic] [--no-html] [--animate-flow] [--quality standard|showcase] [--json]', 'attach <pr-number-or-url|gitlab-mr-url> --manifest <build-receipt.json> [--target body|comment] [--repo owner/name] [--allow-stale] [--dry-run] [--json]'],
   migrate: 'workflow <old.json> <new.json> --to-schema 2 [--output portable.html] [--json] [--repo-root path]',
+  import: 'bpmn <file.bpmn|file.bpm|dir> <out-dir> [--no-render] [--json]',
   inspect: '<type> <input.json>',
   check: '<output.html> [--json] [--require-provenance]',
   'browser-check': '<output.html> [--json|--summary] [--require-provenance] [--out-dir <dir>]',
@@ -2241,7 +2242,7 @@ ${commands.join('\n')}
   (finalize --out-dir relocates browser-check and default finalize receipts; HTML and its delivery receipt stay at the requested output path)
 
 Types:
-  architecture, workflow, sequence, dataflow, lifecycle, erd, tree, class, timeline, waterfall, explainer
+  architecture, workflow, sequence, dataflow, lifecycle, erd, tree, class, timeline, waterfall, bpmn, explainer
 
 Explainer writing checks (validate, deliver, finalize, patch):
   --writing warn|strict|off (default: warn)
@@ -6311,6 +6312,7 @@ async function commandDoctor(args) {
     class: 'payments.class.json',
     timeline: 'payment-incident.timeline.json',
     waterfall: 'checkout-request.waterfall.json',
+    bpmn: 'all-elements.bpmn.json',
     explainer: 'delivery.explainer.json',
   };
 
@@ -6605,6 +6607,25 @@ function extractMigrationOptions(args) {
     positional.push(arg);
   }
   return { positional, json, toSchema, output };
+}
+
+async function commandImport(args) {
+  const flags = args.filter((arg) => arg.startsWith('--'));
+  const [type, input, outDir, ...extra] = args.filter((arg) => !arg.startsWith('--'));
+  if (type !== 'bpmn' || !outDir || extra.length || flags.some((flag) => !['--no-render', '--json'].includes(flag))) {
+    fail(`Usage: archify import ${COMMAND_USAGE.import}`);
+  }
+  const json = flags.includes('--json');
+  const { runImport, formatSummary } = await import('../modules/bpmn-import/import.mjs');
+  try {
+    const report = await runImport({ input, outDir, render: !flags.includes('--no-render') });
+    console.log(json ? JSON.stringify({ ok: true, ...report }, null, 2) : formatSummary(report, outDir));
+  } catch (error) {
+    if (!error.file) throw error; // only import and render failures are tagged with the file they concern
+    console.error(`import failed: ${error.file}: ${error.message}`);
+    if (json) console.log(JSON.stringify({ ok: false, files: [], warnings: [], error: { code: error.code, file: error.file, message: error.message } }, null, 2));
+    process.exitCode = 1;
+  }
 }
 
 async function commandMigrate(args) {
@@ -7439,6 +7460,9 @@ try {
       break;
     case 'migrate':
       await commandMigrate(args);
+      break;
+    case 'import':
+      await commandImport(args);
       break;
     case 'inspect':
       if (args[0] !== 'architecture') {

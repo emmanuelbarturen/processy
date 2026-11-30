@@ -543,8 +543,7 @@
       }
       function writeStored() {
         try {
-          if (readerPaused) localStorage.removeItem(STORAGE_KEY);
-          else localStorage.setItem(STORAGE_KEY, 'live');
+          localStorage.setItem(STORAGE_KEY, readerPaused ? 'still' : 'live');
         } catch (_) {}
       }
       function reducedMotion() {
@@ -695,7 +694,9 @@
       createFlows();
       html.setAttribute('data-motion-capable', 'true');
       btn.hidden = false;
-      readerPaused = readStored() !== 'live';
+      // Signal Flow is the motion-forward preset: it starts Live unless the reader chose a mode.
+      function presetDefault(preset) { return preset !== 'signal-flow'; }
+      readerPaused = readStored() ? readStored() !== 'live' : presetDefault(html.getAttribute('data-preset'));
       btn.addEventListener('click', function () { setPaused(!readerPaused); });
       if (motionQuery) {
         if (typeof motionQuery.addEventListener === 'function') motionQuery.addEventListener('change', render);
@@ -732,6 +733,7 @@
           return effectivePaused() ? 'still' : 'live';
         },
         mode: function () { return effectivePaused() ? 'still' : 'live'; },
+        presetChanged: function (preset) { if (!readStored()) setPaused(presetDefault(preset), { persist: false }); },
         claim: claim,
         release: release,
         suspend: suspend,

@@ -518,6 +518,7 @@
   "legend.timeline.action": "Реагирование",
   "legend.timeline.recovery": "Восстановление",
   "diagram.description.waterfall": "Каскадная диаграмма выполнения, созданная в Archify.",
+  "diagram.description.bpmn": "Диаграмма процесса BPMN, созданная в Archify.",
   "waterfall.evidence.measured": "Измеренное время",
   "waterfall.evidence.illustrative": "Иллюстративное время",
   "waterfall.wall": "Общее время: {duration}",

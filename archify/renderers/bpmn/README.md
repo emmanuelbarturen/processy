@@ -1,0 +1,153 @@
+# BPMN Renderer and Importer
+
+Render `diagram_type: "bpmn"` JSON files into the standard Archify HTML
+template, and import `.bpmn` and Bizagi `.bpm` files into that JSON.
+
+```bash
+node archify/renderers/bpmn/render-bpmn.mjs input.bpmn.json output.html
+node archify/bin/archify.mjs import bpmn <file.bpmn|file.bpm|dir> <out-dir>
+```
+
+The renderer validates input against `archify/schemas/bpmn.schema.json`. If
+`output.html` is omitted it uses `meta.output`.
+
+## bpmn or workflow
+
+- `bpmn` draws exactly the coordinates it is given. Every pool, lane, node and
+  edge waypoint carries `x`/`y` (and sizes), so there is no automatic
+  placement. It exists mainly as the target of the importer: an existing BPMN
+  model keeps its layout.
+- `workflow` (schema version 2) with `shape` is for a process you describe in
+  words: the renderer places the nodes, and `shape: "decision"`, `"start"` and
+  `"end"` give it BPMN-style diamonds and circles. See
+  [`../workflow/README.md`](../workflow/README.md).
+
+Do not write a `bpmn` file by hand from a description. Use `workflow`.
+
+## Input
+
+```json
+{
+  "schema_version": 1,
+  "diagram_type": "bpmn",
+  "meta": { "title": "Order handling", "output": "order.html" },
+  "pools": [{ "id": "p1", "label": "Shop", "x": 0, "y": 0, "width": 600, "height": 200 }],
+  "lanes": [{ "id": "l1", "pool": "p1", "label": "Sales", "x": 30, "y": 0, "width": 570, "height": 200 }],
+  "nodes": [
+    { "id": "s", "kind": "event", "position": "start", "x": 60, "y": 80, "width": 36, "height": 36, "label": "Order received" },
+    { "id": "t", "kind": "task", "taskType": "user", "x": 140, "y": 68, "width": 100, "height": 60, "label": "Check order" }
+  ],
+  "edges": [{ "id": "e1", "from": "s", "to": "t", "kind": "sequence", "waypoints": [[96, 98], [140, 98]] }]
+}
+```
+
+Top-level arrays: `pools`, `lanes` (each names its `pool`), `milestones`
+(phase bands: `id`, `label`, box), `nodes`, `edges`, `cards`. Required:
+`schema_version`, `diagram_type`, `meta` (with `title`) and `nodes`. `meta.source` (`format` `bpmn-xml` or `bizagi-bpm`,
+`file`, `diagram`) records where an import came from. `locale`, `translations`,
+`visual_preset` and `feedback_links` work as in the other types.
+
+Every node has `id`, `kind`, `x`, `y`, `width`, `height`. Optional on any
+node: `label` (max 400), `explanation` (max 1200, shown in the element detail),
+`drilldowns` (links to other diagrams), `labelBox` (`x`, `y`, `width`, `height`
+for a label drawn outside the shape).
+
+| `kind` | Extra fields |
+| --- | --- |
+| `event` | `position` (required: `start`, `intermediate`, `end`); `trigger` (`none`, `message`, `timer`, `link`, `terminate`, `error`, `signal`, `conditional`, `escalation`, `compensation`, `cancel`, `multiple`; default `none`); `throwing`; `attachedTo` (host node id, makes it a boundary event); `interrupting` |
+| `task` | `taskType` (`none`, `user`, `manual`, `service`, `send`, `receive`, `script`, `businessRule`); `loop` |
+| `subprocess` | `collapsed` (default true); `loop` |
+| `gateway` | `gatewayType` (required: `exclusive`, `parallel`, `inclusive`, `eventBased`, `complex`) |
+| `dataObject`, `dataStore`, `annotation`, `group`, `text`, `generic` | none |
+
+`loop` is `none`, `standard`, `multiParallel` or `multiSequential`. The schema
+refuses event-only fields on other kinds, `taskType` outside tasks and
+`gatewayType` outside gateways. `generic` is a plain box, used for elements the
+importer does not know.
+
+An edge has `id`, `from`, `to` (node ids) and `kind`: `sequence`, `message`,
+`association` or `dataAssociation`. Optional: `label`, `labelAt` (`[x, y]`),
+`waypoints` (at least two `[x, y]` points), `default` and `conditional` (the
+slash and diamond markers on a sequence flow). An edge with a missing endpoint
+or no usable waypoints is drawn straight or skipped, with a `bad-edge` warning.
+
+Layout-quality findings (crossings, label clearance, page height, small
+projected text) are warnings for `bpmn` at every quality profile, so
+`finalize bpmn` delivers an imported model as it is.
+
+The renderer prints `bpmn warning: ...` lines on stderr. `label-truncated`
+means a label did not fit its box and was shortened; the full text stays in the
+element detail.
+
+## Importing
+
+```bash
+archify import bpmn <file.bpmn|file.bpm|dir> <out-dir> [--no-render] [--json]
+```
+
+- Input is a `.bpmn` file, a Bizagi `.bpm` file, or a folder (its `.bpmn` and
+  `.bpm` files, not subfolders). A `.bpm` yields one diagram per `.diag` in it.
+- Each diagram becomes `<name>.bpmn.json` and `<name>.html` in `out-dir`, named
+  after the diagram (slugified; a repeated name gets `-2`, `-3`), not after the
+  source file. `--no-render` writes only the JSON.
+- Everything is imported and rendered into a staging folder inside `out-dir`
+  first, then moved in. If any file fails to import or render, nothing is
+  moved. A failure while moving (rare: for example a folder already named like
+  an output) can leave the files moved before it in place. Files already in
+  `out-dir` are never deleted; a re-run overwrites only its own outputs.
+- A call activity or sub-process that points at another imported diagram gets a
+  drilldown link to it. Links resolve across all files of a folder import.
+- `--json` prints `{ ok, files, warnings }`. On failure the exit code is 1 and
+  the message is `import failed: <file>: <reason>`.
+
+Edit the `.bpmn.json` afterwards (labels, `explanation`, `cards`) and render it
+again with `render-bpmn.mjs`.
+
+### Warnings
+
+The summary groups warnings by code. They never stop the import.
+
+| Code | Meaning |
+| --- | --- |
+| `unknown-element` | element type not supported; drawn as a `generic` box |
+| `missing-geometry` | no usable position or bounds; the element was skipped, or a boundary event whose host is not drawn became a free event |
+| `bad-edge` | a flow whose end is not drawn, or with no usable path; skipped or drawn straight |
+| `duplicate-element` | several graphics entries for one element; only the first was used |
+| `unresolved-subprocess` | the called process is not among the imported diagrams, or is the diagram itself; no link |
+| `label-truncated` | a label over 400 characters was cut, or a label did not fit its box when rendering |
+| `explanation-truncated` | documentation over 1200 characters was cut |
+
+### Refusals
+
+The import stops with an error for: a file with no diagram geometry
+(`no-geometry`), duplicate ids (`duplicate-id`), malformed XML (`xml-invalid`),
+any XML with a DOCTYPE (`xml-doctype`), a file that is not `.bpmn`, `.bpm` or a
+folder holding them (`unsupported-format`), a render failure (`render-failed`),
+and these archive problems: `not-a-zip`, `zip-corrupt`, `zip-encrypted`,
+`zip-unsupported` (ZIP64 or an unknown compression method), `zip-too-large`.
+
+Size limits for a `.bpm`, shared by the outer archive and the archives nested
+in it: at most 2000 entries, 20 MiB per entry and 200 MiB inflated in total.
+
+### Bizagi specifics
+
+- Bizagi's hidden default pool (marked `isMainParticipant` in `.bpmn`, or
+  `BoundaryVisible="false"` in a `.bpm`) is not drawn, but the elements of its
+  process are.
+- Lane positions in a Bizagi `.bpmn` export are relative to the pool; they are
+  shifted to where Bizagi draws them. The same applies to lanes and phases in
+  a `.bpm`.
+- Bizagi stores every drawn data link as a plain association. A Bizagi
+  association with exactly one end on a data object or data store becomes a
+  `dataAssociation`, so it keeps its arrowhead.
+- Phases (`milestones`), the diagram header and formatted text exist only in
+  the native `.bpm`. A Bizagi header keeps only the diagram name; author,
+  version and logo are not carried over.
+
+### What is lost
+
+Colours, fonts and Bizagi's custom properties are ignored. Everything else not
+listed in the schema is dropped; the warnings name what could not be drawn.
+
+The Public-Works sample models used as test fixtures are attributed in
+`test/fixtures/bpmn/public-works/ATTRIBUTION.md`.

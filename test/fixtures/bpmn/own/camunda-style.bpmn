@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1" name="Order handling">
+    <bpmn:participant id="Participant_shop" name="Shop" processRef="Process_main" />
+    <bpmn:participant id="Participant_customer" name="Customer" />
+    <bpmn:messageFlow id="Flow_msg" name="Confirmation" sourceRef="Task_review" targetRef="Participant_customer" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_main" name="Main order process" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_clerk" name="Clerk">
+        <bpmn:flowNodeRef>Start_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_manager" name="Manager">
+        <bpmn:flowNodeRef>Gateway_ok</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Call_child</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_1" name="Order received" />
+    <bpmn:userTask id="Task_review" name="  Review
+      order  ">
+      <bpmn:documentation>Check the &lt;b&gt;items&lt;/b&gt; and the address.</bpmn:documentation>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="Timer_1" name="2 days" attachedToRef="Task_review" cancelActivity="false">
+      <bpmn:timerEventDefinition id="TimerDef_1" />
+    </bpmn:boundaryEvent>
+    <bpmn:exclusiveGateway id="Gateway_ok" name="Approved?" default="Flow_4" />
+    <bpmn:callActivity id="Call_child" name="Ship order" calledElement="Process_child" />
+    <bpmn:endEvent id="End_1" name="Done" />
+    <bpmn:choreographyTask id="Choreo_1" name="Negotiate" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_1" targetRef="Task_review" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_review" targetRef="Gateway_ok" />
+    <bpmn:sequenceFlow id="Flow_3" name="yes" sourceRef="Gateway_ok" targetRef="Call_child" />
+    <bpmn:sequenceFlow id="Flow_4" name="no" sourceRef="Gateway_ok" targetRef="End_1" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Call_child" targetRef="End_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_shop_di" bpmnElement="Participant_shop" isHorizontal="true">
+        <dc:Bounds x="100" y="80" width="600" height="300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_clerk_di" bpmnElement="Lane_clerk" isHorizontal="true">
+        <dc:Bounds x="130" y="80" width="570" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_manager_di" bpmnElement="Lane_manager" isHorizontal="true">
+        <dc:Bounds x="130" y="230" width="570" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_customer_di" bpmnElement="Participant_customer" isHorizontal="true">
+        <dc:Bounds x="100" y="420" width="600" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_1_di" bpmnElement="Start_1">
+        <dc:Bounds x="172" y="137" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="152" y="180" width="76" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_review_di" bpmnElement="Task_review">
+        <dc:Bounds x="250" y="115" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_1_di" bpmnElement="Timer_1">
+        <dc:Bounds x="312" y="177" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ok_di" bpmnElement="Gateway_ok" isMarkerVisible="true">
+        <dc:Bounds x="395" y="280" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Call_child_di" bpmnElement="Call_child">
+        <dc:Bounds x="490" y="265" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_1_di" bpmnElement="End_1">
+        <dc:Bounds x="632" y="287" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Choreo_1_di" bpmnElement="Choreo_1">
+        <dc:Bounds x="490" y="110" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="208" y="155" />
+        <di:waypoint x="250" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="350" y="155" />
+        <di:waypoint x="420" y="155" />
+        <di:waypoint x="420" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="445" y="305" />
+        <di:waypoint x="490" y="305" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="455" y="287" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="420" y="330" />
+        <di:waypoint x="420" y="360" />
+        <di:waypoint x="650" y="360" />
+        <di:waypoint x="650" y="323" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="590" y="305" />
+        <di:waypoint x="632" y="305" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_msg_di" bpmnElement="Flow_msg">
+        <di:waypoint x="300" y="195" />
+        <di:waypoint x="300" y="420" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

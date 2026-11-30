@@ -21,6 +21,7 @@ const examples = [
   ['class', 'payments.class.json', 'types'],
   ['timeline', 'payment-incident.timeline.json', 'events'],
   ['waterfall', 'checkout-request.waterfall.json', 'spans'],
+  ['bpmn', 'all-elements.bpmn.json', 'nodes'],
   ['explainer', 'delivery.explainer.json', 'panels'],
 ];
 
@@ -64,14 +65,16 @@ function assertDiagram(output, document, collection) {
     const node = contents.find((entry) => attribute(entry, 'data-node-id') === item.id);
     assert.ok(node, `SVG is missing authored ${document.diagram_type} node ${item.id}`);
     const parts = descendants(node);
-    assert.ok(parts.some((part) => ['rect', 'path', 'circle', 'polygon'].includes(part.tagName)),
+    assert.ok(parts.some((part) => ['rect', 'path', 'circle', 'ellipse', 'polygon'].includes(part.tagName)),
       `authored node ${item.id} must contain actual SVG geometry`);
+    const label = item.label ?? item.name ?? item.title;
+    // BPMN gateways and events may be unlabeled; every other type requires a label.
+    if (label === undefined && document.diagram_type === 'bpmn') continue;
     const text = parts.filter((part) => part.tagName === 'text')
       .map((part) => descendants(part).filter((child) => child.nodeName === '#text')
         .map((child) => child.value).join('')).join(' ');
     assert.ok(text.trim(), `authored node ${item.id} must contain SVG text`);
     // Ignore line wrapping and whitespace while retaining the authored words.
-    const label = item.label ?? item.name ?? item.title;
     assert.ok(text.replace(/\s+/g, '').includes(label.replace(/\s+/g, '')),
       `authored node ${item.id} must retain its label in SVG text`);
   }

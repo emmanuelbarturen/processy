@@ -52,7 +52,7 @@ test('default relationship labels are readable on their mask in every preset and
   await send('Page.navigate', { url: pathToFileURL(artifact).href });
   await loaded;
   await run('document.fonts.ready');
-  await run(`document.documentElement.setAttribute('data-motion', 'still'); Archify.readerLayout.whenStable()`);
+  await run(`Archify.motionGovernor.setMode('still'); Archify.readerLayout.whenStable()`);
 
   const measure = `(async () => {
     const panel = document.querySelector('.diagram-container');

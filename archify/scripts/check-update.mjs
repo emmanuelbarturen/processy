@@ -55,7 +55,8 @@ function silent(reason) {
 }
 
 function updatesDisabled() {
-  return process.env.ARCHIFY_UPDATE_CHECK_DISABLED === '1';
+  // Processy: off by default so its users are never told to update to upstream Archify.
+  return process.env.ARCHIFY_UPDATE_CHECK_DISABLED !== '0';
 }
 
 function isPlainObject(value) {

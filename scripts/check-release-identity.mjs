@@ -243,27 +243,31 @@ if (hasSupportedVersion) {
     fail(`archify/assets/template.html generator must be archify ${version}; found ${generatorVersions.join(', ') || '(missing)'}.`);
   }
 
-  const english = read('README.md');
-  const englishMirror = read('README_EN.md');
-  const chinese = read('README_ZH.md');
-  const japanese = read('README_JA.md');
-  const korean = read('README_KO.md');
-  checkReadme('README.md', english, version, 'en', isDevelopment);
-  checkReadme('README_EN.md', englishMirror, version, 'en', isDevelopment);
-  checkReadme('README_ZH.md', chinese, version, 'zh', isDevelopment);
-  checkReadme('README_JA.md', japanese, version, 'ja', isDevelopment);
-  // The Korean README uses a plain-text release marker rather than a version badge.
-  checkReadme('README_KO.md', korean, version, 'ko', isDevelopment, false);
-  for (const [path, content] of [['README.md', english], ['README_EN.md', englishMirror], ['README_ZH.md', chinese], ['README_JA.md', japanese]]) {
-    checkNoRavenSwitcher(path, content);
-  }
-  if (english !== englishMirror) fail('README_EN.md must remain byte-identical to README.md.');
+  // Processy replaces Archify's five READMEs with its own README.md and README.es.md, which carry
+  // no release marker. The README identity checks run only where Archify's mirrors exist.
+  if (fs.existsSync(path.join(repoRoot, 'README_EN.md'))) {
+    const english = read('README.md');
+    const englishMirror = read('README_EN.md');
+    const chinese = read('README_ZH.md');
+    const japanese = read('README_JA.md');
+    const korean = read('README_KO.md');
+    checkReadme('README.md', english, version, 'en', isDevelopment);
+    checkReadme('README_EN.md', englishMirror, version, 'en', isDevelopment);
+    checkReadme('README_ZH.md', chinese, version, 'zh', isDevelopment);
+    checkReadme('README_JA.md', japanese, version, 'ja', isDevelopment);
+    // The Korean README uses a plain-text release marker rather than a version badge.
+    checkReadme('README_KO.md', korean, version, 'ko', isDevelopment, false);
+    for (const [path, content] of [['README.md', english], ['README_EN.md', englishMirror], ['README_ZH.md', chinese], ['README_JA.md', japanese]]) {
+      checkNoRavenSwitcher(path, content);
+    }
+    if (english !== englishMirror) fail('README_EN.md must remain byte-identical to README.md.');
 
-  if (newestStableLabel && isDevelopment) {
-    const stableMinor = newestStableLabel.split('.').slice(0, 2).join('\\.');
-    if (new RegExp(`Archify ${stableMinor} includes\\b`).test(english)
-      || new RegExp(`Archify ${stableMinor} 已覆盖`).test(chinese)) {
-      fail(`README capability summary must describe v${version} as development, not published ${newestStableLabel}.`);
+    if (newestStableLabel && isDevelopment) {
+      const stableMinor = newestStableLabel.split('.').slice(0, 2).join('\\.');
+      if (new RegExp(`Archify ${stableMinor} includes\\b`).test(english)
+        || new RegExp(`Archify ${stableMinor} 已覆盖`).test(chinese)) {
+        fail(`README capability summary must describe v${version} as development, not published ${newestStableLabel}.`);
+      }
     }
   }
 

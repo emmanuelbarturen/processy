@@ -88,7 +88,9 @@ const GOLDEN = [
   ['timeline', 'payment-incident.timeline.json', 'timeline-payment-incident-rendered.html'],
   ['timeline', 'archify-dev-activity.timeline.json', 'timeline-archify-dev-activity-rendered.html'],
   ['waterfall', 'checkout-request.waterfall.json', 'waterfall-checkout-request-rendered.html'],
-  ['waterfall', 'example-rebuild.waterfall.json', 'waterfall-example-rebuild-rendered.html'],  ['architecture', 'drilldown-overview.architecture.json', 'drilldown-overview.html'],
+  ['waterfall', 'example-rebuild.waterfall.json', 'waterfall-example-rebuild-rendered.html'],
+  ['bpmn', 'all-elements.bpmn.json', 'bpmn-all-elements-rendered.html'],
+  ['architecture', 'drilldown-overview.architecture.json', 'drilldown-overview.html'],
   ['architecture', 'drilldown-platform.architecture.json', 'drilldown-platform.html'],
   ['architecture', 'drilldown-integrations.architecture.json', 'drilldown-integrations.html'],
   ['dataflow', 'drilldown-api.dataflow.json', 'drilldown-api-dataflow.html'],
@@ -249,13 +251,7 @@ check('SKILL.md metadata version matches package.json major.minor',
   !!packageMajorMinor && skillVersion === packageMajorMinor,
   `SKILL.md says ${skillVersion}, package.json says ${pkg.version}`);
 
-for (const readmeName of ['README.md', 'README_EN.md', 'README_ZH.md', 'README_JA.md']) {
-  const readme = fs.readFileSync(path.join(repoRoot, readmeName), 'utf8');
-  const badgeVersions = shieldsBadgeMessages(readme, 'version');
-  check(`${readmeName} badge matches package.json version`,
-    badgeVersions.length > 0 && badgeVersions.every((version) => version === pkg.version),
-    `${readmeName} badge says ${[...new Set(badgeVersions)].join(', ') || '(missing)'} instead of ${pkg.version}`);
-}
+// Processy's README carries no version badge; Archify's README badge checks were removed.
 
 const landingPage = fs.readFileSync(path.join(repoRoot, 'docs/index.html'), 'utf8');
 const landingVersions = [...landingPage.matchAll(/\bv\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?\b/g)]

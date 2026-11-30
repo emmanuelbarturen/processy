@@ -223,7 +223,7 @@
       "description": "Shorthand for a one-entry drilldowns list. Label defaults to the node label. If drilldowns is also present, drilldowns wins."
     },
     "diagramTypeName": {
-      "enum": ["architecture", "workflow", "sequence", "dataflow", "lifecycle"]
+      "enum": ["architecture", "workflow", "sequence", "dataflow", "lifecycle", "bpmn"]
     },
     "drilldownTarget": {
       "type": "object",
