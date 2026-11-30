@@ -15,8 +15,14 @@ for (const [file, title, other] of readmes) {
     assert.match(md, new RegExp(`^## ${title}$`, 'm'));
     assert.ok(md.includes(credits));
     assert.ok(md.includes('npx skills add emmanuelbarturen/processy --skill processy'));
-    assert.ok(md.includes('git clone https://github.com/emmanuelbarturen/processy'));
     assert.ok(md.includes('node archify/bin/archify.mjs import bpmn'));
+    // Describing a process to an agent is the core; importing files is one feature.
+    assert.ok(md.indexOf('npx skills add') < md.indexOf('import bpmn'));
+    assert.match(md, /Claude Code/);
+    assert.match(md, /Codex/);
+    assert.equal(md.match(/Bizagi/g)?.length, 1);
+    assert.doesNotMatch(md, /git clone/);
+    assert.match(md, /Archify\b.*\bOMG|OMG\b.*\bArchify/);
     assert.match(md, /Apache/);
     assert.doesNotMatch(md, /archify\.si|archify-lockup|trendshift|discord\.gg|img\.shields\.io/i);
     assert.ok(md.split('\n').length <= 120);
@@ -34,8 +40,7 @@ for (const [file, title, other] of readmes) {
   });
 }
 
-test('the README sample file exists and Archify READMEs in other languages are gone', () => {
-  assert.ok(existsSync(path.join(root, 'test/fixtures/bpmn/own/camunda-style.bpmn')));
+test('Archify READMEs in other languages are gone', () => {
   for (const file of ['README_EN.md', 'README_ZH.md', 'README_JA.md', 'README_KO.md']) {
     assert.equal(existsSync(path.join(root, file)), false, `${file} should be removed`);
   }
