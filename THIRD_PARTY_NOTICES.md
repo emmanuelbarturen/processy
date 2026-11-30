@@ -107,11 +107,3 @@ The Atlas 3D view includes the unmodified minified build of
 License. It is embedded in the analysis page and runs only when Atlas 3D is
 opened. The complete license is preserved in
 `modules/code-analysis/overlay/vendor/THREE-LICENSE.txt` in the packaged Skill.
-
-## Public-Works-Macroprocess (BPMN test fixture)
-
-The Bizagi file in `test/fixtures/bpmn/public-works/` is an unmodified copy from
-[Public-Works-Macroprocess](https://github.com/talitadalbosco/Public-Works-Macroprocess)
-by Talita Dal'Bosco Re, Rui M. Lima and Miguel Azenha, DOI
-[10.5281/zenodo.21673019](https://doi.org/10.5281/zenodo.21673019), licensed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Test fixture, unmodified.

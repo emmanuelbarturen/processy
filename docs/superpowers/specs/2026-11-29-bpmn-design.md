@@ -263,7 +263,7 @@ Los archivos importados no son de confianza:
 
 Archivos de referencia: una selección de
 `talitadalbosco/Public-Works-Macroprocess` (CC BY 4.0, con atribución en
-`THIRD_PARTY_NOTICES.md`) como fixtures. Los `.bpm` de
+`test/fixtures/bpmn/public-works/ATTRIBUTION.md` (no en THIRD_PARTY_NOTICES.md: ese archivo se incrusta en cada HTML generado y cambiarlo altera todas las salidas existentes)) como fixtures. Los `.bpm` de
 `alvarezayelen11/BPM_Procesos_Modelados_en_Bizagi` no tienen licencia: se
 usan solo como referencia local y no se copian al repo.
 
