@@ -346,6 +346,8 @@ async function runControlledWindowsPathE2E() {
       'utf8',
     );
     const updateCache = path.win32.join(eightDotThreeShortRoot, `${token}-update-cache`);
+    // Processy ships with update checks off; opt in to exercise the checker on Windows paths.
+    process.env.ARCHIFY_UPDATE_CHECK_DISABLED = '0';
     const update = await checkForUpdate({
       releasePath,
       cacheDirectory: updateCache,
