@@ -259,8 +259,13 @@ async function runControlledWindowsPathE2E() {
     });
     requireSuccess('repository revision discovery', revision);
     const evidenceDiagram = JSON.parse(fs.readFileSync(architectureInput, 'utf8'));
+    // The evidence origin must be this checkout's own remote, so the test holds in forks.
+    const origin = spawnSync('git', ['-C', repoRoot, 'remote', 'get-url', 'origin'], {
+      encoding: 'utf8',
+    });
+    requireSuccess('repository origin discovery', origin);
     evidenceDiagram.meta.repository = {
-      url: 'https://github.com/tt-a1i/archify',
+      url: origin.stdout.trim().replace(/\.git$/u, ''),
       revision: revision.stdout.trim(),
     };
     evidenceDiagram.components[0].sources = [{
@@ -341,6 +346,8 @@ async function runControlledWindowsPathE2E() {
       'utf8',
     );
     const updateCache = path.win32.join(eightDotThreeShortRoot, `${token}-update-cache`);
+    // Processy ships with update checks off; opt in to exercise the checker on Windows paths.
+    process.env.ARCHIFY_UPDATE_CHECK_DISABLED = '0';
     const update = await checkForUpdate({
       releasePath,
       cacheDirectory: updateCache,

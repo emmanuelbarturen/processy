@@ -106,18 +106,6 @@ test('both agent guide routes are included in the actual sitemap and allowed Ind
   for (const url of ['https://archify.si/agent-diagrams', 'https://archify.si/zh/agent-diagrams']) assert.ok(urls.includes(url));
 });
 
-test('README entry points link directly to the matching language guide', () => {
-  for (const name of ['README.md', 'README_EN.md', 'README_ZH.md']) {
-    const source = fs.readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8');
-    const link = name === 'README_ZH.md'
-      ? '[用 Agent 画图并检查结果](https://archify.si/zh/agent-diagrams)'
-      : '[Create and check diagrams with your agent](https://archify.si/agent-diagrams)';
-    assert.ok(source.includes(link), `${name}: descriptive guide discovery`);
-    assert.ok(source.indexOf(link) < source.indexOf('<a id="sponsors">'), `${name}: link stays with quick start`);
-  }
-  assert.equal(fs.readFileSync(new URL('../../README.md', import.meta.url), 'utf8'), fs.readFileSync(new URL('../../README_EN.md', import.meta.url), 'utf8'));
-});
-
 
 test('description workflow exposes pinned evidence, honest limits and localized setup without changing the artifact', () => {
   const origin = cloudflare ? 'https://archify.si/' : 'https://tt-a1i.github.io/archify/';

@@ -26,6 +26,8 @@ export async function verifyPackagedUpdateChecker(skillRoot, cacheDirectory) {
     throw new Error('packaged update checker did not honor the local disable switch');
   }
 
+  // Processy ships with update checks off; opt in to exercise the notifier itself.
+  process.env.ARCHIFY_UPDATE_CHECK_DISABLED = '0';
   const checker = await import(pathToFileURL(updateChecker).href);
   const versionCore = /^(\d+)\.(\d+)\.(\d+)/.exec(packageJson.version);
   if (!versionCore) throw new Error('package version cannot produce an update-check smoke candidate');
