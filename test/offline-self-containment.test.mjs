@@ -13,6 +13,7 @@ import { softwareNotices, softwareNoticesHtml } from '../archify/renderers/share
 
 const cli = path.join(skillRoot, 'bin/archify.mjs');
 const template = fs.readFileSync(path.join(skillRoot, 'assets/template.html'), 'utf8');
+const FRAME_DEMO = 'examples/process-frame-demo.html';
 const DIAGRAMS = [
   ['architecture', 'web-app.architecture.json', 'web-app-rendered.html'],
   ['workflow', 'agent-tool-call.workflow.json', 'workflow-agent-tool-call-rendered.html'],
@@ -77,11 +78,21 @@ test('every checked-in viewer artifact carries its font and reaches no external 
   const tracked = spawnSync('git', ['ls-files', '-z', '--', 'docs', 'examples'], { cwd: repoRoot, encoding: 'utf8' });
   assert.equal(tracked.status, 0, tracked.stderr);
   const artifacts = tracked.stdout.split('\0').filter((entry) => entry.endsWith('.html'))
-    .filter((entry) => /Archify\.readerLayout/.test(fs.readFileSync(path.join(repoRoot, entry), 'utf8')));
+    // The frame demo is a host page: it holds the viewer only as a string inside its bundle.
+    .filter((entry) => entry !== FRAME_DEMO && /Archify\.readerLayout/.test(fs.readFileSync(path.join(repoRoot, entry), 'utf8')));
   for (const required of ['examples/checkout-platform-delta.html', ...DIAGRAMS.map(([, , output]) => `examples/${output}`)]) {
     assert.ok(artifacts.includes(required), `missing delivery-chain artifact: ${required}`);
   }
   for (const relative of artifacts) assertOfflineArtifact(fs.readFileSync(path.join(repoRoot, relative), 'utf8'), relative);
+});
+
+test('the process frame and its demo host page reach no external origin', async () => {
+  const { renderProcessEmbed } = await import('../archify/embed/index.mjs');
+  const diagram = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples/seo.bpmn.json'), 'utf8'));
+  assertOfflineArtifact(renderProcessEmbed(diagram), 'process frame');
+  for (const document of inspectDocuments(fs.readFileSync(path.join(repoRoot, FRAME_DEMO), 'utf8'), FRAME_DEMO)) {
+    assert.deepEqual(document.resources, [], `${document.subject}: external subresource`);
+  }
 });
 
 test('standalone software notices preserve both licenses as non-executable text', () => {
