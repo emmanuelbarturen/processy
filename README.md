@@ -2,47 +2,48 @@
 
 [Español](README.es.md)
 
-Processy turns a BPMN file into one interactive HTML page you can open, explore and share. It is a modification of [Archify](https://github.com/tt-a1i/archify) focused on business processes.
+Processy is like [Archify](https://github.com/tt-a1i/archify), but for BPMN 2.0 business processes. Describe a process to your agent and get an interactive BPMN diagram in a single HTML file you can open, explore and share.
 
-[![A purchase request process rendered by Processy](docs/assets/processy-bpmn.png)](https://emmanuelbarturen.com/processy/en/)
+[![A purchase request process drawn by Processy from a one-paragraph description](docs/assets/processy-bpmn.png)](https://emmanuelbarturen.com/processy/en/)
 
 [Try the live demo](https://emmanuelbarturen.com/processy/en/)
 
-## Use it
+It is built for language models and coding agents: Claude, Claude Code, Codex, Cursor and others that can use a skill.
 
-You need Node 18 or later. There is nothing to install.
-
-```bash
-git clone https://github.com/emmanuelbarturen/processy
-cd processy
-node archify/bin/archify.mjs import bpmn test/fixtures/bpmn/own/camunda-style.bpmn out/
-```
-
-Open `out/order-handling.html` in a browser. Then point the same command at your own file:
-
-```bash
-node archify/bin/archify.mjs import bpmn my-process.bpmn out/
-```
-
-It reads BPMN 2.0 `.bpmn` files and Bizagi `.bpm` files. A Bizagi file with several diagrams gives one HTML page per diagram. The layout of your model is kept: Processy draws the coordinates the file already has.
-
-## Install it as a skill
-
-If you work with a coding agent (Claude Code, Codex, Cursor), install Processy as a skill and ask the agent to import your process:
+## Install it
 
 ```bash
 npx skills add emmanuelbarturen/processy --skill processy
 ```
 
-It installs as `processy`, so it can live next to an Archify install.
+You need Node 18 or later. It installs as `processy`, so it can live next to an Archify install.
 
-## What Processy adds to Archify
+## Use it
 
-- A `bpmn` diagram type: pools, lanes, tasks, events, gateways, data objects and message flows, drawn where your model puts them.
-- An importer for `.bpmn` and Bizagi `.bpm` files.
-- The Archify viewer on top: click a step to read about it, search, zoom, switch theme, and export an image.
+Tell your agent what happens in the process, in your own words:
 
-Everything else Archify does is still here: the other diagram types, the explainer pages and the code analysis. The folder and the command keep the `archify` name. `PRODUCT.md`, `ROADMAP.md`, `SECURITY.md`, `CONTRIBUTING.md` and `CHANGELOG.md` come from the original project and describe Archify.
+```text
+Diagram this process: a requester registers a purchase request. Purchasing
+checks whether there is budget. If there is, it issues the order and sends it
+to the supplier. If not, it notifies the requester of the rejection.
+```
+
+The agent writes down who does what, the decisions and the messages. Processy places every lane, step and arrow, and returns one HTML file. Open it in a browser: click a step to read about it, search, zoom, switch theme and export an image.
+
+The picture above came from that paragraph, written in Spanish.
+
+## What it draws
+
+- Participants and their lanes, with tasks, events, gateways and collapsed subprocesses.
+- A customer or a supplier as a separate participant, with the messages you exchange.
+- It is tuned for processes of up to about 20 steps. Larger ones are drawn, but arrows may cross, and Processy tells the agent when one has no clean route.
+
+## It also does
+
+- Imports a `.bpmn` file, or a Bizagi `.bpm` file, and keeps the layout of your model: ask your agent to import it, or run `node archify/bin/archify.mjs import bpmn <file> <out-dir>` from a clone of this repository.
+- Everything Archify does: the other diagram types, the explainer pages and the code analysis.
+
+The folder and the command keep the `archify` name. `PRODUCT.md`, `ROADMAP.md`, `SECURITY.md`, `CONTRIBUTING.md` and `CHANGELOG.md` come from the original project and describe Archify.
 
 ## Based on
 

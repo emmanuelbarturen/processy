@@ -75,11 +75,7 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "label",
-          "x",
-          "y",
-          "width",
-          "height"
+          "label"
         ],
         "properties": {
           "id": {
@@ -117,11 +113,7 @@
         "required": [
           "id",
           "pool",
-          "label",
-          "x",
-          "y",
-          "width",
-          "height"
+          "label"
         ],
         "properties": {
           "id": {
@@ -197,11 +189,7 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "kind",
-          "x",
-          "y",
-          "width",
-          "height"
+          "kind"
         ],
         "properties": {
           "id": {
@@ -316,6 +304,14 @@
               "eventBased",
               "complex"
             ]
+          },
+          "lane": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pool": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "allOf": [
@@ -553,6 +549,11 @@
     },
     "cards": {
       "$ref": "common.schema.json#/$defs/cards"
+    },
+    "layout": {
+      "enum": [
+        "auto"
+      ]
     }
   },
   "$defs": {
@@ -582,5 +583,303 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "layout"
+        ],
+        "properties": {
+          "layout": true
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "milestones"
+              ],
+              "properties": {
+                "milestones": true
+              }
+            }
+          ]
+        },
+        "properties": {
+          "pools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "x"
+                    ],
+                    "properties": {
+                      "x": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "y"
+                    ],
+                    "properties": {
+                      "y": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "width"
+                    ],
+                    "properties": {
+                      "width": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "height"
+                    ],
+                    "properties": {
+                      "height": true
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "lanes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "x"
+                    ],
+                    "properties": {
+                      "x": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "y"
+                    ],
+                    "properties": {
+                      "y": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "width"
+                    ],
+                    "properties": {
+                      "width": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "height"
+                    ],
+                    "properties": {
+                      "height": true
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "x"
+                    ],
+                    "properties": {
+                      "x": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "y"
+                    ],
+                    "properties": {
+                      "y": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "width"
+                    ],
+                    "properties": {
+                      "width": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "height"
+                    ],
+                    "properties": {
+                      "height": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "labelBox"
+                    ],
+                    "properties": {
+                      "labelBox": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "attachedTo"
+                    ],
+                    "properties": {
+                      "attachedTo": true
+                    }
+                  }
+                ]
+              },
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "event",
+                    "task",
+                    "subprocess",
+                    "gateway"
+                  ]
+                }
+              }
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "waypoints"
+                    ],
+                    "properties": {
+                      "waypoints": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "labelAt"
+                    ],
+                    "properties": {
+                      "labelAt": true
+                    }
+                  }
+                ]
+              },
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "sequence",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "pools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "x",
+                "y",
+                "width",
+                "height"
+              ],
+              "properties": {
+                "x": true,
+                "y": true,
+                "width": true,
+                "height": true
+              }
+            }
+          },
+          "lanes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "x",
+                "y",
+                "width",
+                "height"
+              ],
+              "properties": {
+                "x": true,
+                "y": true,
+                "width": true,
+                "height": true
+              }
+            }
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "allOf": [
+                {
+                  "required": [
+                    "x",
+                    "y",
+                    "width",
+                    "height"
+                  ],
+                  "properties": {
+                    "x": true,
+                    "y": true,
+                    "width": true,
+                    "height": true
+                  }
+                },
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "lane"
+                        ],
+                        "properties": {
+                          "lane": true
+                        }
+                      },
+                      {
+                        "required": [
+                          "pool"
+                        ],
+                        "properties": {
+                          "pool": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
 }

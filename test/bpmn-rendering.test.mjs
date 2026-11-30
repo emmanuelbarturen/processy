@@ -135,3 +135,36 @@ test('bpmn: finalize delivers an imported Bizagi diagram at the default quality'
   const run = spawnSync(process.execPath, [cli, 'finalize', 'bpmn', 'p15-submission-of-proposals.bpmn.json', 'p15.html', '--json'], { cwd: dir, encoding: 'utf8', timeout: 180000 });
   assert.equal(run.status, 0, run.stdout.slice(0, 3000) + run.stderr);
 });
+
+const autoDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'bpmn', 'auto');
+const autoDocs = fs.readdirSync(autoDir).filter((f) => f.endsWith('.bpmn.json')).map((f) => JSON.parse(fs.readFileSync(path.join(autoDir, f), 'utf8')));
+
+test('bpmn: an auto-layout document compiles like any other', () => {
+  assert.ok(autoDocs.length >= 4);
+  for (const doc of autoDocs) {
+    const { ok, svg, warnings } = compileBpmn({ diagram: doc });
+    assert.equal(ok, true);
+    assert.doesNotMatch(svg, /NaN|undefined|Infinity/);
+    for (const node of doc.nodes) assert.ok(svg.includes(`data-node-id="${node.id}"`), node.id);
+    assert.deepEqual(warnings.filter((w) => w.code === 'bad-edge'), []);
+  }
+});
+
+test('bpmn: auto layout renders through the CLI and passes the output checker', () => {
+  const dir = createScratchDirectory(path.join(os.tmpdir(), 'archify-bpmn-auto-'));
+  const out = path.join(dir, 'compra.html');
+  const render = spawnSync(process.execPath, [renderer, path.join(autoDir, 'compra.bpmn.json'), out], { encoding: 'utf8' });
+  assert.equal(render.status, 0, render.stderr);
+  const check = spawnSync(process.execPath, [checker, out], { encoding: 'utf8' });
+  assert.equal(check.status, 0, check.stdout + check.stderr);
+});
+
+test('bpmn: long labels do not break auto layout', () => {
+  const doc = clone(autoDocs.find((d) => d.meta.title === 'Solicitud de compra'));
+  const long = 'Una etiqueta muy larga que no cabe en ninguna caja del diagrama';
+  doc.nodes.find((n) => n.kind === 'task').label = long;
+  doc.edges.find((e) => e.label).label = long;
+  const { ok, svg } = compileBpmn({ diagram: doc });
+  assert.equal(ok, true);
+  assert.doesNotMatch(svg, /NaN|undefined|Infinity/);
+});

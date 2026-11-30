@@ -13,18 +13,71 @@ The renderer validates input against `archify/schemas/bpmn.schema.json`. If
 
 ## bpmn or workflow
 
-- `bpmn` draws exactly the coordinates it is given. Every pool, lane, node and
-  edge waypoint carries `x`/`y` (and sizes), so there is no automatic
-  placement. It exists mainly as the target of the importer: an existing BPMN
-  model keeps its layout.
-- `workflow` (schema version 2) with `shape` is for a process you describe in
-  words: the renderer places the nodes, and `shape: "decision"`, `"start"` and
-  `"end"` give it BPMN-style diamonds and circles. See
+- `bpmn` with `"layout": "auto"` is for a business process you describe in
+  words: write what exists and how it connects, with no coordinates, and the
+  renderer places and routes everything. See [Auto layout](#auto-layout).
+- `bpmn` with coordinates draws exactly what it is given. It is the target of
+  the importer: an existing BPMN model keeps its layout.
+- `workflow` (schema version 2) with `shape` is for a technical flow. See
   [`../workflow/README.md`](../workflow/README.md).
 
-Do not write a `bpmn` file by hand from a description. Use `workflow`.
+## Auto layout
 
-## Input
+Set `"layout": "auto"` at the root and leave out every `x`, `y`, `width`,
+`height`, `waypoints` and `labelAt`. A document is in one mode or the other;
+mixing them fails validation.
+
+- Participants are `pools`, stacked top to bottom in the order you declare
+  them. `lanes` are horizontal bands inside their pool.
+- Every node names its `lane`, or its `pool` when that participant has no
+  lanes. With no pools at all, nodes name neither and are drawn as one process.
+- A pool with no nodes is drawn closed. Use it for a customer or supplier whose
+  steps you do not know.
+- `sequence` edges join two nodes of the same participant and set the
+  left-to-right order. A flow that goes back to an earlier step is routed
+  around.
+- `message` edges join two participants: node to node, or a node and a pool.
+- Nodes: `task` (with `taskType`), `event` (with `position` and `trigger`),
+  `gateway` (with `gatewayType`) and collapsed `subprocess`. Boundary events,
+  expanded subprocesses, data objects, annotations, groups and milestones need
+  coordinates and are refused here.
+
+```json
+{
+  "schema_version": 1,
+  "diagram_type": "bpmn",
+  "layout": "auto",
+  "meta": { "title": "Purchase request", "output": "purchase.html" },
+  "pools": [{ "id": "company", "label": "Company" }, { "id": "supplier", "label": "Supplier" }],
+  "lanes": [
+    { "id": "requester", "pool": "company", "label": "Requester" },
+    { "id": "purchasing", "pool": "company", "label": "Purchasing" }
+  ],
+  "nodes": [
+    { "id": "start", "kind": "event", "position": "start", "lane": "requester", "label": "Need found" },
+    { "id": "register", "kind": "task", "taskType": "user", "lane": "requester", "label": "Register request" },
+    { "id": "budget", "kind": "gateway", "gatewayType": "exclusive", "lane": "purchasing", "label": "Budget?" },
+    { "id": "order", "kind": "task", "taskType": "send", "lane": "purchasing", "label": "Issue order" },
+    { "id": "reject", "kind": "task", "taskType": "send", "lane": "purchasing", "label": "Notify rejection" },
+    { "id": "done", "kind": "event", "position": "end", "lane": "purchasing", "label": "Order sent" },
+    { "id": "rejected", "kind": "event", "position": "end", "lane": "purchasing", "label": "Rejected" }
+  ],
+  "edges": [
+    { "id": "e1", "from": "start", "to": "register", "kind": "sequence" },
+    { "id": "e2", "from": "register", "to": "budget", "kind": "sequence" },
+    { "id": "e3", "from": "budget", "to": "order", "kind": "sequence", "label": "Yes" },
+    { "id": "e4", "from": "budget", "to": "reject", "kind": "sequence", "label": "No" },
+    { "id": "e5", "from": "order", "to": "done", "kind": "sequence" },
+    { "id": "e6", "from": "reject", "to": "rejected", "kind": "sequence" },
+    { "id": "m1", "from": "order", "to": "supplier", "kind": "message", "label": "Order" }
+  ]
+}
+```
+
+The layout aims at processes of up to about 20 steps with two or three
+participants. Larger ones are drawn, but flows may cross.
+
+## Input (with coordinates)
 
 ```json
 {

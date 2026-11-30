@@ -1,0 +1,33 @@
+{
+  "schema_version": 1, "diagram_type": "bpmn", "layout": "auto",
+  "meta": { "title": "Alta de cliente", "output": "ramas.html" },
+  "nodes": [
+    { "id": "inicio", "kind": "event", "position": "start", "label": "Solicitud recibida" },
+    { "id": "abrir", "kind": "gateway", "gatewayType": "parallel", "label": "Abrir" },
+    { "id": "identidad", "kind": "task", "taskType": "service", "label": "Verificar identidad" },
+    { "id": "credito", "kind": "task", "taskType": "service", "label": "Consultar crédito" },
+    { "id": "contrato", "kind": "task", "taskType": "user", "label": "Preparar contrato" },
+    { "id": "cuenta", "kind": "task", "taskType": "service", "label": "Crear cuenta" },
+    { "id": "riesgo", "kind": "gateway", "gatewayType": "exclusive", "label": "¿Riesgo alto?" },
+    { "id": "revisar", "kind": "task", "taskType": "manual", "label": "Revisión manual" },
+    { "id": "unir-riesgo", "kind": "gateway", "gatewayType": "exclusive" },
+    { "id": "cerrar", "kind": "gateway", "gatewayType": "parallel", "label": "Cerrar" },
+    { "id": "fin", "kind": "event", "position": "end", "label": "Cliente activo" }
+  ],
+  "edges": [
+    { "id": "e1", "from": "inicio", "to": "abrir", "kind": "sequence" },
+    { "id": "e2", "from": "abrir", "to": "identidad", "kind": "sequence" },
+    { "id": "e3", "from": "abrir", "to": "credito", "kind": "sequence" },
+    { "id": "e4", "from": "abrir", "to": "contrato", "kind": "sequence" },
+    { "id": "e5", "from": "abrir", "to": "cuenta", "kind": "sequence" },
+    { "id": "e6", "from": "credito", "to": "riesgo", "kind": "sequence" },
+    { "id": "e7", "from": "riesgo", "to": "revisar", "kind": "sequence", "label": "Sí" },
+    { "id": "e8", "from": "riesgo", "to": "unir-riesgo", "kind": "sequence", "label": "No", "default": true },
+    { "id": "e9", "from": "revisar", "to": "unir-riesgo", "kind": "sequence" },
+    { "id": "e10", "from": "identidad", "to": "cerrar", "kind": "sequence" },
+    { "id": "e11", "from": "unir-riesgo", "to": "cerrar", "kind": "sequence" },
+    { "id": "e12", "from": "contrato", "to": "cerrar", "kind": "sequence" },
+    { "id": "e13", "from": "cuenta", "to": "cerrar", "kind": "sequence" },
+    { "id": "e14", "from": "cerrar", "to": "fin", "kind": "sequence" }
+  ]
+}
