@@ -49,6 +49,10 @@ test('xpdl: a second graphics entry is ignored, an undrawn boundary host frees i
   assert.ok(r.warnings.some((w) => w.code === 'missing-geometry' && w.elementId === 'timer-1'));
   valid(r.diagrams[0].document);
 
+  r = importXpdl(small.replace('<Coordinates XCoordinate="560" YCoordinate="305" />', ''), { fileName: 'small.xpdl' });
+  assert.deepEqual(r.diagrams[0].calls, {});                  // an undrawn sub-process calls nothing
+  assert.ok(r.warnings.some((w) => w.code === 'missing-geometry' && w.elementId === 'sub-1'));
+
   assert.throws(() => importXpdl(small.replace('Id="end-1"', 'Id="start-1"'), { fileName: 'small.xpdl' }),
     (e) => e instanceof ImportError && e.code === 'duplicate-id');
 });

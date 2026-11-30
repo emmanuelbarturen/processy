@@ -1,5 +1,6 @@
 import { parseXml, children, child, attr, num, htmlToText } from './xml.mjs';
 import { ImportError } from './zip.mjs';
+import { EXTERNAL_LABEL, normId, clean, warnFor, setText, drawnIds, addEdge, bpmnDocument } from './document.mjs';
 
 const EVENT = { startEvent: 'start', endEvent: 'end', intermediateCatchEvent: 'intermediate', intermediateThrowEvent: 'intermediate', boundaryEvent: 'intermediate' };
 const TASK = { task: 'none', userTask: 'user', manualTask: 'manual', serviceTask: 'service', sendTask: 'send', receiveTask: 'receive', scriptTask: 'script', businessRuleTask: 'businessRule' };
@@ -8,12 +9,9 @@ const GATEWAY = { exclusiveGateway: 'exclusive', parallelGateway: 'parallel', in
 const OTHER = { dataObjectReference: 'dataObject', dataObject: 'dataObject', dataStoreReference: 'dataStore', textAnnotation: 'annotation', group: 'group' };
 const EDGE = { sequenceFlow: 'sequence', messageFlow: 'message', association: 'association', dataInputAssociation: 'dataAssociation', dataOutputAssociation: 'dataAssociation' };
 const TRIGGER = { message: 'message', timer: 'timer', link: 'link', terminate: 'terminate', error: 'error', signal: 'signal', conditional: 'conditional', escalation: 'escalation', compensate: 'compensation', cancel: 'cancel' };
-export const EXTERNAL_LABEL = new Set(['event', 'gateway', 'dataObject', 'dataStore']); // the only kinds the renderer places a labelBox for
 const NO_GEOMETRY = 'el archivo no trae la disposición del diagrama (BPMNDiagram)';
 
 const nodeKind = (t) => (EVENT[t] ? 'event' : TASK[t] ? 'task' : SUBPROCESS.has(t) ? 'subprocess' : GATEWAY[t] ? 'gateway' : OTHER[t]);
-export const normId = (id) => String(id ?? '').trim().replace(/^Id_/, '');
-export const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 const near = (a, b) => Math.abs(a - b) <= 0.5;
 const elements = (el) => [...el.childNodes].filter((n) => n.nodeType === 1);
 const descendants = (el) => [...el.getElementsByTagName('*')];
@@ -49,7 +47,7 @@ export function importBpmnXml(text, { fileName = 'diagram.bpmn' } = {}) {
     const plane = child(diagramEl, 'BPMNPlane');
     const planeEl = byId.get(attr(plane, 'bpmnElement'));
     const name = clean(attr(diagramEl, 'name')) || clean(attr(planeEl, 'name')) || fallbackName;
-    const warn = (code, message, id) => warnings.push({ code, message, diagram: name, ...(id ? { elementId: normId(id) } : {}) });
+    const warn = warnFor(warnings, name);
 
     const shapes = new Map(), edgeDi = new Map();
     for (const [map, tag] of [[shapes, 'BPMNShape'], [edgeDi, 'BPMNEdge']]) for (const di of children(plane, tag)) {
@@ -114,13 +112,8 @@ export function importBpmnXml(text, { fileName = 'diagram.bpmn' } = {}) {
       const kind = EDGE[el?.localName];
       if (!kind) { warn('unknown-element', `Connector "${ref}" (${el?.localName ?? 'missing element'}) is not a supported BPMN flow and was not drawn.`, ref); continue; }
       const [from, to] = edgeEnds(el).map(normId);
-      if (!drawn.has(from) || !drawn.has(to)) { warn('bad-edge', `Flow "${normId(ref)}" connects "${!drawn.has(from) ? from : to}", which is not drawn; the flow was skipped.`, ref); continue; }
-      if (edges.some((e) => e.id === normId(ref))) throw new ImportError('duplicate-id', `Two flows share the id "${normId(ref)}" once the "Id_" prefix is removed.`);
-      const edge = { id: normId(ref), from, to, kind };
-      const label = clean(attr(el, 'name'));
-      if (label) edge.label = label;
-      const lb = bounds(child(di, 'BPMNLabel'));
-      if (label && lb) edge.labelAt = [lb.x + lb.width / 2, lb.y + lb.height / 2];
+      const edge = addEdge(edges, drawn, warn, { ref, id: normId(ref), from, to, kind, label: clean(attr(el, 'name')), labelBox: bounds(child(di, 'BPMNLabel')) });
+      if (!edge) continue;
       const points = children(di, 'waypoint').map((w) => [num(w, 'x'), num(w, 'y')]).filter((p) => p.every(Number.isFinite));
       if (points.length >= 2) edge.waypoints = points;
       if (kind === 'sequence') {
@@ -128,7 +121,6 @@ export function importBpmnXml(text, { fileName = 'diagram.bpmn' } = {}) {
         if (source && attr(source, 'default') === ref) edge.default = true;
         else if (child(el, 'conditionExpression') && !GATEWAY[source?.localName]) edge.conditional = true;
       }
-      edges.push(edge);
     }
 
     // Supported elements the diagram leaves out. Undrawn dataObjects are normal (their references are what get drawn).
@@ -147,40 +139,6 @@ export function importBpmnXml(text, { fileName = 'diagram.bpmn' } = {}) {
     return { name, processIds, calls, document: bpmnDocument(name, 'bpmn-xml', fileName, { pools, lanes, nodes, edges }) };
   });
   return { diagrams, warnings };
-}
-
-// The helpers below are shared with the XPDL importer so both formats yield the same document shape.
-
-// Caps a node's label and explanation to the schema limits, warning on each cut.
-export function setText(node, label, explanation, warn, ref) {
-  if (label.length > 400) { label = `${label.slice(0, 399)}…`; warn('label-truncated', `Label of "${node.id}" was longer than 400 characters and was shortened.`, ref); }
-  if (label) node.label = label;
-  if (explanation.length > 1200) { explanation = `${explanation.slice(0, 1199)}…`; warn('explanation-truncated', `Documentation of "${node.id}" was longer than 1200 characters and was shortened.`, ref); }
-  if (explanation) node.explanation = explanation;
-}
-
-// Refuses clashing ids and frees boundary events whose host is not drawn (the compiler throws on a dangling attachedTo).
-export function drawnIds(items, nodes, warn) {
-  const drawn = new Set();
-  for (const { id } of items) {
-    if (drawn.has(id)) throw new ImportError('duplicate-id', `Two drawn elements share the id "${id}" once the "Id_" prefix is removed.`);
-    drawn.add(id);
-  }
-  for (const node of nodes) if (node.attachedTo !== undefined && !drawn.has(node.attachedTo)) {
-    warn('missing-geometry', `Boundary event "${node.id}" is attached to "${node.attachedTo}", which is not drawn; it is drawn as a free event.`, node.id);
-    delete node.attachedTo;
-  }
-  return drawn;
-}
-
-export function bpmnDocument(name, format, file, { pools, lanes, milestones = [], nodes, edges }) {
-  const document = { schema_version: 1, diagram_type: 'bpmn', meta: { title: name, source: { format, file, diagram: name } } };
-  if (pools.length) document.pools = pools;
-  if (lanes.length) document.lanes = lanes;
-  if (milestones.length) document.milestones = milestones;
-  document.nodes = nodes;
-  if (edges.length) document.edges = edges;
-  return document;
 }
 
 // Bizagi exports a shape for its invisible default pool, tagged with the isMainParticipant property. None of its

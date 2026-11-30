@@ -1,6 +1,6 @@
 import { parseXml, children, child, attr, num, htmlToText } from './xml.mjs';
 import { ImportError } from './zip.mjs';
-import { normId, clean, EXTERNAL_LABEL, setText, drawnIds, bpmnDocument } from './from-bpmn-xml.mjs';
+import { normId, clean, EXTERNAL_LABEL, warnFor, setText, drawnIds, addEdge, bpmnDocument } from './document.mjs';
 
 const POSITION = { StartEvent: 'start', IntermediateEvent: 'intermediate', EndEvent: 'end' };
 const TRIGGER = { None: 'none', Message: 'message', Timer: 'timer', Link: 'link', Terminate: 'terminate', Error: 'error', Signal: 'signal', Conditional: 'conditional', Rule: 'conditional', Escalation: 'escalation', Compensation: 'compensation', Cancel: 'cancel', Multiple: 'multiple', ParallelMultiple: 'multiple' };
@@ -21,7 +21,7 @@ export function importXpdl(text, { fileName = 'diagram.xpdl' } = {}) {
   const pick = (list, item) => all.filter((e) => e.localName === item && e.parentNode.localName === list);
   const name = clean(attr(root, 'Name')) || clean(fileName.replace(/\.[^.]*$/, '')) || 'diagram';
   const warnings = [];
-  const warn = (code, message, id) => warnings.push({ code, message, diagram: name, ...(id ? { elementId: normId(id) } : {}) });
+  const warn = warnFor(warnings, name);
   const graphics = (el, tag = 'NodeGraphicsInfo') => {
     const infos = children(child(el, `${tag}s`), tag);
     if (infos.length > 1) warn('duplicate-element', `"${attr(el, 'Id')}" has ${infos.length} ${tag} entries; only the first was used.`, attr(el, 'Id'));
@@ -54,7 +54,7 @@ export function importXpdl(text, { fileName = 'diagram.xpdl' } = {}) {
   const addNode = (el, fields, label, explanation = '') => {
     const info = graphics(el);
     const box = boxOf(info);
-    if (!box) return unplaced(el, fields?.kind ?? el.localName);
+    if (!box) { unplaced(el, fields?.kind ?? el.localName); return null; }
     const node = { id: normId(attr(el, 'Id')), kind: fields?.kind ?? 'generic', ...box };
     if (!fields) warn('unknown-element', `"${el.localName}" ${label ? `"${label}" ` : ''}is not a supported Bizagi element; drawn as a plain box.`, attr(el, 'Id'));
     setText(node, label, explanation, warn, attr(el, 'Id'));
@@ -97,20 +97,14 @@ export function importXpdl(text, { fileName = 'diagram.xpdl' } = {}) {
       if (kind !== 'dataAssociation' || !linked.has(`${from} ${to}`)) warn('missing-geometry', `${tag} "${id}" has no path in the diagram and was skipped.`, ref);
       continue;
     }
-    if (!drawn.has(from) || !drawn.has(to)) { warn('bad-edge', `Flow "${id}" connects "${!drawn.has(from) ? from : to}", which is not drawn; the flow was skipped.`, ref); continue; }
-    if (edges.some((e) => e.id === id)) throw new ImportError('duplicate-id', `Two flows share the id "${id}".`);
-    const edge = { id, from, to, kind };
-    const label = clean(attr(el, 'Name'));
-    if (label) edge.label = label;
-    const lb = textBox(info);
-    if (label && lb) edge.labelAt = [lb.x + lb.width / 2, lb.y + lb.height / 2];
+    const edge = addEdge(edges, drawn, warn, { ref, id, from, to, kind, label: clean(attr(el, 'Name')), labelBox: textBox(info) });
+    if (!edge) continue;
     edge.waypoints = points;
     if (kind === 'sequence') {
       const condition = attr(child(el, 'Condition'), 'Type');
       if (condition === 'OTHERWISE') edge.default = true;
       else if (condition === 'CONDITION' && !gateways.has(from)) edge.conditional = true;
     }
-    edges.push(edge);
     linked.add(`${from} ${to}`).add(`${to} ${from}`);
   }
 
