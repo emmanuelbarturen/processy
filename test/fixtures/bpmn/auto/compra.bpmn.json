@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "diagram_type": "bpmn",
+  "layout": "auto",
+  "meta": { "title": "Solicitud de compra", "output": "compra.html" },
+  "pools": [
+    { "id": "empresa", "label": "Empresa" },
+    { "id": "proveedor", "label": "Proveedor" }
+  ],
+  "lanes": [
+    { "id": "solicitante", "pool": "empresa", "label": "Solicitante" },
+    { "id": "compras", "pool": "empresa", "label": "Compras" }
+  ],
+  "nodes": [
+    { "id": "inicio", "kind": "event", "position": "start", "lane": "solicitante", "label": "Necesidad detectada" },
+    { "id": "registrar", "kind": "task", "taskType": "user", "lane": "solicitante", "label": "Registrar solicitud" },
+    { "id": "presupuesto", "kind": "gateway", "gatewayType": "exclusive", "lane": "compras", "label": "¿Hay presupuesto?" },
+    { "id": "emitir", "kind": "task", "taskType": "send", "lane": "compras", "label": "Emitir orden" },
+    { "id": "rechazo", "kind": "task", "taskType": "send", "lane": "compras", "label": "Notificar rechazo" },
+    { "id": "fin", "kind": "event", "position": "end", "lane": "compras", "label": "Orden enviada" },
+    { "id": "fin-rechazo", "kind": "event", "position": "end", "lane": "compras", "label": "Solicitud rechazada" }
+  ],
+  "edges": [
+    { "id": "e1", "from": "inicio", "to": "registrar", "kind": "sequence" },
+    { "id": "e2", "from": "registrar", "to": "presupuesto", "kind": "sequence" },
+    { "id": "e3", "from": "presupuesto", "to": "emitir", "kind": "sequence", "label": "Sí" },
+    { "id": "e4", "from": "presupuesto", "to": "rechazo", "kind": "sequence", "label": "No" },
+    { "id": "e5", "from": "emitir", "to": "fin", "kind": "sequence" },
+    { "id": "e6", "from": "rechazo", "to": "fin-rechazo", "kind": "sequence" },
+    { "id": "m1", "from": "emitir", "to": "proveedor", "kind": "message", "label": "Orden" }
+  ]
+}
