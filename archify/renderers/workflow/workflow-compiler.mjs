@@ -5685,33 +5685,59 @@ function shapedEdgePoints(edge, points) {
 // w·(1 − n·lh/h) of width there. Falls back to the inscribed half-size box.
 function diamondLabelFit(node) {
   const { labelPreferred: preferred, labelMinimum: minimum } = nodeTextFit;
-  const words = String(node.label).trim().split(/\s+/).join(' ');
   for (let lines = 1; lines <= 3; lines += 1) {
     const height = lines * preferred * 1.25;
     const fit = fitLabel({ text: node.label, width: node.width * (1 - height / node.height), height, preferred, minimum });
-    if (!fit.truncated && fit.lines.join(' ') === words) return fit;
+    if (!labelShortened(node, fit)) return fit;
   }
   return fitLabel({ text: node.label, width: node.width / 2, height: node.height / 2, preferred, minimum });
 }
 
+// Truncated, or a word broken across lines.
+function labelShortened(node, fit) {
+  return fit.truncated || fit.lines.join(' ') !== String(node.label).trim().split(/\s+/).join(' ');
+}
+
+function shapeLabelWarning(node) {
+  const authoredNode = workflow.nodes.find((authored) => authored.id === node.id);
+  workflowDiagnostics.push({
+    code: 'workflow/shape-label-shortened',
+    severity: 'warning',
+    message: `Label of ${node.shape} node "${node.id}" does not fit its shape and was shortened; the full text remains in the node detail.`,
+    subject: { diagramType: 'workflow', node: node.id, path: `/nodes/${sourceIndexes.nodes.get(authoredNode)}/label` },
+    evidence: { label: node.label, shape: node.shape },
+    supportedFixes: [`shorten node "${node.id}" label`],
+  });
+}
+
+const textLines = (fit, x, firstBaseline) => fit.lines.map((line, index) => `<tspan x="${x}" y="${Math.round((firstBaseline + index * fit.fontSize * 1.25) * 100) / 100}">${esc(line)}</tspan>`).join('');
+
 function renderShapedNode(node) {
   const box = { x: node.x, y: node.y, width: node.width, height: node.height };
   const anim = animateAttr(workflow.meta, 'node', nodeStep(node));
+  // Drawn in the tone of its own type, like a card, so the legend stays truthful.
+  const tone = componentFill[node.type] || 'c-external';
   let outline;
-  let label;
+  let fit;
+  let firstBaseline;
   if (node.shape === 'decision') {
     outline = `<polygon points="${node.cx},${node.y} ${node.x + node.width},${node.cy} ${node.cx},${node.y + node.height} ${node.x},${node.cy}" class="c-mask"/>
-          ${gatewayShape(box, 'exclusive', { marker: false }).replace(/\/>$/, `${anim}/>`)}`;
-    const fit = diamondLabelFit(node);
-    const lineHeight = fit.fontSize * 1.25;
-    const top = node.cy - ((fit.lines.length - 1) * lineHeight) / 2 + fit.fontSize * 0.35;
-    const tspans = fit.lines.map((line, index) => `<tspan x="${node.cx}" y="${Math.round((top + index * lineHeight) * 100) / 100}">${esc(line)}</tspan>`).join('');
-    label = `<text data-node-label="" class="t-primary" font-size="${fit.fontSize}" font-weight="600" text-anchor="middle">${tspans}</text>`;
+          ${gatewayShape(box, 'exclusive', { marker: false, tone }).replace(/\/>$/, `${anim}/>`)}`;
+    fit = diamondLabelFit(node);
+    firstBaseline = node.cy - ((fit.lines.length - 1) * fit.fontSize * 1.25) / 2 + fit.fontSize * 0.35;
   } else {
     outline = `<ellipse cx="${node.cx}" cy="${node.cy}" rx="${node.width / 2}" ry="${node.height / 2}" class="c-mask"/>
-          ${eventShape(box, { position: node.shape }).replace(/\/>$/, `${anim}/>`)}`;
-    label = `<text data-node-label="" x="${node.cx}" y="${node.y + node.height + 10}" class="t-primary" font-size="${nodeTextFit.labelMinimum}" font-weight="600" text-anchor="middle">${esc(node.label)}</text>`;
+          ${eventShape(box, { position: node.shape, tone }).replace(/\/>$/, `${anim}/>`)}`;
+    // Below the circle (BPMN convention), in the 90px box the bpmn renderer uses: one line
+    // if it fits down to 8px (the lane reserves little room below), otherwise at most two.
+    const preferred = nodeTextFit.labelMinimum;
+    const below = (lines) => fitLabel({ text: node.label, width: 90, height: lines * preferred * 1.25, preferred, minimum: 8 });
+    fit = below(1);
+    if (labelShortened(node, fit)) fit = below(2);
+    firstBaseline = node.y + node.height + 10;
   }
+  if (labelShortened(node, fit)) shapeLabelWarning(node);
+  const label = `<text data-node-label="" class="t-primary" font-size="${fit.fontSize}" font-weight="600" text-anchor="middle">${textLines(fit, node.cx, firstBaseline)}</text>`;
   // sublabel and tag are not drawn; they stay in the node detail (passport).
   const drilldowns = resolveNodeDrilldowns(node);
   const passport = { kind: node.type, sublabel: node.sublabel, tag: node.tag, context: nodeContext(node), drilldowns, href: node.href, ...brandMetadataFor(node) };

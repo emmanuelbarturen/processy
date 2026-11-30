@@ -29,7 +29,7 @@
     { "id": "fin", "lane": "compras", "col": 5, "type": "security", "shape": "end", "label": "Orden emitida" },
     { "id": "gerencia_aprueba", "lane": "gerencia", "col": 3, "type": "frontend", "label": "Aprobación gerencia" },
     { "id": "aprobada", "lane": "gerencia", "col": 4, "type": "cloud", "shape": "decision", "label": "¿Aprobada?" },
-    { "id": "rechazada", "lane": "gerencia", "col": 5, "type": "security", "shape": "end", "label": "Solicitud rechazada" }
+    { "id": "rechazada", "lane": "gerencia", "col": 5, "type": "security", "shape": "end", "label": "Rechazada" }
   ],
   "edges": [
     { "id": "inicio-registrar", "from": "inicio", "to": "registrar" },

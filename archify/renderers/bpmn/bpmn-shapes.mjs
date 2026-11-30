@@ -31,13 +31,13 @@ const GLYPHS = {
   multiple: (c, d, r) => poly(c, d, r, 5),
 };
 
-export function eventShape(box, { position = 'start', trigger = 'none', throwing, interrupting = true } = {}) {
+export function eventShape(box, { position = 'start', trigger = 'none', throwing, interrupting = true, tone } = {}) {
   const [cx, cy] = centre(box);
   const rx = box.width / 2, ry = box.height / 2;
   const sw = position === 'end' ? 3 : 1.25;
   const dash = interrupting ? '' : ' stroke-dasharray="3,2"';
   const ring = (inset, extra = '') => `<ellipse cx="${num(cx)}" cy="${num(cy)}" rx="${num(rx - inset)}" ry="${num(ry - inset)}" class="${extra}"`;
-  let out = `${ring(sw / 2, TONE[position] || TONE.start)} stroke-width="${sw}"${dash}/>`;
+  let out = `${ring(sw / 2, tone || TONE[position] || TONE.start)} stroke-width="${sw}"${dash}/>`;
   if (position === 'intermediate') out += `${ring(3 + 0.625, 'a-default')} stroke-width="1"${dash}/>`;
   const glyph = GLYPHS[trigger];
   if (glyph) {
@@ -49,10 +49,10 @@ export function eventShape(box, { position = 'start', trigger = 'none', throwing
   return out;
 }
 
-export function gatewayShape(box, gatewayType = 'exclusive', { marker = true } = {}) {
+export function gatewayShape(box, gatewayType = 'exclusive', { marker = true, tone = TONE.gateway } = {}) {
   const [cx, cy] = centre(box);
   const { x, y, width: w, height: h } = box;
-  let out = `<polygon points="${pt(cx, y)} ${pt(x + w, cy)} ${pt(cx, y + h)} ${pt(x, cy)}" class="${TONE.gateway}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  let out = `<polygon points="${pt(cx, y)} ${pt(x + w, cy)} ${pt(cx, y + h)} ${pt(x, cy)}" class="${tone}" stroke-width="1.5" stroke-linejoin="round"/>`;
   if (!marker) return out;
   const r = Math.min(w, h) * 0.2;
   const d = {
