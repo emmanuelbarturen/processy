@@ -6,7 +6,7 @@ import { throwDiagnosticProblems } from '../shared/diagnostics.mjs';
 const SIZE = { task: [100, 60], subprocess: [100, 60], event: [36, 36], gateway: [40, 40] };
 const COL = 170;        // column pitch
 const ROW = 120;        // row pitch: a 60px shape, its outside label below, and a routing zone on top
-const NODE_CY = 50;     // shape centre inside its row
+const NODE_CY = 56;     // shape centre inside its row
 const BAND = 30;        // title band of a pool or a lane
 const PAD = 70;         // from the last band to the first column centre
 const CLOSED = 60;      // height of a participant drawn closed
@@ -194,7 +194,7 @@ function route(diagram, placed) {
   const rowTop = (n) => cy(n) - NODE_CY;
   const slotOf = allocator();
   const vertical = (c, y1, y2, group) => gapX(c) + SLOT * slotOf(`v${c}`, Math.min(y1, y2), Math.max(y1, y2), group, 6);
-  const track = (top, x1, x2, group) => top + 4 + TRACK * slotOf(`h${top}`, Math.min(x1, x2), Math.max(x1, x2), group, 3);
+  const track = (top, x1, x2, group) => top + 8 + TRACK * slotOf(`h${top}`, Math.min(x1, x2), Math.max(x1, x2), group, 3);
   const others = (a, b) => placed.nodes.filter((n) => n !== a && n !== b);
   const rowClear = (y, x1, x2, a, b) => !others(a, b).some((n) => n.y < y && y < n.y + n.height && n.x < Math.max(x1, x2) && Math.min(x1, x2) < n.x + n.width);
   const columnClear = (x, y1, y2, a) => !others(a).some((n) => n.x < x && x < n.x + n.width && n.y < Math.max(y1, y2) && Math.min(y1, y2) < n.y + n.height);
@@ -212,7 +212,7 @@ function route(diagram, placed) {
       // Back around: up from the source, along its row's top zone, down into the target.
       const y = track(rowTop(a), cx(a), cx(b), `back:${e.id}`);
       const enterTop = y <= b.y;
-      return { points: [[cx(a), a.y], [cx(a), y], [cx(b), y], [cx(b), enterTop ? b.y : b.y + b.height]], label: [(cx(a) + cx(b)) / 2, y - 8] };
+      return { points: [[cx(a), a.y], [cx(a), y], [cx(b), y], [cx(b), enterTop ? b.y : b.y + b.height]], label: [cx(a) - 34, y + 9] };
     }
     if (ay === by && rowClear(ay, ax, bx, a, b)) return { points: [[ax, ay], [bx, by]], label: [ax + 22, ay - 10] };
     if (colOf(b) === colOf(a) + 1 || rowClear(by, ax + 1, bx, a, b)) {
@@ -226,7 +226,7 @@ function route(diagram, placed) {
     const x1 = vertical(colOf(a), ay, rowTop(b), group);
     const x2 = vertical(colOf(b) - 1, rowTop(b), by, `in:${e.id}`);
     const y = track(rowTop(b), x1, x2, `long:${e.id}`);
-    return { points: [[ax, ay], [x1, ay], [x1, y], [x2, y], [x2, by], [bx, by]], label: [(x1 + x2) / 2, y - 8] };
+    return { points: [[ax, ay], [x1, ay], [x1, y], [x2, y], [x2, by], [bx, by]], label: [(x1 + x2) / 2, y + 9] };
   };
 
   // Message flows leave a shape through its top or bottom; several on one side spread out.
