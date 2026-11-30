@@ -707,6 +707,71 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     @keyframes frame-pulse {
       to { stroke-dashoffset: 0; }
     }
+    /* The chosen step and its card. No other step is dimmed. */
+    html[data-frame] svg [data-frame-selected] [class*="c-"]:not(.c-mask) { stroke-width: 3.5px; }
+    html[data-frame] svg g[data-node-id][role="button"] { cursor: pointer; }
+    #frame-card {
+      position: absolute;
+      z-index: 6;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: min(270px, calc(100vw - 16px));
+      max-height: calc(100vh - 16px);
+      padding: 10px 12px;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.4;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    }
+    #frame-card[hidden] { display: none; }
+    #frame-card:focus { outline: none; }
+    #frame-card > * { flex-shrink: 0; margin: 0; }
+    #frame-card h4 { padding-right: 22px; font-size: 13px; font-weight: 700; }
+    #frame-card .frame-card-actor { color: var(--text-muted); }
+    #frame-card .frame-card-state {
+      align-self: flex-start;
+      padding: 1px 8px;
+      border: 1px solid var(--frame-tone);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--frame-tone) 16%, transparent);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    #frame-card .frame-card-text { flex-shrink: 1; min-height: 0; overflow-y: auto; }
+    #frame-card .frame-card-text p { margin: 0 0 6px; }
+    #frame-card .frame-card-text p:last-child { margin-bottom: 0; }
+    #frame-card .frame-card-action {
+      align-self: flex-start;
+      padding: 4px 10px;
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #frame-card .frame-card-close {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    #frame-card .frame-card-close::before { content: "\00d7"; font-size: 16px; line-height: 22px; }
+    #frame-card button:hover { color: var(--text); }
+    #frame-card button:focus-visible { outline: 2px solid var(--frontend-stroke); outline-offset: 2px; }
 
     /* Presentation Stage is a viewer-only layer: it gives the live diagram
        the viewport while keeping guided views, theme, focus, and exports real.
@@ -11662,6 +11727,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
 
       svg.addEventListener('click', function (event) {
+        // A process frame selects steps itself (process-frame.js).
+        if (html.hasAttribute('data-frame')) return;
         if (container.getAttribute('data-just-panned') === 'true') return;
         var node = event.target.closest('[data-node-id]');
         if (node) {
@@ -11696,6 +11763,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       });
 
       svg.addEventListener('keydown', function (event) {
+        if (html.hasAttribute('data-frame')) return;
         var node = event.target.closest('[data-node-id]');
         if (!node || (event.key !== 'Enter' && event.key !== ' ')) return;
         event.preventDefault();
@@ -16737,9 +16805,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
          / -> open node finder or the active route endpoint picker
          + / - -> zoom, 0 -> reset view
          Escape -> clear temporary trace/focus/view first, then exit presentation
-       Ignored when focus is inside an input/textarea/contenteditable.
+       Ignored when focus is inside an input/textarea/contenteditable, and
+       in a process frame, whose style and tools belong to the host.
        ============================================================ */
     document.addEventListener('keydown', function (e) {
+      if (document.documentElement.getAttribute('data-frame') === 'process') return;
       if (e.isComposing || e.keyCode === 229) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.shiftKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End')) return;
@@ -16824,6 +16894,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        It shows only the diagram with the host's style, motion and theme,
        and adds one discreet theme button that stores nothing. The host
        drives it with postMessage: per-step live state painted on the nodes.
+       Choosing a step opens a small card about it and tells the host.
        ============================================================ */
     Archify.processFrame = (function () {
       var CHANNEL = 'processy-frame';
@@ -16930,22 +17001,26 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         var spoken = [labels[id] || g.getAttribute('data-node-label') || id, entry.stateLabel || entry.detail, entry.here];
         g.setAttribute('aria-label', spoken.filter(Boolean).join(', '));
         if (!box) return;
+        var label = g.querySelector(':scope > text');
+        var lb = null;
+        if (label) {
+          try { lb = label.getBBox(); if (!lb.height) lb = null; } catch (_) {}
+        }
         if (entry.detail) {
           // Under the shape, or under the node's own label when that sits below it (events, gateways).
           var bottom = box.y + box.height;
-          var label = g.querySelector(':scope > text');
-          if (label) {
-            try { var lb = label.getBBox(); if (lb.height && lb.y + lb.height > bottom) bottom = lb.y + lb.height; } catch (_) {}
-          }
+          if (lb && lb.y + lb.height > bottom) bottom = lb.y + lb.height;
           var detail = svgEl('text', { 'class': 'frame-detail', x: box.x + box.width / 2, y: bottom + 12, 'text-anchor': 'middle' });
           g.appendChild(detail);
           fit(detail, entry.detail, box.width + 40);
         }
         if (entry.here) {
           g.setAttribute('data-frame-here', entry.hereStill ? 'still' : 'live');
+          // Above the shape, or above the node's own label when that sits above it.
+          var top = lb && lb.y < box.y ? lb.y : box.y;
           var pill = svgEl('g', { 'class': 'frame-here' });
           var rect = svgEl('rect', { rx: 6, height: 13 });
-          var word = svgEl('text', { y: box.y - 6 });
+          var word = svgEl('text', { y: top - 6 });
           word.textContent = entry.here;
           pill.appendChild(rect);
           pill.appendChild(word);
@@ -16954,7 +17029,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           var left = box.x + box.width - width / 2;
           word.setAttribute('x', left + 5);
           rect.setAttribute('x', left);
-          rect.setAttribute('y', box.y - 15.5);
+          rect.setAttribute('y', top - 15.5);
           rect.setAttribute('width', width);
           if (!entry.hereStill) (incoming[id] || []).forEach(function (edge) {
             var path = edge.querySelector('path');
@@ -16976,6 +17051,176 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return JSON.parse(JSON.stringify(current));
       }
 
+      /* ---- Step card: what a person sees after choosing a step ---- */
+      var STEP_KINDS = ['task', 'event', 'gateway', 'subprocess'];
+      var selectedId = null;
+      var card = document.createElement('div');
+      card.id = 'frame-card';
+      card.hidden = true;
+      card.tabIndex = -1;
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-labelledby', 'frame-card-title');
+      container.appendChild(card);
+
+      function selectable(id) {
+        return !!nodes[id] && STEP_KINDS.indexOf(nodes[id].getAttribute('data-bpmn-kind')) >= 0;
+      }
+      // Non-steps leave the tab order and stop announcing as buttons.
+      Object.keys(nodes).forEach(function (id) {
+        if (selectable(id)) return;
+        ['tabindex', 'role', 'aria-pressed'].forEach(function (name) { nodes[id].removeAttribute(name); });
+      });
+
+      function el(tag, className, value) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (value) node.textContent = value;
+        return node;
+      }
+      // The label of the lane whose rectangle contains the node's centre.
+      function laneOf(g) {
+        var box = shapeBox(g);
+        var found = '';
+        if (!box) return found;
+        var x = box.x + box.width / 2;
+        var y = box.y + box.height / 2;
+        Array.prototype.forEach.call(svg.querySelectorAll('g[data-bpmn-lane]'), function (lane) {
+          var rect = lane.querySelector('rect');
+          var title = lane.querySelector('text');
+          if (!rect || !title) return;
+          try { var r = rect.getBBox(); } catch (_) { return; }
+          if (x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height) found = title.textContent.trim();
+        });
+        return found;
+      }
+
+      function buildCard(id) {
+        var g = nodes[id];
+        card.textContent = '';
+        var title = el('h4', '', g.getAttribute('data-node-label') || id);
+        title.id = 'frame-card-title';
+        card.appendChild(title);
+        var actor = laneOf(g);
+        if (actor) card.appendChild(el('p', 'frame-card-actor', actor));
+        var explanation = Archify.explanations && Archify.explanations.node(id);
+        if (explanation) {
+          var body = el('div', 'frame-card-text');
+          explanation.split(/\n\s*\n/).forEach(function (part) {
+            if (part.trim()) body.appendChild(el('p', '', part.trim()));
+          });
+          card.appendChild(body);
+        }
+        var close = el('button', 'frame-card-close');
+        close.type = 'button';
+        close.setAttribute('aria-label', viewerText('viewer.frame.close'));
+        close.title = viewerText('viewer.frame.close');
+        close.addEventListener('click', function () { closeCard(true); });
+        card.appendChild(close);
+        syncCardState();
+      }
+
+      // The state chip and the action follow the host state; they are updated in place.
+      function syncCardState() {
+        var entry = current.nodes[selectedId] || {};
+        var chip = card.querySelector('.frame-card-state');
+        var action = card.querySelector('.frame-card-action');
+        var words = entry.stateLabel || entry.detail;
+        if (!words) { if (chip) card.removeChild(chip); }
+        else {
+          if (!chip) {
+            chip = el('span', 'frame-card-state');
+            card.insertBefore(chip, card.querySelector('.frame-card-text, .frame-card-close'));
+          }
+          chip.textContent = words;
+          chip.setAttribute('data-frame-tone', entry.tone);
+        }
+        if (!entry.action) { if (action) card.removeChild(action); }
+        else {
+          if (!action) {
+            action = el('button', 'frame-card-action');
+            action.type = 'button';
+            action.addEventListener('click', function () { emit('action', { id: selectedId }); });
+            card.insertBefore(action, card.querySelector('.frame-card-close'));
+          }
+          action.textContent = entry.action.label;
+        }
+      }
+
+      // Centred under the node with an 18px gap, else above it, else pinned to the top; 8px inside the frame.
+      function placeCard() {
+        var g = nodes[selectedId];
+        if (!g) return;
+        var r = g.getBoundingClientRect();
+        var origin = container.getBoundingClientRect();
+        var w = card.offsetWidth;
+        var h = card.offsetHeight;
+        var left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - 8 - w));
+        var top = r.bottom + 18;
+        if (top + h > window.innerHeight - 8) top = r.top - 18 - h >= 8 ? r.top - 18 - h : 8;
+        card.style.left = (left - origin.left) + 'px';
+        card.style.top = (top - origin.top) + 'px';
+      }
+
+      function mark(id, on) {
+        var g = nodes[id];
+        if (!g) return;
+        if (on) g.setAttribute('data-frame-selected', '');
+        else g.removeAttribute('data-frame-selected');
+        if (g.hasAttribute('aria-pressed')) g.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+
+      // `user` marks a person's action: it is announced to the host and moves focus.
+      function openCard(id, user) {
+        if (selectedId) mark(selectedId, false);
+        selectedId = id;
+        mark(id, true);
+        buildCard(id);
+        card.hidden = false;
+        placeCard();
+        if (user) {
+          emit('select', { id: id });
+          card.focus({ preventScroll: true });
+        }
+      }
+
+      function closeCard(user) {
+        if (!selectedId) return;
+        var g = nodes[selectedId];
+        var hadFocus = card.contains(document.activeElement);
+        mark(selectedId, false);
+        selectedId = null;
+        card.hidden = true;
+        card.textContent = '';
+        if (user) emit('select', { id: null });
+        if ((user || hadFocus) && g && g.isConnected) g.focus({ preventScroll: true });
+      }
+
+      svg.addEventListener('click', function (event) {
+        if (container.getAttribute('data-just-panned') === 'true') return;
+        var g = event.target.closest('g[data-node-id]');
+        var id = g && g.getAttribute('data-node-id');
+        if (id && selectable(id)) openCard(id, true);
+        else closeCard(true);
+      });
+      svg.addEventListener('keydown', function (event) {
+        var g = event.target.closest('g[data-node-id]');
+        var id = g && g.getAttribute('data-node-id');
+        if (!id || !selectable(id) || (event.key !== 'Enter' && event.key !== ' ')) return;
+        event.preventDefault();
+        openCard(id, true);
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape' || !selectedId) return;
+        event.preventDefault();
+        closeCard(true);
+      });
+      window.addEventListener('resize', function () { if (selectedId) placeCard(); });
+      listeners.push(function () {
+        if (!selectedId) return;
+        if (nodes[selectedId] && nodes[selectedId].isConnected) syncCardState();
+        else closeCard(true);
+      });
+
       // The single entry for host messages; anything malformed is ignored silently.
       function receive(message) {
         if (!isPlain(message) || message.channel !== CHANNEL) return;
@@ -16989,17 +17234,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         } else if (message.type === 'motion') {
           if (message.motion !== 'live' && message.motion !== 'still') return;
           if (Archify.motionGovernor) Archify.motionGovernor.setMode(message.motion, { persist: false });
+        } else if (message.type === 'select') {
+          if (message.id === null) closeCard(false);
+          else if (typeof message.id === 'string' && selectable(message.id)) openCard(message.id, false);
         }
-        // 'select' is handled by the step card.
       }
 
+      // Opened on its own (no host), the page would only talk to itself.
+      var embedded = window.parent !== window;
       function emit(type, data) {
+        if (!embedded) return;
         var message = { channel: CHANNEL, type: type };
         if (data) Object.keys(data).forEach(function (key) { message[key] = data[key]; });
         try { window.parent.postMessage(message, '*'); } catch (error) { report(error); }
       }
 
-      window.addEventListener('message', function (event) {
+      if (embedded) window.addEventListener('message', function (event) {
         if (event.source !== window.parent || !event.data || event.data.channel !== CHANNEL) return;
         receive(event.data);
       });
@@ -17011,6 +17261,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         state: state,
         stateOf: function (id) { return Object.prototype.hasOwnProperty.call(current.nodes, id) ? state().nodes[id] : null; },
         onState: function (fn) { if (typeof fn === 'function') listeners.push(fn); },
+        select: function (id) { receive({ channel: CHANNEL, type: 'select', id: id }); },
+        selected: function () { return selectedId; },
         emit: emit
       };
     })();

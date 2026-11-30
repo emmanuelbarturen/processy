@@ -66,6 +66,7 @@
   "viewer.theme.toggle": "カラーテーマを切替",
   "viewer.theme.dark": "ダーク",
   "viewer.theme.light": "ライト",
+  "viewer.frame.close": "閉じる",
   "viewer.preset.choose.title": "ビジュアルスタイルを選択 (Sで循環)",
   "viewer.preset.choose": "ビジュアルスタイルを選択",
   "viewer.preset.style": "スタイル",

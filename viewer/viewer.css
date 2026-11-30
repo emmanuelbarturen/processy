@@ -535,6 +535,71 @@ html[data-frame] svg .frame-pulse {
 @keyframes frame-pulse {
   to { stroke-dashoffset: 0; }
 }
+/* The chosen step and its card. No other step is dimmed. */
+html[data-frame] svg [data-frame-selected] [class*="c-"]:not(.c-mask) { stroke-width: 3.5px; }
+html[data-frame] svg g[data-node-id][role="button"] { cursor: pointer; }
+#frame-card {
+  position: absolute;
+  z-index: 6;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(270px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  padding: 10px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+#frame-card[hidden] { display: none; }
+#frame-card:focus { outline: none; }
+#frame-card > * { flex-shrink: 0; margin: 0; }
+#frame-card h4 { padding-right: 22px; font-size: 13px; font-weight: 700; }
+#frame-card .frame-card-actor { color: var(--text-muted); }
+#frame-card .frame-card-state {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border: 1px solid var(--frame-tone);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--frame-tone) 16%, transparent);
+  font-size: 11px;
+  font-weight: 600;
+}
+#frame-card .frame-card-text { flex-shrink: 1; min-height: 0; overflow-y: auto; }
+#frame-card .frame-card-text p { margin: 0 0 6px; }
+#frame-card .frame-card-text p:last-child { margin-bottom: 0; }
+#frame-card .frame-card-action {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+#frame-card .frame-card-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+#frame-card .frame-card-close::before { content: "\00d7"; font-size: 16px; line-height: 22px; }
+#frame-card button:hover { color: var(--text); }
+#frame-card button:focus-visible { outline: 2px solid var(--frontend-stroke); outline-offset: 2px; }
 
 /* Presentation Stage is a viewer-only layer: it gives the live diagram
    the viewport while keeping guided views, theme, focus, and exports real.

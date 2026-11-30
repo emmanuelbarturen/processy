@@ -26,14 +26,14 @@ async function open() {
     return pathToFileURL(file).href;
   };
   // A host page: it loads the frame in an <iframe srcdoc> and records every message it receives in window.got.
-  const writeHost = (name, opts) => {
+  const writeHost = (name, opts, doc = example, size = 'width:900px;height:300px') => {
     const file = path.join(scratch, name);
-    const srcdoc = JSON.stringify(renderProcessEmbed(example, opts)).replace(/</g, '\\u003c');
+    const srcdoc = JSON.stringify(renderProcessEmbed(doc, opts)).replace(/</g, '\\u003c');
     fs.writeFileSync(file, `<!doctype html><html><body style="margin:0"><script>
 window.got = [];
 addEventListener('message', (e) => { if (e.source === document.querySelector('iframe').contentWindow) got.push(e.data); });
 const iframe = document.createElement('iframe');
-iframe.style.cssText = 'width:900px;height:300px;border:0';
+iframe.style.cssText = '${size};border:0';
 iframe.srcdoc = ${srcdoc};
 document.body.appendChild(iframe);
 </script></body></html>`);
@@ -63,6 +63,10 @@ document.body.appendChild(iframe);
     load,
     send,
     host: writeHost('host.html', { preset: 'signal-flow', motion: 'live', theme: 'light' }),
+    small: writeHost('small.html', { preset: 'signal-flow', motion: 'live', theme: 'light' }, {
+      ...example,
+      nodes: example.nodes.map((n) => (n.id === 'registrar' ? { ...n, explanation: Array.from({ length: 40 }, (_, i) => `Frase ${i + 1} del texto.`).join(' ') } : n)),
+    }, 'width:600px;height:200px'),
     live: write('live.html', { preset: 'signal-flow', motion: 'live', theme: 'light' }),
     still: write('still.html', { preset: 'signal-flow', motion: 'still', theme: 'light' }),
   };
@@ -124,15 +128,19 @@ test('frame: the static embed is unchanged', options, async () => {
   assert.equal(await run(`Archify.processFrame.active`), false);
   assert.equal(await run(`document.getElementById('frame-theme')`), null);
   assert.notEqual(await run(`document.documentElement.dataset.ambientMotion`), 'running');
+  // Its keyboard shortcuts still work.
+  const theme = await run(`document.documentElement.dataset.theme`);
+  await run(`document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'T', bubbles: true, cancelable: true }))`);
+  assert.notEqual(await run(`document.documentElement.dataset.theme`), theme);
 });
 
 const post = (m) => page.run('Archify.processFrame.receive(' + JSON.stringify({ channel: 'processy-frame', ...m }) + ')');
 // Loads the host page and waits until the frame inside it has announced itself.
-async function openHost() {
-  const { run, load, host } = await open();
-  await load(host);
+async function openHost(which = 'host') {
+  const { run, load } = await open();
+  await load(page[which]);
   await run(`new Promise((resolve) => { const t = setInterval(() => { if (window.got.length) { clearInterval(t); resolve(); } }, 20); })`);
-  return { run, frame: (expression) => run(`document.querySelector('iframe').contentWindow.eval(${JSON.stringify(expression)})`) };
+  return { run, frame: (expression) => run(`Promise.resolve(document.querySelector('iframe').contentWindow.eval(${JSON.stringify(expression)}))`) };
 }
 
 test('frame: state paints tone, detail and here; a new state replaces the old one', options, async () => {
@@ -259,8 +267,9 @@ test('frame: the heartbeat adds to each shape\'s own stroke width and never thin
 });
 
 test('frame: listener and emit errors are reported without stopping the repaint or later listeners', options, async () => {
-  const { run } = await open();
-  const seen = await run(`new Promise((resolve) => {
+  // Inside a host page: a frame opened on its own posts nothing.
+  const { frame } = await openHost();
+  const seen = await frame(`new Promise((resolve) => {
     const seen = { errors: [], later: 0 };
     addEventListener('error', (e) => { seen.errors.push(e.message); e.preventDefault(); });
     let once = true;
@@ -276,4 +285,192 @@ test('frame: listener and emit errors are reported without stopping the repaint 
   assert.equal(seen.errors.length, 2, JSON.stringify(seen.errors));
   assert.match(seen.errors[0], /listener boom/);
   assert.match(seen.errors[1], /could not be cloned/);
+});
+
+// The step card. T: a task with an explanation; G: a gateway without one, its label above the shape; D: a data object.
+const [T, G, D] = ['registrar', 'gw-excl', 'doc'];
+const nodeOf = (id) => example.nodes.find((n) => n.id === id);
+const labelOf = (id) => nodeOf(id).label;
+const explanationOf = (id) => nodeOf(id).explanation;
+const laneLabelOf = (id) => {
+  const n = nodeOf(id);
+  const [x, y] = [n.x + n.width / 2, n.y + n.height / 2];
+  return example.lanes.find((l) => x >= l.x && x <= l.x + l.width && y >= l.y && y <= l.y + l.height).label;
+};
+let ctx; // { run, frame } of the page under test
+const host = (e) => ctx.run(e);
+const frame = (e) => ctx.frame(e);
+const tell = (m) => frame('Archify.processFrame.receive(' + JSON.stringify({ channel: 'processy-frame', ...m }) + ')');
+// Posted messages arrive asynchronously, so each gesture waits a moment before the host is checked.
+const wait = () => host(`new Promise((r) => setTimeout(r, 50))`);
+const key = (k) => frame(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(k)}, bubbles: true, cancelable: true }))`).then(wait);
+// A real mouse click at a page point; inside the iframe when there is one.
+async function mouseAt(expression) {
+  const [x, y] = await host(`(() => { const f = document.querySelector('iframe'); const o = f ? f.getBoundingClientRect() : { left: 0, top: 0 };
+    const d = f ? f.contentDocument : document; const [x, y] = (${expression})(d); return [o.left + x, o.top + y]; })()`);
+  for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+  await wait();
+}
+const click = (id) => mouseAt(`(d) => { const r = d.querySelector('g[data-node-id="${id}"] [class*="c-"]:not(.c-mask)').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }`);
+const clickOutside = () => mouseAt(`(d) => { const r = d.querySelector('.diagram-container > svg').getBoundingClientRect(); return [r.left + 3, r.bottom - 3]; }`);
+const isOpen = () => frame(`!document.getElementById('frame-card').hidden`);
+
+test('frame: clicking a step opens the card with name, actor, state and description, and tells the host', options, async () => {
+  ctx = await openHost();
+  await tell({ type: 'state', nodes: { [T]: { tone: 'near_deadline', detail: 'Día 11 de 14', stateLabel: 'En curso, cerca del plazo', action: { label: 'Abrir autopilot' } } } });
+  await click(T);
+  const c = await frame(`(() => { const c = document.getElementById('frame-card'); return { open: !c.hidden,
+    title: c.querySelector('#frame-card-title').textContent, actor: c.querySelector('.frame-card-actor').textContent,
+    state: c.querySelector('.frame-card-state').textContent, text: c.querySelector('.frame-card-text').textContent,
+    action: c.querySelector('.frame-card-action').textContent, selected: document.querySelector('[data-frame-selected]').dataset.nodeId,
+    dimmed: [...document.querySelectorAll('g[data-node-id]')].filter((g) => getComputedStyle(g).opacity < 1 || getComputedStyle(g).fillOpacity < 1).length,
+    role: c.getAttribute('role'), labelledby: c.getAttribute('aria-labelledby'), inside: !!c.closest('.diagram-container'),
+    focus: Archify.focus.active(), focusActive: document.querySelector('.diagram-container > svg').hasAttribute('data-focus-active') }; })()`);
+  assert.equal(c.open, true);
+  assert.equal(c.title, labelOf(T));
+  assert.equal(c.actor, laneLabelOf(T));
+  assert.equal(c.state, 'En curso, cerca del plazo');
+  assert.equal(c.text, explanationOf(T));
+  assert.equal(c.action, 'Abrir autopilot');
+  assert.equal(c.selected, T);
+  assert.equal(c.dimmed, 0);
+  assert.deepEqual([c.role, c.labelledby, c.inside], ['dialog', 'frame-card-title', true]);
+  // The viewer's own focus handling does not run in the frame.
+  assert.deepEqual([c.focus, c.focusActive], [null, false]);
+  assert.deepEqual(await host(`got.at(-1)`), { channel: 'processy-frame', type: 'select', id: T });
+  await frame(`document.querySelector('.frame-card-action').click()`);
+  await wait();
+  assert.deepEqual(await host(`got.at(-1)`), { channel: 'processy-frame', type: 'action', id: T });
+});
+
+test('frame: blocks without content are omitted; non-steps are not selectable', options, async () => {
+  ctx = await openHost();
+  await tell({ type: 'state', nodes: {} });
+  await click(G);
+  assert.deepEqual(await frame(`['.frame-card-state', '.frame-card-text', '.frame-card-action'].map((q) => !!document.querySelector('#frame-card ' + q))`), [false, false, false]);
+  const pressed = `['${T}', '${G}'].map((id) => document.querySelector('g[data-node-id="' + id + '"]').getAttribute('aria-pressed'))`;
+  assert.deepEqual(await frame(pressed), ['false', 'true']);
+  await frame(`Archify.processFrame.select(null)`);
+  assert.deepEqual(await frame(pressed), ['false', 'false']);
+  await click(D);
+  assert.equal(await frame(`document.getElementById('frame-card').hidden`), true);
+  assert.equal(await frame(`Archify.processFrame.selected()`), null);
+  // Non-steps leave the tab order and do not announce as buttons; steps stay buttons.
+  assert.deepEqual(await frame(`['${D}', '${T}'].map((id) => { const g = document.querySelector('g[data-node-id="' + id + '"]'); return [g.getAttribute('tabindex'), g.getAttribute('role')]; })`),
+    [[null, null], ['0', 'button']]);
+});
+
+test('frame: the card closes with Escape, the close button and an outside click, each announced', options, async () => {
+  ctx = await openHost();
+  const ways = {
+    escape: () => key('Escape'),
+    button: () => frame(`document.querySelector('#frame-card .frame-card-close').click()`).then(wait),
+    outside: () => clickOutside(),
+  };
+  for (const [name, close] of Object.entries(ways)) {
+    await click(T);
+    assert.equal(await isOpen(), true, name);
+    assert.equal(await frame(`document.querySelector('#frame-card .frame-card-close').getAttribute('aria-label')`), 'Close');
+    await close();
+    assert.equal(await isOpen(), false, name);
+    assert.deepEqual(await host(`got.at(-1)`), { channel: 'processy-frame', type: 'select', id: null }, name);
+    assert.equal(await frame(`document.activeElement.getAttribute('data-node-id')`), T, name);
+    assert.equal(await frame(`document.querySelectorAll('[data-frame-selected]').length`), 0, name);
+  }
+});
+
+test('frame: keyboard opens the card', options, async () => {
+  ctx = await openHost();
+  await frame(`document.querySelector('g[data-node-id="${T}"]').focus()`);
+  await key('Enter');
+  assert.equal(await isOpen(), true);
+  assert.equal(await frame(`Archify.processFrame.selected()`), T);
+  assert.deepEqual(await host(`got.at(-1)`), { channel: 'processy-frame', type: 'select', id: T });
+  await key('Escape');
+  assert.equal(await isOpen(), false);
+  assert.equal(await frame(`document.activeElement.getAttribute('data-node-id')`), T);
+  await key(' ');
+  assert.equal(await isOpen(), true);
+});
+
+test('frame: a host select opens and closes the card without echoing', options, async () => {
+  ctx = await openHost();
+  const send = (m) => host(`document.querySelector('iframe').contentWindow.postMessage(${JSON.stringify({ channel: 'processy-frame', ...m })}, '*')`).then(wait);
+  const before = await host(`got.length`);
+  await send({ type: 'select', id: T });
+  assert.equal(await frame(`Archify.processFrame.selected()`), T);
+  assert.equal(await isOpen(), true);
+  for (const id of [D, 'no-such-node', 5]) await send({ type: 'select', id });
+  assert.equal(await frame(`Archify.processFrame.selected()`), T);
+  await send({ type: 'select', id: null });
+  assert.equal(await isOpen(), false);
+  assert.equal(await host(`got.length`), before);
+});
+
+test('frame: a new state updates the open card in place', options, async () => {
+  ctx = await openHost();
+  await click(T);
+  const at = await frame(`document.getElementById('frame-card').style.cssText`);
+  await tell({ type: 'state', nodes: { [T]: { tone: 'overdue', stateLabel: 'Fuera de plazo', action: { label: 'Abrir' } } } });
+  assert.equal(await frame(`document.querySelector('.frame-card-state').textContent`), 'Fuera de plazo');
+  assert.equal(await frame(`document.querySelector('.frame-card-action').textContent`), 'Abrir');
+  assert.equal(await frame(`document.getElementById('frame-card').hidden`), false);
+  assert.equal(await frame(`document.getElementById('frame-card').style.cssText`), at);
+  await tell({ type: 'state', nodes: {} });
+  assert.deepEqual(await frame(`['.frame-card-state', '.frame-card-action'].map((q) => !!document.querySelector('#frame-card ' + q))`), [false, false]);
+  assert.equal(await isOpen(), true);
+});
+
+test('frame: the card stays inside a 200px frame and scrolls a long description', options, async () => {
+  ctx = await openHost('small');
+  await click(T);
+  const r = await frame(`(() => { const c = document.getElementById('frame-card').getBoundingClientRect(); const t = document.querySelector('.frame-card-text'); return { top: c.top, bottom: c.bottom, left: c.left, right: c.right, scrolls: t.scrollHeight > t.clientHeight, paragraphs: t.querySelectorAll('p').length }; })()`);
+  assert.ok(r.top >= 8 && r.bottom <= 192 && r.left >= 8 && r.right <= 592, JSON.stringify(r));
+  assert.equal(r.scrolls, true);
+  assert.equal(r.paragraphs, 1);
+});
+
+test('frame: host text in the card is never markup', options, async () => {
+  ctx = await openHost();
+  await tell({ type: 'state', nodes: { [T]: { tone: 'done', stateLabel: '<img src=x onerror=window.pwned=1>', action: { label: '<b>go</b>' } } } });
+  await click(T);
+  assert.equal(await frame(`document.querySelector('.frame-card-state').textContent`), '<img src=x onerror=window.pwned=1>');
+  assert.equal(await frame(`document.querySelectorAll('#frame-card img, #frame-card b').length + (window.pwned || 0)`), 0);
+});
+
+test('frame: the here pill never covers a label above the shape', options, async () => {
+  ctx = await openHost();
+  await tell({ type: 'state', nodes: { [G]: { tone: 'agent', here: 'Aquí está' } } });
+  const [pill, label, shape] = await frame(`(() => { const g = document.querySelector('g[data-node-id="${G}"]');
+    const b = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+    return [b(g.querySelector('.frame-here rect')), b(g.querySelector(':scope > text')), b(g.querySelector('[data-animate="node"]'))]; })()`);
+  assert.ok(label[3] <= shape[1] + 1, 'the label sits above the shape');
+  const apart = pill[2] <= label[0] || label[2] <= pill[0] || pill[3] <= label[1] || label[3] <= pill[1];
+  assert.ok(apart, JSON.stringify({ pill, label }));
+});
+
+test('frame: global keyboard shortcuts do nothing inside the frame', options, async () => {
+  ctx = await openHost();
+  await frame(`document.querySelector('g[data-node-id="${T}"]').focus()`);
+  const snapshot = `JSON.stringify({ preset: document.documentElement.dataset.preset, present: document.documentElement.dataset.present ?? null,
+    theme: document.documentElement.dataset.theme, guide: document.documentElement.dataset.guideOpen ?? null,
+    shown: [...document.querySelectorAll('body *')].filter((e) => !e.closest('svg') && e.getClientRects().length > 0).map((e) => e.tagName + '#' + e.id + '.' + e.className).join(' ') })`;
+  const before = await frame(snapshot);
+  for (const k of ['S', 'F', '/', '?']) await key(k);
+  await wait();
+  assert.equal(await frame(snapshot), before);
+});
+
+test('frame: opened on its own, a click opens the card and posts nothing to itself', options, async () => {
+  const { run, load, live } = await open();
+  await load(live);
+  ctx = { run, frame: run };
+  await run(`window.selfGot = []; addEventListener('message', (e) => selfGot.push(e.data))`);
+  const before = await run(`JSON.stringify([document.documentElement.dataset.theme, document.documentElement.dataset.preset, Archify.processFrame.state()])`);
+  await click(T);
+  await wait();
+  assert.equal(await isOpen(), true);
+  assert.equal(await run(`Archify.processFrame.selected()`), T);
+  assert.deepEqual(await run(`selfGot`), []);
+  assert.equal(await run(`JSON.stringify([document.documentElement.dataset.theme, document.documentElement.dataset.preset, Archify.processFrame.state()])`), before);
 });

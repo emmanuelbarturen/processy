@@ -66,6 +66,7 @@
   "viewer.theme.toggle": "Cambia tema colore",
   "viewer.theme.dark": "Scuro",
   "viewer.theme.light": "Chiaro",
+  "viewer.frame.close": "Chiudi",
   "viewer.preset.choose.title": "Scegli lo stile visivo (S per scorrere)",
   "viewer.preset.choose": "Scegli lo stile visivo",
   "viewer.preset.style": "Stile",

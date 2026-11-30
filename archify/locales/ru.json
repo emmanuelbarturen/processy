@@ -81,6 +81,7 @@
   "viewer.theme.dark": "Тёмная",
   "viewer.theme.light": "Светлая",
   "viewer.frame.theme": "Переключить светлую или тёмную тему",
+  "viewer.frame.close": "Закрыть",
   "viewer.preset.choose.title": "Выбрать визуальный стиль (S — переключение)",
   "viewer.preset.choose": "Выбрать визуальный стиль",
   "viewer.preset.style": "Стиль",

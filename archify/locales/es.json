@@ -93,6 +93,7 @@
   "viewer.theme.dark": "Oscuro",
   "viewer.theme.light": "Claro",
   "viewer.frame.theme": "Cambiar entre tema claro y oscuro",
+  "viewer.frame.close": "Cerrar",
   "viewer.preset.choose.title": "Elegir estilo visual (S alterna)",
   "viewer.preset.choose": "Elegir estilo visual",
   "viewer.preset.style": "Estilo",

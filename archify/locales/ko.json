@@ -93,6 +93,7 @@
   "viewer.theme.dark": "다크",
   "viewer.theme.light": "라이트",
   "viewer.frame.theme": "밝은 테마와 어두운 테마 전환",
+  "viewer.frame.close": "닫기",
   "viewer.preset.choose.title": "시각 스타일 선택 (S로 순환)",
   "viewer.preset.choose": "시각 스타일 선택",
   "viewer.preset.style": "스타일",

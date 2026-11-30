@@ -1810,6 +1810,8 @@
       }
 
       svg.addEventListener('click', function (event) {
+        // A process frame selects steps itself (process-frame.js).
+        if (html.hasAttribute('data-frame')) return;
         if (container.getAttribute('data-just-panned') === 'true') return;
         var node = event.target.closest('[data-node-id]');
         if (node) {
@@ -1844,6 +1846,7 @@
       });
 
       svg.addEventListener('keydown', function (event) {
+        if (html.hasAttribute('data-frame')) return;
         var node = event.target.closest('[data-node-id]');
         if (!node || (event.key !== 'Enter' && event.key !== ' ')) return;
         event.preventDefault();

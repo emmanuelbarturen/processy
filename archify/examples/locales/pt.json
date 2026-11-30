@@ -66,6 +66,7 @@
   "viewer.theme.toggle": "Alternar tema de cores",
   "viewer.theme.dark": "Escuro",
   "viewer.theme.light": "Claro",
+  "viewer.frame.close": "Fechar",
   "viewer.preset.choose.title": "Escolher estilo visual (S alterna)",
   "viewer.preset.choose": "Escolher estilo visual",
   "viewer.preset.style": "Estilo",

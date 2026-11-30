@@ -81,6 +81,7 @@
   "viewer.theme.dark": "داكن",
   "viewer.theme.light": "فاتح",
   "viewer.frame.theme": "التبديل بين السمة الفاتحة والداكنة",
+  "viewer.frame.close": "إغلاق",
   "viewer.preset.choose.title": "اختر الهوية البصرية (S للتدوير)",
   "viewer.preset.choose": "اختر الهوية البصرية",
   "viewer.preset.style": "الهوية",
