@@ -17850,6 +17850,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       });
       // 双击同样默认打开排在最上面的子图（与 Ctrl+单击一致）
       svg.addEventListener(&#39;dblclick&#39;, function (event) {
+        if (html.hasAttribute(&#39;data-frame&#39;)) return;
         if (container.getAttribute(&#39;data-just-panned&#39;) === &#39;true&#39;) return;
         var node = event.target.closest(&#39;[data-node-id]&#39;);
         if (!node) return;
@@ -23313,7 +23314,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       window.addEventListener(&#39;resize&#39;, function () { if (selectedId) placeCard(); });
       listeners.push(function () {
         if (!selectedId) return;
-        if (nodes[selectedId] &amp;&amp; nodes[selectedId].isConnected) syncCardState();
+        // A new chip or action changes the card&#39;s height, so it is placed again.
+        if (nodes[selectedId] &amp;&amp; nodes[selectedId].isConnected) { syncCardState(); placeCard(); }
         else closeCard(true);
       });
 
@@ -35420,6 +35422,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       });
       // 双击同样默认打开排在最上面的子图（与 Ctrl+单击一致）
       svg.addEventListener(&#39;dblclick&#39;, function (event) {
+        if (html.hasAttribute(&#39;data-frame&#39;)) return;
         if (container.getAttribute(&#39;data-just-panned&#39;) === &#39;true&#39;) return;
         var node = event.target.closest(&#39;[data-node-id]&#39;);
         if (!node) return;
@@ -40883,7 +40886,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       window.addEventListener(&#39;resize&#39;, function () { if (selectedId) placeCard(); });
       listeners.push(function () {
         if (!selectedId) return;
-        if (nodes[selectedId] &amp;&amp; nodes[selectedId].isConnected) syncCardState();
+        // A new chip or action changes the card&#39;s height, so it is placed again.
+        if (nodes[selectedId] &amp;&amp; nodes[selectedId].isConnected) { syncCardState(); placeCard(); }
         else closeCard(true);
       });
 

@@ -1837,6 +1837,7 @@
       });
       // 双击同样默认打开排在最上面的子图（与 Ctrl+单击一致）
       svg.addEventListener('dblclick', function (event) {
+        if (html.hasAttribute('data-frame')) return;
         if (container.getAttribute('data-just-panned') === 'true') return;
         var node = event.target.closest('[data-node-id]');
         if (!node) return;

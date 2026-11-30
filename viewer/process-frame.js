@@ -326,7 +326,8 @@
       window.addEventListener('resize', function () { if (selectedId) placeCard(); });
       listeners.push(function () {
         if (!selectedId) return;
-        if (nodes[selectedId] && nodes[selectedId].isConnected) syncCardState();
+        // A new chip or action changes the card's height, so it is placed again.
+        if (nodes[selectedId] && nodes[selectedId].isConnected) { syncCardState(); placeCard(); }
         else closeCard(true);
       });
 

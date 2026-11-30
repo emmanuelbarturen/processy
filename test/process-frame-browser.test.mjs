@@ -67,6 +67,10 @@ document.body.appendChild(iframe);
       ...example,
       nodes: example.nodes.map((n) => (n.id === 'registrar' ? { ...n, explanation: Array.from({ length: 40 }, (_, i) => `Frase ${i + 1} del texto.`).join(' ') } : n)),
     }, 'width:600px;height:200px'),
+    drill: writeHost('drill.html', { preset: 'signal-flow', motion: 'live', theme: 'light' }, {
+      ...example,
+      nodes: example.nodes.map((n) => (n.id === 'registrar' ? { ...n, drilldowns: [{ href: 'child-a.html', label: 'Hijo A' }, { href: 'child-b.html', label: 'Hijo B' }] } : n)),
+    }),
     live: write('live.html', { preset: 'signal-flow', motion: 'live', theme: 'light' }),
     still: write('still.html', { preset: 'signal-flow', motion: 'still', theme: 'light' }),
   };
@@ -473,4 +477,30 @@ test('frame: opened on its own, a click opens the card and posts nothing to itse
   assert.equal(await run(`Archify.processFrame.selected()`), T);
   assert.deepEqual(await run(`selfGot`), []);
   assert.equal(await run(`JSON.stringify([document.documentElement.dataset.theme, document.documentElement.dataset.preset, Archify.processFrame.state()])`), before);
+});
+
+test('frame: a state that makes the open card taller keeps it inside the frame and off its step', options, async () => {
+  ctx = await openHost();
+  const S = 'orden'; // a task in the lower lane
+  await click(S);
+  const box = `(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+    return { card: r(document.getElementById('frame-card')), node: r(document.querySelector('g[data-node-id="${S}"]')), h: innerHeight, w: innerWidth }; })()`;
+  const before = await frame(box);
+  await tell({ type: 'state', nodes: { [S]: { tone: 'near_deadline', stateLabel: 'En curso', action: { label: 'Abrir' } } } });
+  const { card, node, h, w } = await frame(box);
+  assert.ok(card[3] - card[1] > before.card[3] - before.card[1] + 20, JSON.stringify({ before: before.card, card }));
+  assert.ok(card[1] >= 8 && card[3] <= h - 8 && card[0] >= 8 && card[2] <= w - 8, JSON.stringify({ card, h, w }));
+  const apart = card[2] <= node[0] || node[2] <= card[0] || card[3] <= node[1] || node[3] <= card[1];
+  assert.ok(apart, JSON.stringify({ card, node }));
+});
+
+test('frame: double-clicking a step with drilldowns stays in the frame', options, async () => {
+  ctx = await openHost('drill');
+  const [x, y] = await host(`(() => { const f = document.querySelector('iframe'); const o = f.getBoundingClientRect();
+    const r = f.contentDocument.querySelector('g[data-node-id="${T}"] [class*="c-"]:not(.c-mask)').getBoundingClientRect();
+    return [o.left + r.left + r.width / 2, o.top + r.top + r.height / 2]; })()`);
+  for (const clickCount of [1, 2]) for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount });
+  await host(`new Promise((r) => setTimeout(r, 300))`);
+  assert.equal(await frame(`location.href`), 'about:srcdoc');
+  assert.equal(await frame(`Archify.processFrame.selected()`), T);
 });
