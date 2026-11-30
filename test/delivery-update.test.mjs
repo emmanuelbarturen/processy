@@ -11,6 +11,9 @@ import { checkForUpdate, readCachedUpdate, setUpdatePreference } from '../archif
 import { startDeliveryUpdateCheck } from '../archify/bin/delivery-update.mjs';
 import { runFinalize } from '../archify/bin/finalize.mjs';
 
+// Processy ships with update checks off; these suites exercise the checker itself.
+process.env.ARCHIFY_UPDATE_CHECK_DISABLED ??= '0';
+
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
 const cli = path.join(skillRoot, 'bin', 'archify.mjs');
 const installed = '2.15.0';
@@ -139,6 +142,7 @@ test('cache startup time is deducted before the refresh fetch timeout starts', a
   const preload = path.join(testFixture.root, 'delayed-cache.mjs');
   fs.writeFileSync(preload, `import fs from 'node:fs/promises';
 import syncFs from 'node:fs';
+
 const open = fs.open;
 let delayed = false;
 fs.open = async (...args) => {

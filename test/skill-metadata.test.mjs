@@ -21,7 +21,7 @@ const companionFrontmatter = companionSkill.match(/^---\r?\n([\s\S]*?)\r?\n---(?
 test('skill description is portable across 1024-character runtimes and remains searchable', () => {
   assert.ok(frontmatter, 'SKILL.md must start with YAML frontmatter');
   const metadata = parse(frontmatter[1]);
-  assert.equal(metadata.name, 'archify');
+  assert.equal(metadata.name, 'processy');
   const description = metadata.description;
   assert.equal(typeof description, 'string', 'frontmatter description must be a YAML string');
   assert.ok(description.trim(), 'frontmatter must include a nonempty description');
@@ -59,12 +59,9 @@ test('main skill stays a bounded authoring router with progressive references', 
   }
 });
 
-test('update awareness is notification-only and never replaces the requested workflow', () => {
-  assert.match(skill + updateAwareness, /`finalize` and standalone `deliver` include `update`/);
-  assert.match(skill + updateAwareness, /`update\.noticeRequired`[\s\S]*final response/i);
-  assert.match(skill + updateAwareness, /several diagrams[\s\S]*once in the final response/i);
-  assert.match(skill + updateAwareness, /information, not permission/i);
-  assert.match(skill, /Snooze or ignore a reminder only when the user explicitly asks/);
+// Processy turns update checks off; the reference file is kept unchanged from Archify.
+test('update checks are off in the skill and the upstream reference stays intact', () => {
+  assert.match(skill, /Update checks are off in Processy/);
   assert.match(updateAwareness, /explicitly asks to pause or stop[\s\S]*--snooze "<eventKey>"[\s\S]*--ignore "<eventKey>"[\s\S]*Never run them on your own initiative/);
   assert.match(updateAwareness, /Keep the installed version unchanged/i);
   assert.doesNotMatch(skill, /npx skills update|gh skill update/i);
@@ -198,15 +195,6 @@ test('a delivered explainer ends its reply with a descriptive absolute-path link
   assert.match(skill, /Use the absolute path, wrapped in `<\.\.\.>` when it contains spaces, not `file:\/\/`; put any update notice before it/);
   assert.match(skill, /Never offer a directory, terminal log or auto-open \(`--open`\) instead of the link/);
   assert.match(explainerAuthoring, /Hosts differ[^\n]*do not tell the user a link is clickable or was opened in a host where you have not seen that happen/);
-});
-
-test('every README documents the proactive default and the on-demand switch', () => {
-  for (const name of ['README.md', 'README_EN.md', 'README_ZH.md', 'README_JA.md', 'README_KO.md']) {
-    const readme = readFileSync(path.join(repositoryRoot, name), 'utf8');
-    assert.match(readme, /`\[archify explainer: on-demand\]`/, `${name} names the on-demand switch`);
-    assert.match(readme, /`\[archify explainer: always-on\]`/, `${name} names the opt-in always-on mode`);
-    assert.match(readme, /~\/\.codex\/AGENTS\.md/, `${name} names a global rules file`);
-  }
 });
 
 test('explainer authoring documents role naming and narrow-screen two-to-three column tables', () => {

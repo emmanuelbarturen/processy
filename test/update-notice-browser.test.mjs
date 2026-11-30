@@ -10,6 +10,9 @@ import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs
 import { injectUpdateNotice } from '../archify/bin/update-notice.mjs';
 import { inspectPublicHtml } from '../archify/explainer/browser-check.mjs';
 
+// Processy ships with update checks off; these suites exercise the checker itself.
+process.env.ARCHIFY_UPDATE_CHECK_DISABLED ??= '0';
+
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
 const chromeConfigured = Object.prototype.hasOwnProperty.call(process.env, 'ARCHIFY_CHROME');
 const chromePath = chromeConfigured ? findChrome() : null;

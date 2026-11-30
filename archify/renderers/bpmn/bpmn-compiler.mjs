@@ -28,6 +28,7 @@ import {
   taskShape,
 } from './bpmn-shapes.mjs';
 import { fitLabel } from './bpmn-text.mjs';
+import { layoutBpmn } from './bpmn-layout.mjs';
 
 const MARGIN = 24;
 const BAND = 30;
@@ -244,13 +245,16 @@ function processNodes(nodes, containers, edges) {
 }
 
 export function compileBpmn({ diagram }) {
+  // A coordinate-free document is laid out first; one with coordinates is drawn as it is.
+  const layoutWarnings = [];
+  if (diagram.layout === 'auto') diagram = layoutBpmn(diagram, layoutWarnings);
   const meta = diagram.meta ?? {};
   let nodes = diagram.nodes ?? [];
   const pools = diagram.pools ?? [];
   const lanes = diagram.lanes ?? [];
   const milestones = diagram.milestones ?? [];
   const edges = diagram.edges ?? [];
-  const warnings = [];
+  const warnings = [...layoutWarnings];
 
   const poolIds = new Set(pools.map((p) => p.id));
   const nodeById = new Map(nodes.map((n) => [n.id, n]));
@@ -342,6 +346,7 @@ ${layer('Edge labels', routed.map(({ edge, points }) => edgeLabel(edge, points))
 
   return {
     ok: true,
+    diagram,
     svg,
     receipt: {
       viewBox,

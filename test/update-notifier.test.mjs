@@ -15,6 +15,9 @@ import {
 } from '../archify/scripts/check-update.mjs';
 import { DEFAULT_MANIFEST_URL, compareSemver, parseSemver } from '../archify/scripts/update-contract.mjs';
 
+// Processy ships with update checks off; these suites exercise the checker itself.
+process.env.ARCHIFY_UPDATE_CHECK_DISABLED ??= '0';
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 const skillRoot = path.resolve(here, '..', 'archify');
 const checkerPath = path.join(skillRoot, 'scripts', 'check-update.mjs');

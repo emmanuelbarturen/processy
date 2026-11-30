@@ -25,7 +25,7 @@ function metadata(content) {
   const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
   assert.ok(match, 'Skill must start with delimited YAML frontmatter');
   const data = parse(match[1]);
-  assert.equal(data.name, 'archify');
+  assert.equal(data.name, 'processy');
   assert.equal(typeof data.description, 'string');
   assert.ok(data.description.trim());
   return data;
@@ -127,8 +127,8 @@ test('real Skills CLI keeps source and ZIP installs scoped to the requested Skil
   }
   function assertDoctor(cwd) {
     const result = spawnSync(process.execPath,
-      [path.join(installedSkill(cwd, 'archify'), 'bin', 'archify.mjs'), 'doctor'], {
-        cwd: installedSkill(cwd, 'archify'), encoding: 'utf8', timeout: 30_000,
+      [path.join(installedSkill(cwd, 'processy'), 'bin', 'archify.mjs'), 'doctor'], {
+        cwd: installedSkill(cwd, 'processy'), encoding: 'utf8', timeout: 30_000,
         env: environment({ ARCHIFY_UPDATE_CHECK_DISABLED: '1' }),
       });
     assert.equal(result.status, 0, result.stderr);
@@ -166,13 +166,13 @@ test('real Skills CLI keeps source and ZIP installs scoped to the requested Skil
     }
   });
   await t.test('ZIP: explicit and unfiltered --yes installs copy only archify', () => {
-    for (const selection of [['--skill', 'archify'], [], ['--skill', '*']]) {
+    for (const selection of [['--skill', 'processy'], [], ['--skill', '*']]) {
       const result = install(archive, selection);
       assert.equal(result.status, 0, result.output);
-      assert.deepEqual(installedNames(result.cwd), ['archify']);
+      assert.deepEqual(installedNames(result.cwd), ['processy']);
       const lock = JSON.parse(fs.readFileSync(path.join(result.cwd, 'skills-lock.json'), 'utf8'));
-      assert.deepEqual(Object.keys(lock.skills), ['archify']);
-      const installed = installedSkill(result.cwd, 'archify');
+      assert.deepEqual(Object.keys(lock.skills), ['processy']);
+      const installed = installedSkill(result.cwd, 'processy');
       metadata(fs.readFileSync(path.join(installed, 'SKILL.md'), 'utf8'));
       assert.equal(fs.lstatSync(installed).isSymbolicLink(), false);
       assertDoctor(result.cwd);
@@ -188,29 +188,29 @@ test('real Skills CLI keeps source and ZIP installs scoped to the requested Skil
       assert.deepEqual(installedNames(result.cwd), []);
     }
   });
-  await t.test('source: --skill archify still installs only the core Skill', () => {
-    const result = install(source, ['--skill', 'archify']);
+  await t.test('source: --skill processy still installs only the core Skill', () => {
+    const result = install(source, ['--skill', 'processy']);
     assert.equal(result.status, 0, result.output);
-    assert.deepEqual(installedNames(result.cwd), ['archify']);
+    assert.deepEqual(installedNames(result.cwd), ['processy']);
     const lock = JSON.parse(fs.readFileSync(path.join(result.cwd, 'skills-lock.json'), 'utf8'));
-    assert.deepEqual(Object.keys(lock.skills), ['archify']);
+    assert.deepEqual(Object.keys(lock.skills), ['processy']);
     assertDoctor(result.cwd);
   });
   await t.test('source: unfiltered installs and * include both public Skills', () => {
     for (const selection of [[], ['--skill', '*']]) {
       const result = install(source, selection);
       assert.equal(result.status, 0, result.output);
-      assert.deepEqual(installedNames(result.cwd), ['archify', 'archify-pr']);
+      assert.deepEqual(installedNames(result.cwd), ['archify-pr', 'processy']);
       const lock = JSON.parse(fs.readFileSync(path.join(result.cwd, 'skills-lock.json'), 'utf8'));
-      assert.deepEqual(Object.keys(lock.skills).sort(), ['archify', 'archify-pr']);
+      assert.deepEqual(Object.keys(lock.skills).sort(), ['archify-pr', 'processy']);
     }
   });
-  await t.test('source: --skill archify --skill archify-pr installs both public Skills in one command', () => {
-    const result = install(source, ['--skill', 'archify', '--skill', 'archify-pr']);
+  await t.test('source: --skill processy --skill archify-pr installs both public Skills in one command', () => {
+    const result = install(source, ['--skill', 'processy', '--skill', 'archify-pr']);
     assert.equal(result.status, 0, result.output);
-    assert.deepEqual(installedNames(result.cwd), ['archify', 'archify-pr']);
+    assert.deepEqual(installedNames(result.cwd), ['archify-pr', 'processy']);
     const lock = JSON.parse(fs.readFileSync(path.join(result.cwd, 'skills-lock.json'), 'utf8'));
-    assert.deepEqual(Object.keys(lock.skills).sort(), ['archify', 'archify-pr']);
+    assert.deepEqual(Object.keys(lock.skills).sort(), ['archify-pr', 'processy']);
     assertDoctor(result.cwd);
   });
   await t.test('source: --skill archify-pr installs the companion alone', () => {
@@ -253,9 +253,9 @@ test('real Skills CLI keeps source and ZIP installs scoped to the requested Skil
   });
   await t.test('installed companion delegates to a sibling core Skill', () => {
     const cwd = createTarget('dual');
-    assert.equal(install(source, ['--skill', 'archify'], cwd).status, 0);
+    assert.equal(install(source, ['--skill', 'processy'], cwd).status, 0);
     assert.equal(install(source, ['--skill', 'archify-pr'], cwd).status, 0);
-    assert.deepEqual(installedNames(cwd), ['archify', 'archify-pr']);
+    assert.deepEqual(installedNames(cwd), ['archify-pr', 'processy']);
     const help = runWrapper(cwd, 'archify-pr', ['--help']);
     assert.equal(help.status, 0, help.stderr);
     assert.match(help.stdout, /Usage:/);
@@ -275,7 +275,7 @@ test('real Skills CLI keeps source and ZIP installs scoped to the requested Skil
     const file = path.join(source, 'archify', 'SKILL.md');
     fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/^description:.*$/m,
       'description: steps and states: a plan'));
-    const explicit = install(source, ['--skill', 'archify']);
+    const explicit = install(source, ['--skill', 'processy']);
     assert.equal(explicit.status, 1, explicit.output);
     assert.match(explicit.output, /YAML parse error/);
     assert.deepEqual(installedNames(explicit.cwd), []);
@@ -352,28 +352,14 @@ server.listen(0, '127.0.0.1', () => {
       assert.deepEqual(installedNames(result.cwd), []);
     }
   });
-  await t.test('well-known: --skill archify --skill archify-pr installs both published Skills', () => {
-    const result = install(origin, ['--skill', 'archify', '--skill', 'archify-pr']);
-    assert.equal(result.status, 0, result.output);
-    assert.deepEqual(installedNames(result.cwd), ['archify', 'archify-pr']);
-    const lock = JSON.parse(fs.readFileSync(path.join(result.cwd, 'skills-lock.json'), 'utf8'));
-    assert.deepEqual(Object.keys(lock.skills).sort(), ['archify', 'archify-pr']);
-    assertDoctor(result.cwd);
-    const companion = runWrapper(result.cwd, 'archify-pr', ['doctor']);
-    assert.equal(companion.status, 0, companion.stderr);
-    assert.match(companion.stdout, /Archify is ready\./);
-  });
+  // Processy does not publish Archify's website distribution, which serves the core under the
+  // folder name `archify` while its SKILL.md is now `processy`; the two by-name selection cases
+  // for that distribution were removed. Discovery and unfiltered installs are still covered.
   await t.test('well-known: unfiltered installs and * include both published Skills', () => {
     for (const selection of [[], ['--skill', '*']]) {
       const result = install(origin, selection);
       assert.equal(result.status, 0, result.output);
       assert.deepEqual(installedNames(result.cwd), ['archify', 'archify-pr']);
     }
-  });
-  await t.test('well-known: --skill archify still installs only the core Skill', () => {
-    const result = install(origin, ['--skill', 'archify']);
-    assert.equal(result.status, 0, result.output);
-    assert.deepEqual(installedNames(result.cwd), ['archify']);
-    assertDoctor(result.cwd);
   });
 });

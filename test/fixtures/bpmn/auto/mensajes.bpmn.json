@@ -1,0 +1,30 @@
+{
+  "schema_version": 1, "diagram_type": "bpmn", "layout": "auto",
+  "meta": { "title": "Pedido en línea", "output": "mensajes.html" },
+  "pools": [
+    { "id": "cliente", "label": "Cliente" },
+    { "id": "tienda", "label": "Tienda" },
+    { "id": "banco", "label": "Banco" }
+  ],
+  "nodes": [
+    { "id": "c-inicio", "kind": "event", "position": "start", "pool": "cliente", "label": "Quiere comprar" },
+    { "id": "pedir", "kind": "task", "taskType": "send", "pool": "cliente", "label": "Enviar pedido" },
+    { "id": "esperar", "kind": "event", "position": "intermediate", "trigger": "message", "pool": "cliente", "label": "Confirmación" },
+    { "id": "c-fin", "kind": "event", "position": "end", "pool": "cliente", "label": "Pedido confirmado" },
+    { "id": "t-inicio", "kind": "event", "position": "start", "trigger": "message", "pool": "tienda", "label": "Pedido recibido" },
+    { "id": "cobrar", "kind": "task", "taskType": "service", "pool": "tienda", "label": "Cobrar" },
+    { "id": "confirmar", "kind": "task", "taskType": "send", "pool": "tienda", "label": "Confirmar pedido" },
+    { "id": "t-fin", "kind": "event", "position": "end", "pool": "tienda", "label": "Listo para envío" }
+  ],
+  "edges": [
+    { "id": "c1", "from": "c-inicio", "to": "pedir", "kind": "sequence" },
+    { "id": "c2", "from": "pedir", "to": "esperar", "kind": "sequence" },
+    { "id": "c3", "from": "esperar", "to": "c-fin", "kind": "sequence" },
+    { "id": "t1", "from": "t-inicio", "to": "cobrar", "kind": "sequence" },
+    { "id": "t2", "from": "cobrar", "to": "confirmar", "kind": "sequence" },
+    { "id": "t3", "from": "confirmar", "to": "t-fin", "kind": "sequence" },
+    { "id": "ida", "from": "pedir", "to": "t-inicio", "kind": "message", "label": "Pedido" },
+    { "id": "vuelta", "from": "confirmar", "to": "esperar", "kind": "message", "label": "Confirmación" },
+    { "id": "cargo", "from": "cobrar", "to": "banco", "kind": "message", "label": "Cargo" }
+  ]
+}

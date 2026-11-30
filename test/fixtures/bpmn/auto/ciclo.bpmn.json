@@ -1,0 +1,20 @@
+{
+  "schema_version": 1, "diagram_type": "bpmn", "layout": "auto",
+  "meta": { "title": "Revisión de documento", "output": "ciclo.html" },
+  "pools": [{ "id": "editorial", "label": "Editorial" }],
+  "lanes": [{ "id": "autor", "pool": "editorial", "label": "Autor" }],
+  "nodes": [
+    { "id": "inicio", "kind": "event", "position": "start", "lane": "autor", "label": "Borrador listo" },
+    { "id": "escribir", "kind": "task", "taskType": "user", "lane": "autor", "label": "Corregir texto" },
+    { "id": "revisar", "kind": "task", "taskType": "user", "lane": "autor", "label": "Revisar" },
+    { "id": "ok", "kind": "gateway", "gatewayType": "exclusive", "lane": "autor", "label": "¿Aprobado?" },
+    { "id": "fin", "kind": "event", "position": "end", "lane": "autor", "label": "Publicado" }
+  ],
+  "edges": [
+    { "id": "e1", "from": "inicio", "to": "escribir", "kind": "sequence" },
+    { "id": "e2", "from": "escribir", "to": "revisar", "kind": "sequence" },
+    { "id": "e3", "from": "revisar", "to": "ok", "kind": "sequence" },
+    { "id": "e4", "from": "ok", "to": "fin", "kind": "sequence", "label": "Sí" },
+    { "id": "vuelta", "from": "ok", "to": "escribir", "kind": "sequence", "label": "No" }
+  ]
+}

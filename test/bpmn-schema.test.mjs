@@ -26,3 +26,25 @@ test('bpmn schema: rejects a gateway without type, a zero-size box and a foreign
   const foreign = clone(example); foreign.nodes.find((n) => n.kind === 'task').gatewayType = 'parallel';
   assert.throws(() => validateSchema('bpmn', foreign));
 });
+
+const auto = JSON.parse(fs.readFileSync(new URL('./fixtures/bpmn/auto/compra.bpmn.json', import.meta.url), 'utf8'));
+
+test('bpmn schema: an auto-layout document is valid without coordinates', () => {
+  assert.doesNotThrow(() => validateSchema('bpmn', auto));
+});
+
+test('bpmn schema: auto layout rejects coordinates, waypoints and unsupported kinds', () => {
+  const withBox = clone(auto); Object.assign(withBox.nodes[0], { x: 0, y: 0, width: 36, height: 36 });
+  assert.throws(() => validateSchema('bpmn', withBox));
+  const withWay = clone(auto); withWay.edges[0].waypoints = [[0, 0], [1, 1]];
+  assert.throws(() => validateSchema('bpmn', withWay));
+  const data = clone(auto); data.nodes.push({ id: 'd', kind: 'dataObject', lane: 'compras' });
+  assert.throws(() => validateSchema('bpmn', data));
+});
+
+test('bpmn schema: without layout auto, coordinates stay required and lane is refused', () => {
+  const noBox = clone(example); delete noBox.nodes[0].x;
+  assert.throws(() => validateSchema('bpmn', noBox));
+  const lane = clone(example); lane.nodes[0].lane = 'x';
+  assert.throws(() => validateSchema('bpmn', lane));
+});

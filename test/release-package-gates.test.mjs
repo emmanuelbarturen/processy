@@ -10,6 +10,9 @@ import { parse } from 'yaml';
 import { stageCleanSkill } from '../scripts/stage-clean-skill.mjs';
 import { verifyPackagedUpdateChecker } from '../scripts/package-update-smoke.mjs';
 
+// Processy ships with update checks off; these suites exercise the checker itself.
+process.env.ARCHIFY_UPDATE_CHECK_DISABLED ??= '0';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 const canonicalZipNodeMajor = 22;

@@ -22,7 +22,8 @@ function isFile(candidate) {
 }
 
 function siblingCandidates() {
-  return [path.resolve(skillRoot, '..', 'archify', 'bin', 'archify.mjs')];
+  // Processy installs the core Skill as `processy`; an upstream Archify core still works.
+  return ['processy', 'archify'].map((name) => path.resolve(skillRoot, '..', name, 'bin', 'archify.mjs'));
 }
 
 function globalCandidates() {
