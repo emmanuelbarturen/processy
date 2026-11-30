@@ -20,6 +20,7 @@ const fragments = [
   ['/* ARCHIFY:CAMERA */', 'viewer-camera.js'],
   ['/* ARCHIFY:RADAR */', 'semantic-radar.js'],
   ['/* ARCHIFY:MOTION_GOVERNOR */', 'motion-governor.js'],
+  ['/* ARCHIFY:PROCESS_FRAME */', 'process-frame.js'],
   ['/* ARCHIFY:NODE_FINDER */', 'node-finder.js'],
   ['/* ARCHIFY:NODE_OUTLINE */', 'node-outline.js'],
   ['/* ARCHIFY:TREE_BRANCHES */', 'tree-branches.js'],

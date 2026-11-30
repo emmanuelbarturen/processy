@@ -17,6 +17,7 @@ const chromeMarker = '/* ARCHIFY:CHROME_LAYOUT */';
 const cameraMarker = '/* ARCHIFY:CAMERA */';
 const radarMarker = '/* ARCHIFY:RADAR */';
 const motionMarker = '/* ARCHIFY:MOTION_GOVERNOR */';
+const frameMarker = '/* ARCHIFY:PROCESS_FRAME */';
 const finderMarker = '/* ARCHIFY:NODE_FINDER */';
 const outlineMarker = '/* ARCHIFY:NODE_OUTLINE */';
 const treeMarker = '/* ARCHIFY:TREE_BRANCHES */';
@@ -24,7 +25,7 @@ const intentMarker = '/* ARCHIFY:INTENT_TRACE */';
 const lensMarker = '/* ARCHIFY:SEMANTIC_LENS */';
 const routeMarker = '/* ARCHIFY:ROUTE_PROBE */';
 const focusMarker = '/* ARCHIFY:FOCUS */';
-const fragments = { viewerCss: viewerCssMarker, analysisEntry: analysisEntryMarker, export: exportMarker, reader: marker, cleanup: cleanupMarker, chrome: chromeMarker, camera: cameraMarker, radar: radarMarker, motion: motionMarker, finder: finderMarker, outline: outlineMarker, tree: treeMarker, intent: intentMarker, lens: lensMarker, route: routeMarker, focus: focusMarker };
+const fragments = { viewerCss: viewerCssMarker, analysisEntry: analysisEntryMarker, export: exportMarker, reader: marker, cleanup: cleanupMarker, chrome: chromeMarker, camera: cameraMarker, radar: radarMarker, motion: motionMarker, frame: frameMarker, finder: finderMarker, outline: outlineMarker, tree: treeMarker, intent: intentMarker, lens: lensMarker, route: routeMarker, focus: focusMarker };
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-viewer-build-'));
@@ -52,6 +53,7 @@ function fixture(t) {
     camera: path.join(root, 'viewer/viewer-camera.js'),
     radar: path.join(root, 'viewer/semantic-radar.js'),
     motion: path.join(root, 'viewer/motion-governor.js'),
+    frame: path.join(root, 'viewer/process-frame.js'),
     finder: path.join(root, 'viewer/node-finder.js'),
     outline: path.join(root, 'viewer/node-outline.js'),
     tree: path.join(root, 'viewer/tree-branches.js'),
@@ -211,7 +213,7 @@ test('assembly preserves literal replacement tokens, Unicode and source line end
   const f = fixture(t);
   const reader = '// $& $\' $` $$ 中文 \u{1f5fa}\r\n(function () {})();\r\n';
   const css = '/* === TOKENS === */\r\n:root { --x: 1; }\r\n';
-  fs.writeFileSync(f.shell, `<style>${viewerCssMarker}</style><style>${analysisEntryMarker}</style><script>\r\n${focusMarker}${routeMarker}${lensMarker}${intentMarker}${finderMarker}${outlineMarker}${treeMarker}${motionMarker}${radarMarker}${cameraMarker}${chromeMarker}${exportMarker}${marker}</script>\n`);
+  fs.writeFileSync(f.shell, `<style>${viewerCssMarker}</style><style>${analysisEntryMarker}</style><script>\r\n${focusMarker}${routeMarker}${lensMarker}${intentMarker}${finderMarker}${outlineMarker}${treeMarker}${motionMarker}${frameMarker}${radarMarker}${cameraMarker}${chromeMarker}${exportMarker}${marker}</script>\n`);
   fs.writeFileSync(f.viewerCss, css);
   fs.writeFileSync(f.analysisEntry, css);
   fs.writeFileSync(f.export, reader + cleanupMarker);
@@ -220,6 +222,7 @@ test('assembly preserves literal replacement tokens, Unicode and source line end
   fs.writeFileSync(f.camera, reader);
   fs.writeFileSync(f.radar, reader);
   fs.writeFileSync(f.motion, reader);
+  fs.writeFileSync(f.frame, reader);
   fs.writeFileSync(f.finder, reader);
   fs.writeFileSync(f.outline, reader);
   fs.writeFileSync(f.tree, reader);
@@ -239,7 +242,7 @@ test('assembly preserves literal replacement tokens, Unicode and source line end
   const indentedCss = css.split('\n').map((line) => line.length === 0 ? line : '    ' + line).join('\n');
   assert.equal(
     fs.readFileSync(f.output, 'utf8'),
-    `<style>${indentedCss}</style><style>${indentedCss}</style><script>\r\n${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}</script>\n`,
+    `<style>${indentedCss}</style><style>${indentedCss}</style><script>\r\n${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}${reader}</script>\n`,
   );
   assert.equal(f.run('--check').status, 0);
 });

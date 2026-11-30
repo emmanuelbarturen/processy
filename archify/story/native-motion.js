@@ -11,6 +11,8 @@
       var label = document.getElementById('motion-label');
       var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
       var rendering = html.hasAttribute('data-motion-render');
+      // A process frame keeps motion as an embed, starts from its host's choice and never stores one.
+      var frame = html.hasAttribute('data-frame');
       if (rendering) {
         // Render frames seek native animations, including styles from earlier HTML.
         function prepareRules(rules) {
@@ -539,9 +541,11 @@
       }
 
       function readStored() {
+        if (frame) return null;
         try { return localStorage.getItem(STORAGE_KEY); } catch (_) { return null; }
       }
       function writeStored() {
+        if (frame) return;
         try {
           localStorage.setItem(STORAGE_KEY, readerPaused ? 'still' : 'live');
         } catch (_) {}
@@ -569,7 +573,7 @@
         var systemPaused = reducedMotion();
         var paused = effectivePaused();
         html.setAttribute('data-motion', paused ? 'still' : 'live');
-        renderAmbient(paused || owner || html.hasAttribute('data-embed') || html.hasAttribute('data-share-playback') || html.hasAttribute('data-document-hidden'));
+        renderAmbient(paused || owner || (html.hasAttribute('data-embed') && !frame) || html.hasAttribute('data-share-playback') || html.hasAttribute('data-document-hidden'));
         btn.setAttribute('aria-pressed', paused ? 'false' : 'true');
         btn.disabled = systemPaused;
         label.textContent = viewerText(paused ? 'viewer.motion.still' : 'viewer.motion.live');
@@ -696,7 +700,8 @@
       btn.hidden = false;
       // Signal Flow is the motion-forward preset: it starts Live unless the reader chose a mode.
       function presetDefault(preset) { return preset !== 'signal-flow'; }
-      readerPaused = readStored() ? readStored() !== 'live' : presetDefault(html.getAttribute('data-preset'));
+      readerPaused = frame ? html.getAttribute('data-frame-motion') !== 'live'
+        : readStored() ? readStored() !== 'live' : presetDefault(html.getAttribute('data-preset'));
       btn.addEventListener('click', function () { setPaused(!readerPaused); });
       if (motionQuery) {
         if (typeof motionQuery.addEventListener === 'function') motionQuery.addEventListener('change', render);
@@ -733,7 +738,7 @@
           return effectivePaused() ? 'still' : 'live';
         },
         mode: function () { return effectivePaused() ? 'still' : 'live'; },
-        presetChanged: function (preset) { if (!readStored()) setPaused(presetDefault(preset), { persist: false }); },
+        presetChanged: function (preset) { if (!frame && !readStored()) setPaused(presetDefault(preset), { persist: false }); },
         claim: claim,
         release: release,
         suspend: suspend,

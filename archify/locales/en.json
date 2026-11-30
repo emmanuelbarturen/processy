@@ -80,6 +80,7 @@
   "viewer.theme.toggle": "Toggle color theme",
   "viewer.theme.dark": "Dark",
   "viewer.theme.light": "Light",
+  "viewer.frame.theme": "Switch light or dark theme",
   "viewer.preset.choose.title": "Choose visual style (S cycles)",
   "viewer.preset.choose": "Choose visual style",
   "viewer.preset.style": "Style",

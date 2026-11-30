@@ -1,0 +1,35 @@
+import { compileBpmn } from '../renderers/bpmn/bpmn-compiler.mjs';
+import { collectExplanations } from '../renderers/shared/svg-attrs.mjs';
+import { applyTemplate, renderCards } from '../renderers/shared/utils.mjs';
+import { validateSchema } from '../renderers/shared/validator.mjs';
+import { template as bundledTemplate } from './assets.mjs';
+
+const CHOICES = {
+  preset: ['classic', 'signal-flow', 'blueprint', 'editorial'],
+  motion: ['live', 'still'],
+  theme: ['light', 'dark'],
+};
+
+// Renders a bpmn document as an interactive process frame: a page that shows
+// only the diagram, for a host to load in an <iframe srcdoc>.
+export function renderProcessEmbed(diagram, { preset = 'classic', motion = 'live', theme = 'light', locale, template = bundledTemplate } = {}) {
+  const chosen = { preset, motion, theme };
+  for (const [name, value] of Object.entries(chosen)) {
+    if (!CHOICES[name].includes(value)) throw new TypeError(`renderProcessEmbed: ${name} must be one of ${CHOICES[name].join(', ')}`);
+  }
+  validateSchema('bpmn', diagram);
+  const meta = { ...diagram.meta, visual_preset: preset, ...(locale === undefined ? {} : { locale }) };
+  const doc = { ...diagram, meta };
+  const compiled = compileBpmn({ diagram: doc });
+  return applyTemplate(template, {
+    title: meta.title,
+    subtitle: meta.subtitle,
+    svg: compiled.svg,
+    cards: renderCards(doc.cards),
+    locale: meta.locale,
+    visualPreset: preset,
+    feedbackLinks: false,
+    explanations: collectExplanations('bpmn', doc),
+    frame: { motion, theme },
+  });
+}

@@ -80,6 +80,7 @@
   "viewer.theme.toggle": "切換顏色主題",
   "viewer.theme.dark": "深色",
   "viewer.theme.light": "淺色",
+  "viewer.frame.theme": "切換淺色或深色主題",
   "viewer.preset.choose.title": "選擇視覺風格（S 輪流切換）",
   "viewer.preset.choose": "選擇視覺風格",
   "viewer.preset.style": "風格",

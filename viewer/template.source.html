@@ -11,6 +11,8 @@
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
     (function () {
+      // A process frame keeps the theme its host authored.
+      if (document.documentElement.hasAttribute('data-frame')) return;
       try {
         var theme = null;
         try {
@@ -1112,6 +1114,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       var html = document.documentElement;
       var btn = document.getElementById('btn-theme');
       var label = document.getElementById('theme-label');
+      // A process frame starts from its authored theme and never stores a choice.
+      var frame = html.hasAttribute('data-frame');
 
       // localStorage can throw (blocked cookies, sandboxed iframes); the whole
       // script element dies on an uncaught error, so guard every access.
@@ -1119,6 +1123,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         try { return localStorage.getItem(STORAGE_KEY); } catch (_) { return null; }
       }
       function writeStored(value) {
+        if (frame) return;
         try { localStorage.setItem(STORAGE_KEY, value); } catch (_) {}
       }
       function urlOverride() {
@@ -1131,6 +1136,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
 
       function resolveInitial() {
+        if (frame) return html.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
         var fromUrl = urlOverride();
         if (fromUrl) return fromUrl;
         var saved = readStored();
@@ -1157,6 +1163,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       try {
         var media = window.matchMedia('(prefers-color-scheme: light)');
         var onChange = function (e) {
+          if (frame) return;
           var saved = readStored();
           if (urlOverride() || saved === 'light' || saved === 'dark') return;
           apply(e.matches ? 'light' : 'dark');
@@ -1710,6 +1717,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         Archify.presentation.exit();
       }
     });
+  </script>
+  <script>
+/* ARCHIFY:PROCESS_FRAME */
   </script>
 </body>
 </html>

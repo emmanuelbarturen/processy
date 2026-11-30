@@ -163,6 +163,8 @@ export function applyTemplate(template, {
   sourceEvidence = null,
   explanations = null,
   payloads = null,
+  // null keeps the page unchanged; { motion, theme } marks an interactive process frame.
+  frame = null,
 }) {
   if (!SVG_SLOT_RE.test(template)) {
     throw new Error('applyTemplate: template missing ARCHIFY:SVG_SLOT sentinel');
@@ -211,7 +213,9 @@ export function applyTemplate(template, {
   const i18nData = `    <script id="archify-i18n-data" type="application/json">${i18nJson}</script>`;
   return localizeTemplate(template.replace(DIAGNOSIS_SECTION_RE, (_match, section) => diagramButton ? section : '').replace(FEEDBACK_SECTION_RE, (_match, section) => feedbackLinks ? section : ''), resolvedLocale)
     .replace(I18N_PLACEHOLDER, () => i18nData)
-    .replace(TEMPLATE_PLACEHOLDERS[0], () => `<html lang="${esc(resolvedLocale)}" data-theme="dark" data-preset="${esc(visualPreset)}">`)
+    .replace(TEMPLATE_PLACEHOLDERS[0], () => frame
+      ? `<html lang="${esc(resolvedLocale)}" data-theme="${esc(frame.theme)}" data-preset="${esc(visualPreset)}" data-embed="true" data-frame="process" data-frame-motion="${esc(frame.motion)}">`
+      : `<html lang="${esc(resolvedLocale)}" data-theme="dark" data-preset="${esc(visualPreset)}">`)
     .replace(TEMPLATE_PLACEHOLDERS[1], () => `<title>${esc(translateMessage(resolvedLocale, 'page.title', { title }))}</title>`)
     .replace(TEMPLATE_PLACEHOLDERS[2], () => `<h1>${esc(title)}</h1>`)
     .replace(SUBTITLE_SLOT_RE, (_match, indent, newline = '') => renderedSubtitle
