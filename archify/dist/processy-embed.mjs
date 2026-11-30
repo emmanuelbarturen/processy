@@ -17951,7 +17951,7 @@ function throwDiagnosticProblems(prefix, problems, { code = "layout/constraint",
   throwDiagnosticError(`${prefix}:
 - ${messages.join("\n- ")}`, diagnostics);
 }
-var readerSignal = new Int32Array(new SharedArrayBuffer(4));
+var readerSignal = new Int32Array(new ArrayBuffer(4));
 
 // archify/renderers/shared/arrowhead.mjs
 function arrowheadTriangle(tip, before, stroke2) {

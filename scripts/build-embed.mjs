@@ -64,7 +64,16 @@ const plugin = {
     }));
     b.onLoad({ filter: /\.mjs$/ }, args => {
       const url = FAKE_ROOT + path.relative(root, args.path).split(path.sep).join('/');
-      return { contents: fs.readFileSync(args.path, 'utf8').replaceAll('import.meta.url', JSON.stringify(url)), loader: 'js' };
+      let contents = fs.readFileSync(args.path, 'utf8').replaceAll('import.meta.url', JSON.stringify(url));
+      if (path.basename(args.path) === 'diagnostics.mjs') {
+        // SharedArrayBuffer is missing on pages that are not cross-origin isolated.
+        // readerSignal is only waited on by the CLI's uncaughtException handler,
+        // which the browser never installs, so a plain buffer is safe here.
+        const shared = 'new Int32Array(new SharedArrayBuffer(4))';
+        if (!contents.includes(shared)) throw new Error('embed build: diagnostics.mjs no longer has the readerSignal SharedArrayBuffer to replace');
+        contents = contents.replace(shared, 'new Int32Array(new ArrayBuffer(4))');
+      }
+      return { contents, loader: 'js' };
     });
   },
 };
