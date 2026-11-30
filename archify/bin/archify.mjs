@@ -2222,6 +2222,7 @@ const COMMAND_USAGE = {
   'export-svg': '<type> <input.json> <output.svg|stem> [--theme both|light|dark] [--preset name] [--animate-flow] [--json] [--quality standard|showcase] [--repo-root path]',
   pr: ['preflight [--repo-root path] [--base ref] [--head ref] [--init dir] [--mode ask|on-demand|proactive] [--target body|comment] [--global-rules path] [--json]', 'validate <manifest.json> [--repo-root path] [--json]', 'build <manifest.json> --out-dir <dir> [--repo-root path] [--platform github|gitlab|generic] [--no-html] [--animate-flow] [--quality standard|showcase] [--json]', 'attach <pr-number-or-url|gitlab-mr-url> --manifest <build-receipt.json> [--target body|comment] [--repo owner/name] [--allow-stale] [--dry-run] [--json]'],
   migrate: 'workflow <old.json> <new.json> --to-schema 2 [--output portable.html] [--json] [--repo-root path]',
+  import: 'bpmn <file.bpmn|file.bpm|dir> <out-dir> [--no-render] [--json]',
   inspect: '<type> <input.json>',
   check: '<output.html> [--json] [--require-provenance]',
   'browser-check': '<output.html> [--json|--summary] [--require-provenance] [--out-dir <dir>]',
@@ -6608,6 +6609,25 @@ function extractMigrationOptions(args) {
   return { positional, json, toSchema, output };
 }
 
+async function commandImport(args) {
+  const flags = args.filter((arg) => arg.startsWith('--'));
+  const [type, input, outDir, ...extra] = args.filter((arg) => !arg.startsWith('--'));
+  if (type !== 'bpmn' || !outDir || extra.length || flags.some((flag) => !['--no-render', '--json'].includes(flag))) {
+    fail(`Usage: archify import ${COMMAND_USAGE.import}`);
+  }
+  const json = flags.includes('--json');
+  const { runImport, formatSummary } = await import('../modules/bpmn-import/import.mjs');
+  try {
+    const report = await runImport({ input, outDir, render: !flags.includes('--no-render') });
+    console.log(json ? JSON.stringify({ ok: true, ...report }, null, 2) : formatSummary(report, outDir));
+  } catch (error) {
+    if (!error.file) throw error; // only import and render failures are tagged with the file they concern
+    console.error(`import failed: ${error.file}: ${error.message}`);
+    if (json) console.log(JSON.stringify({ ok: false, files: [], warnings: [], error: { code: error.code, file: error.file, message: error.message } }, null, 2));
+    process.exitCode = 1;
+  }
+}
+
 async function commandMigrate(args) {
   const repoArgs = extractRepoRootArgs(args);
   const options = extractMigrationOptions(repoArgs.rest);
@@ -7440,6 +7460,9 @@ try {
       break;
     case 'migrate':
       await commandMigrate(args);
+      break;
+    case 'import':
+      await commandImport(args);
       break;
     case 'inspect':
       if (args[0] !== 'architecture') {
