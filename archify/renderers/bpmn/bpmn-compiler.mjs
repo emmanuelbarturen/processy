@@ -244,7 +244,7 @@ function processNodes(nodes, containers, edges) {
   return nodes.filter((n) => inside.has(n.id) || linked.has(n.id));
 }
 
-export function compileBpmn({ diagram }) {
+export function compileBpmn({ diagram, marginX = MARGIN }) {
   // A coordinate-free document is laid out first; one with coordinates is drawn as it is.
   const layoutWarnings = [];
   if (diagram.layout === 'auto') diagram = layoutBpmn(diagram, layoutWarnings);
@@ -311,7 +311,7 @@ export function compileBpmn({ diagram }) {
   const xs = [...boxes.flatMap((b) => [b.x, b.x + b.width]), ...routed.flatMap(({ points }) => points.map((p) => p[0]))];
   const ys = [...boxes.flatMap((b) => [b.y, b.y + b.height]), ...routed.flatMap(({ points }) => points.map((p) => p[1]))];
   const viewBox = xs.length
-    ? [r2(Math.min(...xs) - MARGIN), r2(Math.min(...ys) - MARGIN), r2(Math.max(...xs) - Math.min(...xs) + 2 * MARGIN), r2(Math.max(...ys) - Math.min(...ys) + 2 * MARGIN)]
+    ? [r2(Math.min(...xs) - marginX), r2(Math.min(...ys) - MARGIN), r2(Math.max(...xs) - Math.min(...xs) + 2 * marginX), r2(Math.max(...ys) - Math.min(...ys) + 2 * MARGIN)]
     : [0, 0, 2 * MARGIN, 2 * MARGIN];
 
   const locale = meta.locale;

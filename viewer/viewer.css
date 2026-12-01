@@ -417,7 +417,7 @@ html[data-frame] body,
 html[data-frame] .container { height: 100%; overflow: hidden; }
 html[data-frame] .diagram-container {
   height: 100%;
-  padding: 6px !important;
+  padding: 6px 2px !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;

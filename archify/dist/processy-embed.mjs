@@ -600,7 +600,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     html[data-frame] .container { height: 100%; overflow: hidden; }
     html[data-frame] .diagram-container {
       height: 100%;
-      padding: 6px !important;
+      padding: 6px 2px !important;
       border: 0 !important;
       border-radius: 0 !important;
       box-shadow: none !important;
@@ -18753,7 +18753,7 @@ function processNodes(nodes, containers, edges) {
   const linked = new Set(edges.flatMap((e) => inside.has(e.from) ? [e.to] : inside.has(e.to) ? [e.from] : []));
   return nodes.filter((n) => inside.has(n.id) || linked.has(n.id));
 }
-function compileBpmn({ diagram }) {
+function compileBpmn({ diagram, marginX = MARGIN }) {
   const layoutWarnings = [];
   if (diagram.layout === "auto") diagram = layoutBpmn(diagram, layoutWarnings);
   const meta = diagram.meta ?? {};
@@ -18808,7 +18808,7 @@ function compileBpmn({ diagram }) {
   const boxes = [...pools, ...lanes, ...milestones, ...nodes, ...nodes.filter((n) => n.label?.trim() && EXTERNAL.has(n.kind)).map(labelArea)];
   const xs = [...boxes.flatMap((b) => [b.x, b.x + b.width]), ...routed.flatMap(({ points }) => points.map((p) => p[0]))];
   const ys = [...boxes.flatMap((b) => [b.y, b.y + b.height]), ...routed.flatMap(({ points }) => points.map((p) => p[1]))];
-  const viewBox = xs.length ? [r22(Math.min(...xs) - MARGIN), r22(Math.min(...ys) - MARGIN), r22(Math.max(...xs) - Math.min(...xs) + 2 * MARGIN), r22(Math.max(...ys) - Math.min(...ys) + 2 * MARGIN)] : [0, 0, 2 * MARGIN, 2 * MARGIN];
+  const viewBox = xs.length ? [r22(Math.min(...xs) - marginX), r22(Math.min(...ys) - MARGIN), r22(Math.max(...xs) - Math.min(...xs) + 2 * marginX), r22(Math.max(...ys) - Math.min(...ys) + 2 * MARGIN)] : [0, 0, 2 * MARGIN, 2 * MARGIN];
   const locale = meta.locale;
   const isGroup = (n) => n.kind === "group";
   const isBoundary = (n) => n.attachedTo !== void 0;
@@ -22851,6 +22851,7 @@ var template = node_fs_default.readFileSync(new URL("../assets/template.html", "
 </head>`);
 
 // archify/embed/index.mjs
+var FRAME_MARGIN_X = 8;
 var CHOICES = {
   preset: ["classic", "signal-flow", "blueprint", "editorial"],
   motion: ["live", "still"],
@@ -22864,7 +22865,7 @@ function renderProcessEmbed(diagram, { preset = "classic", motion = "live", them
   validateSchema("bpmn", diagram);
   const meta = { ...diagram.meta, visual_preset: preset, ...locale === void 0 ? {} : { locale } };
   const doc = { ...diagram, meta };
-  const compiled = compileBpmn({ diagram: doc });
+  const compiled = compileBpmn({ diagram: doc, marginX: FRAME_MARGIN_X });
   return applyTemplate(template2, {
     title: meta.title,
     subtitle: meta.subtitle,
