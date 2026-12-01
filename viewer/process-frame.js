@@ -65,6 +65,13 @@
           if (entry.hereStill === true) clean.hereStill = true;
           var action = isPlain(entry.action) ? text(entry.action.label) : '';
           if (action) clean.action = { label: action };
+          var marker = entry.marker;
+          if (isPlain(marker) && marker.icon === 'clock' && TONES.indexOf(marker.tone) >= 0) {
+            clean.marker = { icon: 'clock', tone: marker.tone };
+            if (marker.sign === 'check' || marker.sign === 'alert') clean.marker.sign = marker.sign;
+            var markerLabel = text(marker.label);
+            if (markerLabel) clean.marker.label = markerLabel;
+          }
           out[id] = clean;
         });
         return { nodes: out };
@@ -89,8 +96,24 @@
         }
       }
 
+      // A host marker: a 14px clock in its own tone, with an optional check or alert badge, drawn at (x,y).
+      function markerGlyph(marker, x, y) {
+        var g = svgEl('g', { 'class': 'frame-marker-glyph', 'data-frame-tone': marker.tone });
+        var cx = x + 7;
+        var cy = y + 7;
+        g.appendChild(svgEl('circle', { 'class': 'frame-marker-ring', cx: cx, cy: cy, r: 6 }));
+        g.appendChild(svgEl('path', { 'class': 'frame-marker-hands', d: 'M' + cx + ' ' + (cy - 3.5) + 'V' + cy + 'H' + (cx + 2.5) }));
+        if (marker.sign) {
+          var bx = cx + 5.5;
+          var by = cy + 5.5;
+          g.appendChild(svgEl('circle', { 'class': 'frame-marker-badge', cx: bx, cy: by, r: 4 }));
+          g.appendChild(svgEl('path', { 'class': 'frame-marker-sign', d: marker.sign === 'check' ? 'M' + (bx - 2) + ' ' + by + 'l1.5 1.5l2.5 -3' : 'M' + bx + ' ' + (by - 2.2) + 'v2.4M' + bx + ' ' + (by + 2) + 'v0.1' }));
+        }
+        return g;
+      }
+
       function clear(again) {
-        Array.prototype.forEach.call(svg.querySelectorAll(again ? '.frame-detail, .frame-here' : '.frame-detail, .frame-here, .frame-pulse'), function (el) {
+        Array.prototype.forEach.call(svg.querySelectorAll(again ? '.frame-detail, .frame-here, .frame-marker' : '.frame-detail, .frame-here, .frame-marker, .frame-pulse'), function (el) {
           el.parentNode.removeChild(el);
         });
         Object.keys(labels).forEach(function (id) {
@@ -107,13 +130,21 @@
         var box = shapeBox(g);
         labels[id] = g.getAttribute('aria-label');
         g.setAttribute('data-frame-tone', entry.tone);
-        var spoken = [labels[id] || g.getAttribute('data-node-label') || id, entry.stateLabel || entry.detail, entry.here];
+        var spoken = [labels[id] || g.getAttribute('data-node-label') || id, entry.stateLabel || entry.detail, entry.marker && entry.marker.label, entry.here];
         g.setAttribute('aria-label', spoken.filter(Boolean).join(', '));
         if (!box) return;
         var label = g.querySelector(':scope > text');
         var lb = null;
         if (label) {
           try { lb = label.getBBox(); if (!lb.height) lb = null; } catch (_) {}
+        }
+        if (entry.marker) {
+          // In the task-type icon's corner, over that icon; other shapes have no such corner to cover.
+          var badge = svgEl('g', { 'class': 'frame-marker' });
+          var kind = g.getAttribute('data-bpmn-kind');
+          if (kind === 'task' || kind === 'subprocess') badge.appendChild(svgEl('rect', { 'class': 'frame-marker-bg', x: box.x + 3, y: box.y + 3, width: 21, height: 21, rx: 5 }));
+          badge.appendChild(markerGlyph(entry.marker, box.x + 5, box.y + 5));
+          g.appendChild(badge);
         }
         if (entry.detail) {
           // Under the shape, or under the node's own label when that sits below it (events, gateways).
@@ -254,6 +285,16 @@
           }
           chip.textContent = words;
           chip.setAttribute('data-frame-tone', entry.tone);
+        }
+        var legend = card.querySelector('.frame-card-marker');
+        if (legend) card.removeChild(legend);
+        if (entry.marker && entry.marker.label) {
+          legend = el('p', 'frame-card-marker');
+          var icon = svgEl('svg', { viewBox: '0 0 18 18', width: 18, height: 18, 'aria-hidden': 'true' });
+          icon.appendChild(markerGlyph(entry.marker, 0, 0));
+          legend.appendChild(icon);
+          legend.appendChild(el('span', '', entry.marker.label));
+          card.insertBefore(legend, card.querySelector('.frame-card-text, .frame-card-action, .frame-card-close'));
         }
         if (!entry.action) { if (action) card.removeChild(action); }
         else {
