@@ -38,9 +38,13 @@ mixing them fails validation.
   around.
 - `message` edges join two participants: node to node, or a node and a pool.
 - Nodes: `task` (with `taskType`), `event` (with `position` and `trigger`),
-  `gateway` (with `gatewayType`) and collapsed `subprocess`. Boundary events,
-  expanded subprocesses, data objects, annotations, groups and milestones need
+  `gateway` (with `gatewayType`) and collapsed `subprocess`. Expanded
+  subprocesses, data objects, annotations, groups and milestones need
   coordinates and are refused here.
+- A boundary event is an intermediate `event` with `attachedTo` naming a task
+  or a subprocess, and `interrupting: false` when the task goes on. It is drawn
+  on the bottom border of that task, belongs to the task's lane, and only has
+  flows going out; what it leads to is placed one row below the task.
 
 ```json
 {

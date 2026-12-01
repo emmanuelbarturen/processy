@@ -737,14 +737,6 @@
                     "properties": {
                       "labelBox": true
                     }
-                  },
-                  {
-                    "required": [
-                      "attachedTo"
-                    ],
-                    "properties": {
-                      "attachedTo": true
-                    }
                   }
                 ]
               },

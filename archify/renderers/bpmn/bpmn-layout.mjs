@@ -21,11 +21,22 @@ const LABEL_MAX = 260;  // a column gap grows this far for a label; a longer one
 const labelWidth = (e) => (e.label?.trim() ? e.label.length * CHAR : 0);
 
 const seq = (e) => e.kind === 'sequence';
+// A boundary event sits on the border of the task it is attached to, not in a cell of the grid.
+const boundary = (n) => n.attachedTo !== undefined;
+const BOUNDARY_PITCH = 40; // between two events attached to the same task
 
 function index(diagram) {
-  const pools = diagram.pools ?? [], lanes = diagram.lanes ?? [], nodes = diagram.nodes ?? [], edges = diagram.edges ?? [];
+  const pools = diagram.pools ?? [], lanes = diagram.lanes ?? [], declared = diagram.nodes ?? [], edges = diagram.edges ?? [];
   const poolById = new Map(pools.map((p) => [p.id, p]));
   const laneById = new Map(lanes.map((l) => [l.id, l]));
+  const declaredById = new Map(declared.map((n) => [n.id, n]));
+  // A boundary event belongs wherever its task does.
+  const nodes = declared.map((n) => {
+    const host = boundary(n) ? declaredById.get(n.attachedTo) : undefined;
+    if (!host) return n;
+    const { lane, pool, ...rest } = n;
+    return { ...rest, ...(host.lane !== undefined ? { lane: host.lane } : {}), ...(host.pool !== undefined ? { pool: host.pool } : {}) };
+  });
   const nodeById = new Map(nodes.map((n) => [n.id, n]));
   const lanesOf = (poolId) => lanes.filter((l) => l.pool === poolId);
   // The participant an edge endpoint belongs to: '' when the document has no participants.
@@ -35,11 +46,11 @@ function index(diagram) {
     if (!n) return undefined;
     return n.lane !== undefined ? laneById.get(n.lane)?.pool : n.pool ?? '';
   };
-  return { pools, lanes, nodes, edges, poolById, laneById, nodeById, lanesOf, poolOf };
+  return { pools, lanes, nodes, edges, poolById, laneById, nodeById, declaredById, lanesOf, poolOf };
 }
 
 export function checkAutoBpmn(diagram) {
-  const { pools, lanes, nodes, edges, poolById, laneById, nodeById, lanesOf, poolOf } = index(diagram);
+  const { pools, lanes, nodes, edges, poolById, laneById, nodeById, declaredById, lanesOf, poolOf } = index(diagram);
   const problems = [];
   const seen = new Set();
   for (const [what, list] of [['Pool', pools], ['Lane', lanes], ['Node', nodes], ['Edge', edges]]) {
@@ -51,6 +62,15 @@ export function checkAutoBpmn(diagram) {
   for (const l of lanes) if (!poolById.has(l.pool)) problems.push(`Lane "${l.id}" names pool "${l.pool}", which is not declared.`);
   for (const n of nodes) {
     if (n.kind === 'subprocess' && n.collapsed === false) problems.push(`Subprocess "${n.id}" is expanded; auto layout draws collapsed subprocesses only.`);
+    if (boundary(n)) {
+      const host = nodeById.get(n.attachedTo);
+      if (!host) problems.push(`Event "${n.id}" is attached to "${n.attachedTo}", which is not declared.`);
+      else if (host.kind !== 'task' && host.kind !== 'subprocess') problems.push(`Event "${n.id}" is attached to "${n.attachedTo}", which is not a task or a subprocess.`);
+      else if ((declaredById.get(n.id).lane ?? declaredById.get(n.id).pool) !== undefined && (declaredById.get(n.id).lane ?? declaredById.get(n.id).pool) !== (host.lane ?? host.pool)) problems.push(`Event "${n.id}" names a lane or pool other than that of "${n.attachedTo}", the task it is attached to.`);
+      if (n.kind !== 'event' || n.position !== 'intermediate') problems.push(`Node "${n.id}" is attached to a task; only an intermediate event can be.`);
+      if (edges.some((e) => seq(e) && e.to === n.id)) problems.push(`Event "${n.id}" is attached to a task and has a sequence flow coming in; a boundary event only has flows going out.`);
+      continue;
+    }
     if (n.lane !== undefined && n.pool !== undefined) problems.push(`Node "${n.id}" names both a lane and a pool; name one.`);
     else if (n.lane !== undefined) { if (!laneById.has(n.lane)) problems.push(`Node "${n.id}" names lane "${n.lane}", which is not declared.`); }
     else if (n.pool !== undefined) {
@@ -100,7 +120,9 @@ function backEdges(nodes, edges) {
 // Column of each node: longest path over forward sequence flows; a message flow between two
 // nodes keeps its target from landing left of its source when the model allows it.
 function columns(nodes, edges, nodeById, back) {
-  const forward = edges.filter((e) => seq(e) && !back.has(e.id));
+  // A flow that leaves a boundary event counts from the task the event is on.
+  const hostOf = (id) => nodeById.get(id)?.attachedTo ?? id;
+  const forward = edges.filter((e) => seq(e) && !back.has(e.id)).map((e) => ({ ...e, from: hostOf(e.from) }));
   const messages = edges.filter((e) => !seq(e) && nodeById.has(e.from) && nodeById.has(e.to));
   const run = (withMessages) => {
     const col = new Map(nodes.map((n) => [n.id, 0]));
@@ -117,8 +139,10 @@ function columns(nodes, edges, nodeById, back) {
 }
 
 export function placeBpmn(diagram) {
-  const { pools, lanes, nodes, edges, nodeById, lanesOf } = index(diagram);
-  const back = backEdges(nodes, edges);
+  const { pools, lanes, nodes: all, edges, nodeById, lanesOf } = index(diagram);
+  const attached = all.filter(boundary);
+  const nodes = all.filter((n) => !boundary(n));
+  const back = backEdges(all, edges);
   const col = columns(nodes, edges, nodeById, back);
   const containerOf = (n) => n.lane ?? n.pool ?? '';
 
@@ -130,7 +154,9 @@ export function placeBpmn(diagram) {
   for (const n of [...nodes].sort((a, b) => col.get(a.id) - col.get(b.id))) {
     const box = containerOf(n);
     const before = forward.find((e) => e.to === n.id && row.has(e.from) && containerOf(nodeById.get(e.from)) === box);
-    let r = before ? row.get(before.from) : 0;
+    // What a boundary event leads to goes one row below the task the event is on.
+    const under = forward.map((e) => e.to === n.id && nodeById.get(nodeById.get(e.from).attachedTo)).find((host) => host && row.has(host.id) && containerOf(host) === box);
+    let r = under ? row.get(under.id) + 1 : before ? row.get(before.from) : 0;
     while (taken.has(`${box}|${col.get(n.id)}|${r}`)) r++;
     taken.add(`${box}|${col.get(n.id)}|${r}`);
     row.set(n.id, r);
@@ -173,6 +199,21 @@ export function placeBpmn(diagram) {
     const cy = top.get(containerOf(n)) + row.get(n.id) * ROW + NODE_CY;
     return { ...n, x: cx - w / 2, y: cy - h / 2, width: w, height: h };
   });
+  // Boundary events sit on the bottom border of their task, from its right corner leftwards.
+  const boxOf = new Map(placedNodes.map((n) => [n.id, n]));
+  const perHost = new Map();
+  for (const n of attached) {
+    const host = boxOf.get(n.attachedTo);
+    const i = perHost.get(host.id) ?? 0;
+    perHost.set(host.id, i + 1);
+    const [w, h] = SIZE.event;
+    col.set(n.id, col.get(host.id));
+    // Mostly below the border, so the task keeps its label. The first event is labelled to its right
+    // and the rest to their left: below, the labels would sit on each other and on the flows going out.
+    const x = host.x + host.width - 14 - w - i * BOUNDARY_PITCH, y = host.y + host.height - 10;
+    const labelBox = { x: i ? x - 4 - 92 : x + w + 4, y: host.y + host.height + 2 + Math.max(0, i - 1) * 24, width: 92, height: 22 };
+    placedNodes.push({ ...n, x, y, width: w, height: h, ...(n.label?.trim() ? { labelBox } : {}) });
+  }
   // Lanes keep the order they were declared in, whatever pool order they were placed in.
   const laneOrder = new Map(lanes.map((l, i) => [l.id, i]));
   placedLanes.sort((a, b) => laneOrder.get(a.id) - laneOrder.get(b.id));
@@ -220,9 +261,20 @@ function route(diagram, placed, warnings) {
 
   function* sequence(e) {
     const a = node.get(e.from), b = node.get(e.to);
-    const [ax, bx, ay, by] = [a.x + a.width, b.x, cy(a), cy(b)];
     const [ca, cb] = [colOf(a), colOf(b)];
     const w = labelWidth(e);
+    if (a.attachedTo !== undefined && cb > ca) {
+      // Out of the bottom of a boundary event: straight down to the target's row, or across the top
+      // zone of the row below the task and down a column gap.
+      const [sx, sy, bx, by] = [cx(a), a.y + a.height, b.x, cy(b)];
+      const below = rowTop(node.get(a.attachedTo)) + ROW;
+      if (by > sy) yield { points: [[sx, sy], [sx, by], [bx, by]], label: [sx + 8 + w / 2, by - 10] };
+      for (const k of TRACKS) for (const i of SLOTS) {
+        const [x, y] = [gapX(cb - 1, i), trackY(below, k)];
+        yield { points: [[sx, sy], [sx, y], [x, y], [x, by], [bx, by]], label: [sx + 8 + w / 2, y - 7] };
+      }
+    }
+    const [ax, bx, ay, by] = [a.x + a.width, b.x, cy(a), cy(b)];
     if (placed.back.has(e.id) || cb <= ca) {
       // Back around through the top zone of a row; into another row it changes row in a column gap.
       const sameRow = rowTop(a) === rowTop(b);

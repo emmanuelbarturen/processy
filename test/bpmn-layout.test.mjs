@@ -183,3 +183,35 @@ test('bpmn auto: a long flow label sits clear of every shape', () => {
     }
   }
 });
+
+test('bpmn auto: boundary events sit on the bottom border of their task and their flows leave downwards', () => {
+  const pegados = load('pegados');
+  const warnings = [];
+  const doc = layoutBpmn(pegados, warnings);
+  assert.deepEqual(warnings, []);
+  assert.doesNotThrow(() => validateSchema('bpmn', doc));
+  const box = (id) => doc.nodes.find((n) => n.id === id);
+  const host = box('a');
+  for (const id of ['t', 'm']) {
+    const e = box(id);
+    assert.ok(e.y < host.y + host.height && e.y + e.height > host.y + host.height, `${id} is not on the bottom border`);
+    assert.ok(e.x >= host.x && e.x + e.width <= host.x + host.width, `${id} is not within the task's width`);
+    const flow = doc.edges.find((f) => f.from === id);
+    assert.deepEqual(flow.waypoints[0], [cx(e), e.y + e.height], `${id} does not leave through its bottom`);
+    for (const [[x1, y1], [x2, y2]] of segments(flow)) assert.ok(x1 === x2 || y1 === y2, `${flow.id} has a diagonal run`);
+  }
+  assert.ok(!overlap(box('t'), box('m')), 'the two events overlap');
+  // What an event leads to is placed like any other step: clear of every shape but the event's own task.
+  const grid = doc.nodes.filter((n) => n.attachedTo === undefined);
+  for (const [i, a] of grid.entries()) for (const b of grid.slice(i + 1)) assert.ok(!overlap(a, b), `${a.id} overlaps ${b.id}`);
+});
+
+test('bpmn auto: a boundary event must be an intermediate event on a task, with nothing flowing in', () => {
+  const bad = (change) => { const d = clone(load('pegados')); change(d); return () => checkAutoBpmn(d); };
+  const event = (d) => d.nodes.find((n) => n.id === 't');
+  assert.throws(bad((d) => { event(d).attachedTo = 'nope'; }), /attached to "nope", which is not declared/);
+  assert.throws(bad((d) => { event(d).attachedTo = 's'; }), /which is not a task or a subprocess/);
+  assert.throws(bad((d) => { event(d).position = 'end'; }), /only an intermediate event can be/);
+  assert.throws(bad((d) => { event(d).lane = 'ag'; }), /names a lane or pool other than that of "a"/);
+  assert.throws(bad((d) => { d.edges.push({ id: 'in', from: 'd', to: 't', kind: 'sequence' }); }), /only has flows going out/);
+});
