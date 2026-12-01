@@ -650,5 +650,6 @@ test('frame: a state received while the iframe is hidden is placed when it is sh
       pulses: document.querySelectorAll('.frame-pulse').length }; })()`);
   assert.ok(geo.detail.t >= geo.shape.b - 1 && geo.detail.t - geo.shape.b < 30, JSON.stringify(geo));
   assert.ok(geo.pill.b <= geo.shape.t + 1 && geo.shape.t - geo.pill.t < 30, JSON.stringify(geo));
+  assert.ok(Math.abs((geo.pill.l + geo.pill.r) - (geo.shape.l + geo.shape.r)) < 2, 'the here pill is centred over the shape: ' + JSON.stringify(geo));
   assert.equal(geo.pulses, 1);
 });

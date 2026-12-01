@@ -16985,7 +16985,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           pill.appendChild(word);
           g.appendChild(pill);
           var width = (word.getComputedTextLength ? word.getComputedTextLength() : 0) + 10;
-          var left = box.x + box.width - width / 2;
+          var left = box.x + (box.width - width) / 2;
           word.setAttribute('x', left + 5);
           rect.setAttribute('x', left);
           rect.setAttribute('y', top - 15.5);
