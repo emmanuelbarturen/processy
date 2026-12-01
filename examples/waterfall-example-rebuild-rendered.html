@@ -17228,6 +17228,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       card.setAttribute('aria-labelledby', 'frame-card-title');
       container.appendChild(card);
 
+      // Zoomed in, the camera pans on any press inside the container and captures the pointer, which swallows
+      // the click. Presses on the card and on the theme button are not pans.
+      [card, button].forEach(function (control) {
+        control.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
+      });
+
       function selectable(id) {
         return !!nodes[id] && STEP_KINDS.indexOf(nodes[id].getAttribute('data-bpmn-kind')) >= 0;
       }
