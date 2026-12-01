@@ -611,6 +611,15 @@
       return {
         zoomIn: function () { zoom(state.scale + 0.25); },
         zoomOut: function () { zoom(state.scale - 0.25); },
+        // Moves a zoomed-in diagram, like a drag does. A wheel sends a stream of these: only the first one
+        // takes the camera over, since that samples the rendered position, which lags behind while it eases.
+        panBy: function (dx, dy) {
+          if (state.scale <= 1) return;
+          if (state.mode !== 'manual') interruptCamera();
+          state.x += dx;
+          state.y += dy;
+          apply();
+        },
         reset: reset,
         reveal: reveal,
         centerAt: centerAt,
