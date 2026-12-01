@@ -5,6 +5,7 @@ import { validateSchema } from '../renderers/shared/validator.mjs';
 import { template as bundledTemplate } from './assets.mjs';
 
 const FRAME_MARGIN_X = 8;
+const FRAME_MARGIN_TOP = 18;
 
 const CHOICES = {
   preset: ['classic', 'signal-flow', 'blueprint', 'editorial'],
@@ -22,8 +23,8 @@ export function renderProcessEmbed(diagram, { preset = 'classic', motion = 'live
   validateSchema('bpmn', diagram);
   const meta = { ...diagram.meta, visual_preset: preset, ...(locale === undefined ? {} : { locale }) };
   const doc = { ...diagram, meta };
-  // A frame fills its host edge to edge, so the drawing keeps a third of the side margin.
-  const compiled = compileBpmn({ diagram: doc, marginX: FRAME_MARGIN_X });
+  // A frame fills its host edge to edge: the drawing keeps a third of the side margin and three quarters of the top one.
+  const compiled = compileBpmn({ diagram: doc, marginX: FRAME_MARGIN_X, marginTop: FRAME_MARGIN_TOP });
   return applyTemplate(template, {
     title: meta.title,
     subtitle: meta.subtitle,
