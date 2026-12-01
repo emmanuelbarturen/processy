@@ -89,7 +89,7 @@ test('frame: shows only the diagram, fitted, with fixed style, motion and theme'
     const vis = (q) => [...document.querySelectorAll(q)].some((e) => e.getClientRects().length > 0);
     const box = document.querySelector('.diagram-container').getBoundingClientRect();
     const svg = document.querySelector('.diagram-container > svg').getBoundingClientRect();
-    return { hidden: ['.toolbar', '.header', '.diagram-nav', '.reader-rail', '.page-feedback', '#focus-chip', '.overview-map', '.pulse-dot'].filter(vis),
+    return { hidden: ['.toolbar', '.header', '.reader-rail', '.page-feedback', '#focus-chip', '.overview-map', '.pulse-dot'].filter(vis),
       box: [box.width, box.height], svgInside: svg.width <= box.width + 1 && svg.height <= box.height + 1,
       scroll: document.documentElement.scrollHeight <= innerHeight,
       preset: document.documentElement.dataset.preset, theme: document.documentElement.dataset.theme,
@@ -466,6 +466,19 @@ test('frame: Ctrl + wheel zooms the diagram and a plain wheel does not', options
   assert.deepEqual(await wheel(-100, false), [1, false]);
   assert.deepEqual(await wheel(-100, true), [1.25, true]);
   assert.deepEqual(await wheel(100, true), [1, true]);
+});
+
+test('frame: only the zoom stepper shows, and it follows the wheel', options, async () => {
+  ctx = await openHost();
+  assert.deepEqual(await frame(`[...document.querySelectorAll('.diagram-nav button')].filter((b) => b.offsetParent).map((b) => b.dataset.view)`), ['out', 'reset', 'in']);
+  const percent = () => frame(`document.querySelector('[data-view-percent]').textContent`);
+  await frame(`document.querySelector('.diagram-nav [data-view="in"]').click()`);
+  assert.equal(await frame(`Archify.view.state().scale`), 1.25);
+  await frame(`document.querySelector('.diagram-container').dispatchEvent(new WheelEvent('wheel', { deltaY: -100, ctrlKey: true, bubbles: true, cancelable: true }))`);
+  assert.equal(await percent(), '150%');
+  await frame(`document.querySelector('.diagram-nav [data-view="reset"]').click()`);
+  assert.equal(await frame(`Archify.view.state().scale`), 1);
+  assert.equal(await percent(), '100%');
 });
 
 test('frame: the card stays inside a 200px frame and scrolls a long description', options, async () => {

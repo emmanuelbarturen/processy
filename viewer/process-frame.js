@@ -37,11 +37,14 @@
         return box;
       }
 
-      // The theme button lines up with the drawing's right edge, and the host gets the box to line up its own controls.
+      var zoomNav = container.querySelector('.diagram-nav');
+
+      // The theme button and the zoom stepper line up with the drawing's right edge, and the host gets the box to line up its own controls.
       function align() {
         var box = drawingBox();
         if (!box) return;
         button.style.right = Math.max(0, container.getBoundingClientRect().right - box.right) + 'px';
+        if (zoomNav) zoomNav.style.right = button.style.right;
         emit('bounds', { left: box.left, top: box.top, right: box.right, bottom: box.bottom });
       }
 
@@ -435,6 +438,8 @@
         wheelSum = 0;
         if (selectedId) placeCard();
       }, { passive: false });
+      // A zoom button moves the drawing, so an open card follows its step.
+      if (zoomNav) zoomNav.addEventListener('click', function () { if (selectedId) placeCard(); });
       window.addEventListener('resize', function () { layout(); if (selectedId) placeCard(); });
       // A frame shown after display:none changes size without a reliable window resize.
       if (window.ResizeObserver) new ResizeObserver(function () { layout(); if (selectedId) placeCard(); }).observe(container);

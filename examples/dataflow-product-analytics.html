@@ -596,6 +596,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     html[data-frame] .diagram-container > svg { width: 100%; height: 100%; }
     html[data-frame] .reader-rail { display: none !important; }
+    /* Of the dock, a frame keeps only the zoom stepper, in its bottom right corner. */
+    html[data-frame] .diagram-nav { display: inline-flex !important; right: 6px; bottom: 6px; padding: 2px; }
+    html[data-frame] .diagram-nav > :not([data-view]) { display: none !important; }
+    html[data-frame] .diagram-nav [data-view="out"] { margin-left: 0; }
     #frame-theme {
       position: absolute;
       top: 6px;
@@ -16965,11 +16969,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return box;
       }
 
-      // The theme button lines up with the drawing's right edge, and the host gets the box to line up its own controls.
+      var zoomNav = container.querySelector('.diagram-nav');
+
+      // The theme button and the zoom stepper line up with the drawing's right edge, and the host gets the box to line up its own controls.
       function align() {
         var box = drawingBox();
         if (!box) return;
         button.style.right = Math.max(0, container.getBoundingClientRect().right - box.right) + 'px';
+        if (zoomNav) zoomNav.style.right = button.style.right;
         emit('bounds', { left: box.left, top: box.top, right: box.right, bottom: box.bottom });
       }
 
@@ -17363,6 +17370,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         wheelSum = 0;
         if (selectedId) placeCard();
       }, { passive: false });
+      // A zoom button moves the drawing, so an open card follows its step.
+      if (zoomNav) zoomNav.addEventListener('click', function () { if (selectedId) placeCard(); });
       window.addEventListener('resize', function () { layout(); if (selectedId) placeCard(); });
       // A frame shown after display:none changes size without a reliable window resize.
       if (window.ResizeObserver) new ResizeObserver(function () { layout(); if (selectedId) placeCard(); }).observe(container);

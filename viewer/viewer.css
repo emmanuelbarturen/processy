@@ -424,6 +424,10 @@ html[data-frame] .diagram-container {
 }
 html[data-frame] .diagram-container > svg { width: 100%; height: 100%; }
 html[data-frame] .reader-rail { display: none !important; }
+/* Of the dock, a frame keeps only the zoom stepper, in its bottom right corner. */
+html[data-frame] .diagram-nav { display: inline-flex !important; right: 6px; bottom: 6px; padding: 2px; }
+html[data-frame] .diagram-nav > :not([data-view]) { display: none !important; }
+html[data-frame] .diagram-nav [data-view="out"] { margin-left: 0; }
 #frame-theme {
   position: absolute;
   top: 6px;
