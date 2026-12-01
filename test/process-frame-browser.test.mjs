@@ -459,6 +459,16 @@ test('frame: hovering a flow dims everything but it and the two steps it joins',
   assert.deepEqual(r.after, [false, 0]);
 });
 
+test('frame: the close button works with the diagram zoomed in', options, async () => {
+  ctx = await openHost();
+  await click(T);
+  await frame(`Archify.view.zoomIn()`);
+  await frame(`Archify.processFrame.select(${JSON.stringify(T)})`);
+  assert.equal(await isOpen(), true);
+  await mouseAt(`(d) => { const r = d.querySelector('#frame-card .frame-card-close').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }`);
+  assert.equal(await isOpen(), false);
+});
+
 test('frame: Ctrl + wheel zooms the diagram and a plain wheel does not', options, async () => {
   ctx = await openHost();
   const wheel = (deltaY, ctrlKey) => frame(`(() => { const e = new WheelEvent('wheel', { deltaY: ${deltaY}, ctrlKey: ${ctrlKey}, bubbles: true, cancelable: true });
