@@ -158,7 +158,7 @@ only from its parent window; the host should check `event.source` too.
 
 | Host to frame | Fields | Effect |
 | --- | --- | --- |
-| `state` | `nodes: { [nodeId]: { tone, detail?, stateLabel?, here?, hereStill?, action?: { label } } }` | Replaces the whole state. |
+| `state` | `nodes: { [nodeId]: { tone, detail?, stateLabel?, here?, hereStill?, action?: { label }, marker?: { icon: 'clock', tone, sign?: 'check' or 'alert', label? } } }` | Replaces the whole state. `marker` draws a small icon in its own tone over the task-type icon; its `label` is its legend in the step card. |
 | `theme` | `theme: 'light' or 'dark'` | Switches theme. |
 | `motion` | `motion: 'live' or 'still'` | Switches motion. |
 | `select` | `id: string or null` | Opens or closes the card without echoing. |

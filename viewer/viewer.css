@@ -501,6 +501,13 @@ html[data-frame] svg .frame-detail {
   stroke-linejoin: round;
   pointer-events: none;
 }
+/* The host marker keeps its own tone inside a node of another tone. */
+html[data-frame] svg .frame-marker { pointer-events: none; }
+html[data-frame] svg .frame-marker-bg { fill: color-mix(in srgb, var(--frame-tone) 16%, var(--mask)); }
+html[data-frame] .frame-marker-ring { fill: var(--bg); stroke: var(--frame-tone); stroke-width: 1.5px; }
+html[data-frame] .frame-marker-hands { fill: none; stroke: var(--frame-tone); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; }
+html[data-frame] .frame-marker-badge { fill: var(--frame-tone); stroke: var(--bg); stroke-width: 1px; }
+html[data-frame] .frame-marker-sign { fill: none; stroke: var(--bg); stroke-width: 1.4px; stroke-linecap: round; stroke-linejoin: round; }
 html[data-frame] svg .frame-here { pointer-events: none; }
 html[data-frame] svg .frame-here rect { fill: var(--frame-tone); }
 html[data-frame] svg .frame-here text { fill: var(--bg); font-size: 9px; font-weight: 700; }
@@ -570,6 +577,8 @@ html[data-frame] svg g[data-node-id][role="button"] { cursor: pointer; }
   font-size: 11px;
   font-weight: 600;
 }
+#frame-card .frame-card-marker { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; }
+#frame-card .frame-card-marker svg { flex: none; width: 18px; height: 18px; overflow: visible; }
 #frame-card .frame-card-text { flex-shrink: 1; min-height: 0; overflow-y: auto; }
 #frame-card .frame-card-text p { margin: 0 0 6px; }
 #frame-card .frame-card-text p:last-child { margin-bottom: 0; }

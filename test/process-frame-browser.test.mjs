@@ -429,6 +429,20 @@ test('frame: a new state updates the open card in place', options, async () => {
   assert.equal(await isOpen(), true);
 });
 
+test('frame: a marker is drawn on the node in its own tone and explained in the card', options, async () => {
+  ctx = await openHost();
+  await click(T);
+  await tell({ type: 'state', nodes: { [T]: { tone: 'agent', stateLabel: 'En curso', marker: { icon: 'clock', tone: 'near_deadline', sign: 'alert', label: 'Cerca del plazo' } } } });
+  const m = await frame(`(() => { const g = document.querySelector('g[data-node-id="${T}"]'); const glyph = g.querySelector('.frame-marker .frame-marker-glyph'); return {
+    node: g.dataset.frameTone, glyph: glyph.dataset.frameTone, sign: !!glyph.querySelector('.frame-marker-sign'), aria: g.getAttribute('aria-label'),
+    card: document.querySelector('#frame-card .frame-card-marker').textContent, cardGlyph: !!document.querySelector('#frame-card .frame-card-marker .frame-marker-glyph') }; })()`);
+  assert.deepEqual([m.node, m.glyph, m.sign, m.card, m.cardGlyph], ['agent', 'near_deadline', true, 'Cerca del plazo', true]);
+  assert.match(m.aria, /Cerca del plazo/);
+  // Unknown icons and tones are dropped whole; a new state removes the old marker.
+  await tell({ type: 'state', nodes: { [T]: { tone: 'done', marker: { icon: 'star', tone: 'done', label: 'x' } } } });
+  assert.equal(await frame(`document.querySelectorAll('.frame-marker, .frame-card-marker').length`), 0);
+});
+
 test('frame: the card stays inside a 200px frame and scrolls a long description', options, async () => {
   ctx = await openHost('small');
   await click(T);
