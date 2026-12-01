@@ -399,6 +399,30 @@
         event.preventDefault();
         closeCard(true);
       });
+      // Hovering a flow keeps it and the two steps it joins at full strength and dims the rest. Each flow
+      // gets a wide invisible copy of its line, so a 1.5px stroke is easy to reach.
+      var flows = Array.prototype.filter.call(svg.querySelectorAll('g[data-edge-from][data-edge-to]'), function (g) {
+        var kind = g.getAttribute('data-bpmn-edge');
+        return kind === 'sequence' || kind === 'message';
+      });
+      flows.forEach(function (g) {
+        var path = g.querySelector('path');
+        if (path) g.appendChild(svgEl('path', { 'class': 'frame-flow-hit', d: path.getAttribute('d') }));
+      });
+      function lightFlow(g) {
+        Array.prototype.forEach.call(svg.querySelectorAll('[data-frame-lit]'), function (el) { el.removeAttribute('data-frame-lit'); });
+        if (!g) { svg.removeAttribute('data-frame-flow'); return; }
+        svg.setAttribute('data-frame-flow', '');
+        [g, nodes[g.getAttribute('data-edge-from')], nodes[g.getAttribute('data-edge-to')]].forEach(function (el) {
+          if (el) el.setAttribute('data-frame-lit', '');
+        });
+      }
+      svg.addEventListener('pointerover', function (event) {
+        var g = event.target.closest('g[data-edge-from][data-edge-to]');
+        lightFlow(g && flows.indexOf(g) >= 0 ? g : null);
+      });
+      svg.addEventListener('pointerleave', function () { lightFlow(null); });
+
       // Ctrl or Cmd + wheel zooms one step per notch; browsers report a trackpad pinch the same way.
       var wheelSum = 0;
       container.addEventListener('wheel', function (event) {
