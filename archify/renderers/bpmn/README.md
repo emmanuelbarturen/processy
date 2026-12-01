@@ -163,7 +163,7 @@ only from its parent window; the host should check `event.source` too.
 | `motion` | `motion: 'live' or 'still'` | Switches motion. |
 | `select` | `id: string or null` | Opens or closes the card without echoing. |
 
-Inside the frame, Ctrl or Cmd + wheel (or a trackpad pinch) zooms the diagram; dragging pans it once zoomed in. The bottom right corner holds the zoom stepper: zoom out, the current level (click it to return to the fitted view) and zoom in; it follows the wheel.
+Inside the frame, Ctrl or Cmd + wheel (or a trackpad pinch) zooms the diagram; once zoomed in, dragging pans it, and so does a sideways wheel or Shift + wheel. The bottom right corner holds the zoom stepper: zoom out, the current level (click it to return to the fitted view) and zoom in; it follows the wheel.
 
 | Frame to host | Fields | When |
 | --- | --- | --- |

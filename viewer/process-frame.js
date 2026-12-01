@@ -433,9 +433,18 @@
       svg.addEventListener('pointerleave', function () { lightFlow(null); });
 
       // Ctrl or Cmd + wheel zooms one step per notch; browsers report a trackpad pinch the same way.
+      // A sideways wheel, or Shift + wheel, pans a zoomed-in diagram. A plain vertical wheel is left to the host page.
       var wheelSum = 0;
       container.addEventListener('wheel', function (event) {
-        if (!(event.ctrlKey || event.metaKey) || !Archify.view) return;
+        if (!Archify.view) return;
+        if (!(event.ctrlKey || event.metaKey)) {
+          var dx = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+          if (!dx || Archify.view.state().scale <= 1) return;
+          event.preventDefault();
+          Archify.view.panBy(-dx, 0);
+          if (selectedId) placeCard();
+          return;
+        }
         event.preventDefault();
         wheelSum += event.deltaY;
         if (Math.abs(wheelSum) < 40) return;

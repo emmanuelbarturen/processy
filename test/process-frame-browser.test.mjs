@@ -459,6 +459,19 @@ test('frame: hovering a flow dims everything but it and the two steps it joins',
   assert.deepEqual(r.after, [false, 0]);
 });
 
+test('frame: a sideways wheel or Shift + wheel pans a zoomed-in diagram; a plain vertical wheel does not', options, async () => {
+  ctx = await openHost();
+  const wheel = (init) => frame(`(() => { const e = new WheelEvent('wheel', Object.assign({ bubbles: true, cancelable: true }, ${JSON.stringify(init)}));
+    document.querySelector('.diagram-container').dispatchEvent(e); return [Archify.view.state().x, e.defaultPrevented]; })()`);
+  assert.deepEqual(await wheel({ deltaX: 60 }), [0, false]); // not zoomed in: nowhere to go
+  await frame(`Archify.view.zoomIn()`);
+  await frame(`new Promise((resolve) => setTimeout(resolve, 500))`); // the zoom eases in; a pan samples the rendered position
+  const [x0] = await wheel({ deltaY: 60 });
+  assert.deepEqual(await wheel({ deltaY: 60 }), [x0, false]);
+  assert.deepEqual(await wheel({ deltaX: 60 }), [x0 - 60, true]);
+  assert.deepEqual(await wheel({ deltaY: -40, shiftKey: true }), [x0 - 20, true]);
+});
+
 test('frame: the close button works with the diagram zoomed in', options, async () => {
   ctx = await openHost();
   await click(T);
