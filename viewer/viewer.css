@@ -542,6 +542,11 @@ html[data-frame] svg .frame-pulse {
 @keyframes frame-pulse {
   to { stroke-dashoffset: 0; }
 }
+/* A hovered flow: it and the two steps it joins stay at full strength. */
+html[data-frame] svg .frame-flow-hit { fill: none; stroke: transparent; stroke-width: 14px; pointer-events: stroke; }
+html[data-frame] svg[data-frame-flow] g[data-node-id]:not([data-frame-lit]),
+html[data-frame] svg[data-frame-flow] g[data-edge-from]:not([data-frame-lit]) { opacity: 0.3; transition: none; }
+html[data-frame] svg[data-frame-flow] g[data-edge-from][data-frame-lit] path:not(.frame-flow-hit):not(.frame-pulse) { stroke-width: 2.5px; }
 /* The chosen step and its card. No other step is dimmed. */
 html[data-frame] svg [data-frame-selected] [class*="c-"]:not(.c-mask) { stroke-width: 3.5px; }
 html[data-frame] svg g[data-node-id][role="button"] { cursor: pointer; }

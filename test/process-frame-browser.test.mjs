@@ -443,6 +443,22 @@ test('frame: a marker is drawn on the node in its own tone and explained in the 
   assert.equal(await frame(`document.querySelectorAll('.frame-marker, .frame-card-marker').length`), 0);
 });
 
+test('frame: hovering a flow dims everything but it and the two steps it joins', options, async () => {
+  ctx = await openHost();
+  const r = await frame(`(() => { const svg = document.querySelector('.diagram-container > svg');
+    const flow = svg.querySelector('g[data-bpmn-edge="sequence"][data-edge-to]');
+    flow.querySelector('.frame-flow-hit').dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+    const lit = Array.from(svg.querySelectorAll('[data-frame-lit]'));
+    const other = Array.from(svg.querySelectorAll('g[data-node-id]')).find((g) => !g.hasAttribute('data-frame-lit'));
+    const out = { lit: lit.length, ends: [flow.getAttribute('data-edge-from'), flow.getAttribute('data-edge-to')].every((id) => lit.some((el) => el.getAttribute('data-node-id') === id)),
+      dim: getComputedStyle(other).opacity, own: getComputedStyle(flow).opacity };
+    svg.dispatchEvent(new PointerEvent('pointerleave'));
+    out.after = [svg.hasAttribute('data-frame-flow'), svg.querySelectorAll('[data-frame-lit]').length];
+    return out; })()`);
+  assert.deepEqual([r.lit, r.ends, r.dim, r.own], [3, true, '0.3', '1']);
+  assert.deepEqual(r.after, [false, 0]);
+});
+
 test('frame: Ctrl + wheel zooms the diagram and a plain wheel does not', options, async () => {
   ctx = await openHost();
   const wheel = (deltaY, ctrlKey) => frame(`(() => { const e = new WheelEvent('wheel', { deltaY: ${deltaY}, ctrlKey: ${ctrlKey}, bubbles: true, cancelable: true });
