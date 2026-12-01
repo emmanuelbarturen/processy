@@ -443,6 +443,15 @@ test('frame: a marker is drawn on the node in its own tone and explained in the 
   assert.equal(await frame(`document.querySelectorAll('.frame-marker, .frame-card-marker').length`), 0);
 });
 
+test('frame: Ctrl + wheel zooms the diagram and a plain wheel does not', options, async () => {
+  ctx = await openHost();
+  const wheel = (deltaY, ctrlKey) => frame(`(() => { const e = new WheelEvent('wheel', { deltaY: ${deltaY}, ctrlKey: ${ctrlKey}, bubbles: true, cancelable: true });
+    document.querySelector('.diagram-container').dispatchEvent(e); return [Archify.view.state().scale, e.defaultPrevented]; })()`);
+  assert.deepEqual(await wheel(-100, false), [1, false]);
+  assert.deepEqual(await wheel(-100, true), [1.25, true]);
+  assert.deepEqual(await wheel(100, true), [1, true]);
+});
+
 test('frame: the card stays inside a 200px frame and scrolls a long description', options, async () => {
   ctx = await openHost('small');
   await click(T);

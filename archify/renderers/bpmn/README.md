@@ -163,6 +163,8 @@ only from its parent window; the host should check `event.source` too.
 | `motion` | `motion: 'live' or 'still'` | Switches motion. |
 | `select` | `id: string or null` | Opens or closes the card without echoing. |
 
+Inside the frame, Ctrl or Cmd + wheel (or a trackpad pinch) zooms the diagram; dragging pans it once zoomed in.
+
 | Frame to host | Fields | When |
 | --- | --- | --- |
 | `ready` | none | The frame is listening; send `state` now. |
