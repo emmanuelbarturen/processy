@@ -17705,6 +17705,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         event.preventDefault();
         closeCard(true);
       });
+      // Ctrl or Cmd + wheel zooms one step per notch; browsers report a trackpad pinch the same way.
+      var wheelSum = 0;
+      container.addEventListener('wheel', function (event) {
+        if (!(event.ctrlKey || event.metaKey) || !Archify.view) return;
+        event.preventDefault();
+        wheelSum += event.deltaY;
+        if (Math.abs(wheelSum) < 40) return;
+        if (wheelSum < 0) Archify.view.zoomIn();
+        else Archify.view.zoomOut();
+        wheelSum = 0;
+        if (selectedId) placeCard();
+      }, { passive: false });
       window.addEventListener('resize', function () { layout(); if (selectedId) placeCard(); });
       // A frame shown after display:none changes size without a reliable window resize.
       if (window.ResizeObserver) new ResizeObserver(function () { layout(); if (selectedId) placeCard(); }).observe(container);
