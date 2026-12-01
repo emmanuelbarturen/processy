@@ -24,6 +24,7 @@ const seq = (e) => e.kind === 'sequence';
 // A boundary event sits on the border of the task it is attached to, not in a cell of the grid.
 const boundary = (n) => n.attachedTo !== undefined;
 const BOUNDARY_PITCH = 40; // between two events attached to the same task
+const BOUNDARY_LABEL = 92; // width of the label beside a boundary event
 
 function index(diagram) {
   const pools = diagram.pools ?? [], lanes = diagram.lanes ?? [], declared = diagram.nodes ?? [], edges = diagram.edges ?? [];
@@ -163,6 +164,19 @@ export function placeBpmn(diagram) {
     rows.set(box, Math.max(rows.get(box) ?? 0, r + 1));
   }
 
+  // A boundary event goes on the top border when everything it leads to is above its task, so its
+  // flow does not go round the task; else on the bottom one.
+  const order = new Map(pools.flatMap((p) => (lanesOf(p.id).length ? lanesOf(p.id).map((l) => l.id) : [p.id])).map((id, i) => [id, i]));
+  const height = (n) => [order.get(containerOf(n)) ?? 0, row.get(n.id)];
+  const above = (a, b) => height(a)[0] < height(b)[0] || (height(a)[0] === height(b)[0] && height(a)[1] < height(b)[1]);
+  const leadsTo = (n) => forward.filter((e) => e.from === n.id).map((e) => nodeById.get(e.to));
+  const goesUp = (n) => leadsTo(n).length > 0 && leadsTo(n).every((t) => above(t, nodeById.get(n.attachedTo)));
+  const onTop = new Map();
+  for (const n of attached) if (goesUp(n)) onTop.set(n.attachedTo, (onTop.get(n.attachedTo) ?? 0) + 1);
+  // The label of a boundary event lies beside its task, so the flows that turn in the gap after
+  // that column do it past the label.
+  const shift = new Map(attached.map((n) => [col.get(n.attachedTo), BOUNDARY_LABEL + 4]));
+
   const anyLanes = lanes.length > 0;
   const left = pools.length ? BAND + (anyLanes ? BAND : 0) : 0;
   const lastCol = Math.max(0, ...col.values());
@@ -170,7 +184,9 @@ export function placeBpmn(diagram) {
   const colX = [left + PAD];
   for (let c = 0; c < lastCol; c++) {
     const widest = Math.max(0, ...forward.filter((e) => col.get(e.from) === c).map((e) => Math.min(labelWidth(e), LABEL_MAX)));
-    colX.push(colX[c] + COL + Math.max(0, widest + 46 - (COL - 2 * HALF)));
+    // A second event on top of a task is labelled to its left, clear of the flows that turn before it.
+    const before = nodes.some((n) => col.get(n.id) === c + 1 && onTop.get(n.id) > 1) ? BOUNDARY_LABEL + 4 : 0;
+    colX.push(colX[c] + COL + Math.max(0, widest + 46 - (COL - 2 * HALF)) + (shift.get(c) ?? 0) + before);
   }
   const width = colX[lastCol] + PAD;
   const top = new Map(); // container id -> y of its first row
@@ -199,29 +215,36 @@ export function placeBpmn(diagram) {
     const cy = top.get(containerOf(n)) + row.get(n.id) * ROW + NODE_CY;
     return { ...n, x: cx - w / 2, y: cy - h / 2, width: w, height: h };
   });
-  // Boundary events sit on the bottom border of their task, from its right corner leftwards.
+  // Boundary events sit on their border from the task's right corner leftwards. On top, the event
+  // that leads nearest takes the corner: its flow turns first, inside the others.
   const boxOf = new Map(placedNodes.map((n) => [n.id, n]));
-  const perHost = new Map();
-  for (const n of attached) {
+  const perSide = new Map();
+  const nearest = (n) => (goesUp(n) ? -Math.max(...leadsTo(n).map((t) => boxOf.get(t.id).y)) : 0);
+  for (const n of [...attached].sort((a, b) => nearest(a) - nearest(b))) {
     const host = boxOf.get(n.attachedTo);
-    const i = perHost.get(host.id) ?? 0;
-    perHost.set(host.id, i + 1);
+    const up = goesUp(n);
+    const i = perSide.get(`${host.id}|${up}`) ?? 0;
+    perSide.set(`${host.id}|${up}`, i + 1);
     const [w, h] = SIZE.event;
     col.set(n.id, col.get(host.id));
-    // Mostly below the border, so the task keeps its label. The first event is labelled to its right
-    // and the rest to their left: below, the labels would sit on each other and on the flows going out.
-    const x = host.x + host.width - 14 - w - i * BOUNDARY_PITCH, y = host.y + host.height - 10;
-    const labelBox = { x: i ? x - 4 - 92 : x + w + 4, y: host.y + host.height + 2 + Math.max(0, i - 1) * 24, width: 92, height: 22 };
+    // Mostly outside the border, so the task keeps its label.
+    const x = host.x + host.width - (up ? 6 : 14) - w - i * BOUNDARY_PITCH;
+    const y = up ? host.y - h + 10 : host.y + host.height - 10;
+    // The first event is labelled to its right and the rest to their left: straight above or below,
+    // the labels would sit on each other and on the flows going out.
+    const labelBox = up
+      ? { x: i ? x - 4 - BOUNDARY_LABEL : host.x + host.width + 4, y: i ? y : host.y - 2, width: BOUNDARY_LABEL, height: 22 }
+      : { x: i ? x - 4 - BOUNDARY_LABEL : x + w + 4, y: host.y + host.height + 2 + Math.max(0, i - 1) * 24, width: BOUNDARY_LABEL, height: 22 };
     placedNodes.push({ ...n, x, y, width: w, height: h, ...(n.label?.trim() ? { labelBox } : {}) });
   }
   // Lanes keep the order they were declared in, whatever pool order they were placed in.
   const laneOrder = new Map(lanes.map((l, i) => [l.id, i]));
   placedLanes.sort((a, b) => laneOrder.get(a.id) - laneOrder.get(b.id));
-  return { pools: placedPools, lanes: placedLanes, nodes: placedNodes, back, col, colX };
+  return { pools: placedPools, lanes: placedLanes, nodes: placedNodes, back, col, colX, shift };
 }
 
 // Routing: every flow tries its shapes in order of preference and takes the first that crosses
-// no shape and runs over no unrelated flow. Flows that leave one shape, or enter one, may share
+// no shape, runs over no unrelated flow and cuts across the fewest flows already drawn. Flows that leave one shape, or enter one, may share
 // a trunk. A flow with no clean shape keeps its best one and is reported.
 function route(diagram, placed, warnings) {
   const { edges, nodeById: sourceNodes } = index(diagram);
@@ -231,7 +254,7 @@ function route(diagram, placed, warnings) {
   const cx = (n) => n.x + n.width / 2, cy = (n) => n.y + n.height / 2;
   const colOf = (n) => placed.col.get(n.id);
   const rowTop = (n) => cy(n) - NODE_CY;
-  const gapX = (c, i) => placed.colX[c] + HALF + 12 + SLOT * i; // run i in the gap right of column c
+  const gapX = (c, i) => placed.colX[c] + HALF + 12 + (placed.shift.get(c) ?? 0) + SLOT * i; // run i in the gap right of column c
   const trackY = (top, k) => top + 12 + TRACK * k;                           // run k in a row's top zone
   const SLOTS = [0, 1, 2, 3, 4], TRACKS = [0, 1, 2];
 
@@ -246,13 +269,18 @@ function route(diagram, placed, warnings) {
     if (placed.nodes.some((n) => n.id !== run.from && n.id !== run.to && x2 > n.x && x1 < n.x + n.width && y2 > n.y && y1 < n.y + n.height)) return true;
     return drawn.some((d) => d.h === run.h && d.at === run.at && d.lo < run.hi && run.lo < d.hi && d.from !== run.from && d.to !== run.to);
   };
+  // How many flows already drawn a run cuts across.
+  const cuts = (run) => drawn.filter((d) => d.h !== run.h && d.at > run.lo && d.at < run.hi && run.at > d.lo && run.at < d.hi).length;
   const settle = (e, candidates) => {
     let best = null;
     for (const c of candidates) {
       const points = clean(c.points);
-      const faults = runsOf(points, e).filter(bad).length;
-      if (!best || faults < best.faults) best = { points, label: c.label, faults };
-      if (!faults) break;
+      const runs = runsOf(points, e);
+      const faults = runs.filter(bad).length;
+      if (best && faults > best.faults) continue;
+      const crossings = runs.reduce((n, run) => n + cuts(run), 0);
+      if (!best || faults < best.faults || crossings < best.crossings) best = { points, label: c.label, faults, crossings };
+      if (!faults && !crossings) break;
     }
     if (best.faults) warnings.push({ code: 'auto-layout', message: `Flow "${e.id}" has no clean route; it may cross a shape or run over another flow.`, elementId: e.id });
     drawn.push(...runsOf(best.points, e));
@@ -263,16 +291,27 @@ function route(diagram, placed, warnings) {
     const a = node.get(e.from), b = node.get(e.to);
     const [ca, cb] = [colOf(a), colOf(b)];
     const w = labelWidth(e);
-    if (a.attachedTo !== undefined && cb > ca) {
+    const host = a.attachedTo !== undefined ? node.get(a.attachedTo) : undefined;
+    if (host && cb > ca && a.y > host.y) {
       // Out of the bottom of a boundary event: straight down to the target's row, or across the top
       // zone of the row below the task and down a column gap.
       const [sx, sy, bx, by] = [cx(a), a.y + a.height, b.x, cy(b)];
-      const below = rowTop(node.get(a.attachedTo)) + ROW;
+      const below = rowTop(host) + ROW;
       if (by > sy) yield { points: [[sx, sy], [sx, by], [bx, by]], label: [sx + 8 + w / 2, by - 10] };
       for (const k of TRACKS) for (const i of SLOTS) {
         const [x, y] = [gapX(cb - 1, i), trackY(below, k)];
         yield { points: [[sx, sy], [sx, y], [x, y], [x, by], [bx, by]], label: [sx + 8 + w / 2, y - 7] };
       }
+    }
+    if (host && cb > ca && a.y < host.y && a.x + a.width + BOUNDARY_PITCH <= host.x + host.width) {
+      // Out of the top of a boundary event that has another to its right: over it under the row
+      // above and up a column gap, or straight up. The corner one leaves sideways like any shape.
+      const [sx, sy, bx, by] = [cx(a), a.y, b.x, cy(b)];
+      for (const k of TRACKS) for (const i of SLOTS) {
+        const [x, y] = [gapX(cb - 1, i), rowTop(host) - 8 - TRACK * k];
+        if (by < y) yield { points: [[sx, sy], [sx, y], [x, y], [x, by], [bx, by]], label: [sx + 8 + w / 2, y - 7] };
+      }
+      yield { points: [[sx, sy], [sx, by], [bx, by]], label: [sx + 8 + w / 2, by - 10] };
     }
     const [ax, bx, ay, by] = [a.x + a.width, b.x, cy(a), cy(b)];
     if (placed.back.has(e.id) || cb <= ca) {
@@ -285,6 +324,15 @@ function route(diagram, placed, warnings) {
           const [gx, yb] = [gapX(cb, i), trackY(rowTop(b), k2)];
           yield { points: [[cx(a), a.y], [cx(a), ya], [gx, ya], [gx, yb], [cx(b), yb], [cx(b), b.y]], label: [cx(a) - 8 - w / 2, ya - 7] };
         }
+      }
+      // Or down the gap before the target, into its top or into its side like a flow going forward.
+      if (rowTop(a) !== rowTop(b) && cb > 0) for (const k of TRACKS) for (const i of SLOTS) {
+        const [ya, gx] = [trackY(rowTop(a), k), gapX(cb - 1, i)];
+        for (const k2 of TRACKS) {
+          const yb = trackY(rowTop(b), k2);
+          yield { points: [[cx(a), a.y], [cx(a), ya], [gx, ya], [gx, yb], [cx(b), yb], [cx(b), b.y]], label: [cx(a) - 8 - w / 2, ya - 7] };
+        }
+        yield { points: [[cx(a), a.y], [cx(a), ya], [gx, ya], [gx, cy(b)], [b.x, cy(b)]], label: [cx(a) - 8 - w / 2, ya - 7] };
       }
       return;
     }

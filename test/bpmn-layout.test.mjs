@@ -184,7 +184,7 @@ test('bpmn auto: a long flow label sits clear of every shape', () => {
   }
 });
 
-test('bpmn auto: boundary events sit on the bottom border of their task and their flows leave downwards', () => {
+test('bpmn auto: a boundary event sits on the border of its task that faces what it leads to', () => {
   const pegados = load('pegados');
   const warnings = [];
   const doc = layoutBpmn(pegados, warnings);
@@ -192,18 +192,40 @@ test('bpmn auto: boundary events sit on the bottom border of their task and thei
   assert.doesNotThrow(() => validateSchema('bpmn', doc));
   const box = (id) => doc.nodes.find((n) => n.id === id);
   const host = box('a');
-  for (const id of ['t', 'm']) {
+  // "t" leads to the lane above and "m" to the row below.
+  for (const [id, border] of [['t', host.y], ['m', host.y + host.height]]) {
     const e = box(id);
-    assert.ok(e.y < host.y + host.height && e.y + e.height > host.y + host.height, `${id} is not on the bottom border`);
+    assert.ok(e.y < border && e.y + e.height > border, `${id} is not on the border that faces its target`);
     assert.ok(e.x >= host.x && e.x + e.width <= host.x + host.width, `${id} is not within the task's width`);
     const flow = doc.edges.find((f) => f.from === id);
-    assert.deepEqual(flow.waypoints[0], [cx(e), e.y + e.height], `${id} does not leave through its bottom`);
+    const [x, y] = flow.waypoints[0];
+    assert.ok((x === cx(e) && (y === e.y || y === e.y + e.height)) || (x === e.x + e.width && y === e.y + e.height / 2), `${id}'s flow does not start on the event`);
     for (const [[x1, y1], [x2, y2]] of segments(flow)) assert.ok(x1 === x2 || y1 === y2, `${flow.id} has a diagonal run`);
   }
+  assert.deepEqual(doc.edges.find((f) => f.from === 'm').waypoints[0], [cx(box('m')), box('m').y + box('m').height], 'm does not leave through its bottom');
+  assert.ok(doc.edges.find((f) => f.from === 't').waypoints.every(([, y]) => y <= host.y), "t's flow goes round its task");
   assert.ok(!overlap(box('t'), box('m')), 'the two events overlap');
   // What an event leads to is placed like any other step: clear of every shape but the event's own task.
   const grid = doc.nodes.filter((n) => n.attachedTo === undefined);
   for (const [i, a] of grid.entries()) for (const b of grid.slice(i + 1)) assert.ok(!overlap(a, b), `${a.id} overlaps ${b.id}`);
+});
+
+test('bpmn auto: two boundary events on top of a task leave without crossing each other or its label', () => {
+  const d = clone(load('pegados'));
+  Object.assign(d.nodes.find((n) => n.id === 'fm'), { lane: 'ag' });
+  const doc = layoutBpmn(d);
+  const [t, m] = ['t', 'm'].map((id) => doc.edges.find((f) => f.from === id));
+  const crosses = ([[ax, ay], [bx, by]], [[cx1, cy1], [dx, dy]]) => (ax === bx) !== (cx1 === dx) && (ax === bx
+    ? ax > Math.min(cx1, dx) && ax < Math.max(cx1, dx) && cy1 > Math.min(ay, by) && cy1 < Math.max(ay, by)
+    : cx1 > Math.min(ax, bx) && cx1 < Math.max(ax, bx) && ay > Math.min(cy1, dy) && ay < Math.max(cy1, dy));
+  for (const p of segments(t)) for (const q of segments(m)) assert.ok(!crosses(p, q), 'the two flows cross');
+  const host = doc.nodes.find((n) => n.id === 'a');
+  for (const id of ['t', 'm']) assert.ok(doc.nodes.find((n) => n.id === id).y < host.y, `${id} is not on the top border`);
+  // The label to the left stays clear of every flow.
+  for (const n of doc.nodes.filter((x) => x.labelBox)) for (const f of doc.edges) for (const [[x1, y1], [x2, y2]] of segments(f)) {
+    const b = n.labelBox;
+    assert.ok(!(Math.max(x1, x2) > b.x && Math.min(x1, x2) < b.x + b.width && Math.max(y1, y2) > b.y && Math.min(y1, y2) < b.y + b.height), `${f.id} runs over the label of ${n.id}`);
+  }
 });
 
 test('bpmn auto: a boundary event must be an intermediate event on a task, with nothing flowing in', () => {

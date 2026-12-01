@@ -42,9 +42,13 @@ mixing them fails validation.
   subprocesses, data objects, annotations, groups and milestones need
   coordinates and are refused here.
 - A boundary event is an intermediate `event` with `attachedTo` naming a task
-  or a subprocess, and `interrupting: false` when the task goes on. It is drawn
-  on the bottom border of that task, belongs to the task's lane, and only has
-  flows going out; what it leads to is placed one row below the task.
+  or a subprocess, and `interrupting: false` when the task goes on. It belongs
+  to the task's lane and only has flows going out. It is drawn on the bottom
+  border of the task, and what it leads to in that lane is placed one row
+  below; when everything it leads to is above the task (another lane), it is
+  drawn on the top border instead, so its flow does not go round the task.
+- Among the routes that cross no shape and run over no other flow, a flow
+  takes the one that cuts across the fewest flows already drawn.
 
 ```json
 {
