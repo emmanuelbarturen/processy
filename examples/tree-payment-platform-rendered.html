@@ -589,7 +589,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     html[data-frame] .container { height: 100%; overflow: hidden; }
     html[data-frame] .diagram-container {
       height: 100%;
-      padding: 6px !important;
+      padding: 4.5px 2px 6px !important;
       border: 0 !important;
       border-radius: 0 !important;
       box-shadow: none !important;
@@ -16877,6 +16877,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       button.addEventListener('click', function () { Archify.theme.toggle(); });
       container.appendChild(button);
 
+      // The drawing's box on screen: everything in the svg but its style and definitions.
+      function drawingBox() {
+        var box = null;
+        Array.prototype.forEach.call(svg.children, function (child) {
+          if (/^(defs|style|title|desc)$/i.test(child.tagName)) return;
+          var r = child.getBoundingClientRect();
+          if (!r.width && !r.height) return;
+          box = box
+            ? { left: Math.min(box.left, r.left), top: Math.min(box.top, r.top), right: Math.max(box.right, r.right), bottom: Math.max(box.bottom, r.bottom) }
+            : { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+        });
+        return box;
+      }
+
+      // The theme button lines up with the drawing's right edge, and the host gets the box to line up its own controls.
+      function align() {
+        var box = drawingBox();
+        if (!box) return;
+        button.style.right = Math.max(0, container.getBoundingClientRect().right - box.right) + 'px';
+        emit('bounds', { left: box.left, top: box.top, right: box.right, bottom: box.bottom });
+      }
+
       // Host ids are looked up in these maps, never spliced into a selector.
       var nodes = Object.create(null);
       var incoming = Object.create(null);
@@ -17046,6 +17068,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function layout() {
         clear(true);
         Object.keys(current.nodes).forEach(function (id) { paintNode(id, current.nodes[id], true); });
+        align();
       }
 
       function state() {
@@ -17274,6 +17297,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         receive(event.data);
       });
       emit('ready');
+      align();
 
       return {
         active: active,

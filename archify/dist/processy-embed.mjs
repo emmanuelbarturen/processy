@@ -600,7 +600,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     html[data-frame] .container { height: 100%; overflow: hidden; }
     html[data-frame] .diagram-container {
       height: 100%;
-      padding: 6px !important;
+      padding: 4.5px 2px 6px !important;
       border: 0 !important;
       border-radius: 0 !important;
       box-shadow: none !important;
@@ -16935,6 +16935,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       button.addEventListener('click', function () { Archify.theme.toggle(); });
       container.appendChild(button);
 
+      // The drawing's box on screen: everything in the svg but its style and definitions.
+      function drawingBox() {
+        var box = null;
+        Array.prototype.forEach.call(svg.children, function (child) {
+          if (/^(defs|style|title|desc)$/i.test(child.tagName)) return;
+          var r = child.getBoundingClientRect();
+          if (!r.width && !r.height) return;
+          box = box
+            ? { left: Math.min(box.left, r.left), top: Math.min(box.top, r.top), right: Math.max(box.right, r.right), bottom: Math.max(box.bottom, r.bottom) }
+            : { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+        });
+        return box;
+      }
+
+      // The theme button lines up with the drawing's right edge, and the host gets the box to line up its own controls.
+      function align() {
+        var box = drawingBox();
+        if (!box) return;
+        button.style.right = Math.max(0, container.getBoundingClientRect().right - box.right) + 'px';
+        emit('bounds', { left: box.left, top: box.top, right: box.right, bottom: box.bottom });
+      }
+
       // Host ids are looked up in these maps, never spliced into a selector.
       var nodes = Object.create(null);
       var incoming = Object.create(null);
@@ -17104,6 +17126,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function layout() {
         clear(true);
         Object.keys(current.nodes).forEach(function (id) { paintNode(id, current.nodes[id], true); });
+        align();
       }
 
       function state() {
@@ -17332,6 +17355,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         receive(event.data);
       });
       emit('ready');
+      align();
 
       return {
         active: active,
@@ -18753,7 +18777,7 @@ function processNodes(nodes, containers, edges) {
   const linked = new Set(edges.flatMap((e) => inside.has(e.from) ? [e.to] : inside.has(e.to) ? [e.from] : []));
   return nodes.filter((n) => inside.has(n.id) || linked.has(n.id));
 }
-function compileBpmn({ diagram }) {
+function compileBpmn({ diagram, marginX = MARGIN, marginTop = MARGIN }) {
   const layoutWarnings = [];
   if (diagram.layout === "auto") diagram = layoutBpmn(diagram, layoutWarnings);
   const meta = diagram.meta ?? {};
@@ -18808,7 +18832,7 @@ function compileBpmn({ diagram }) {
   const boxes = [...pools, ...lanes, ...milestones, ...nodes, ...nodes.filter((n) => n.label?.trim() && EXTERNAL.has(n.kind)).map(labelArea)];
   const xs = [...boxes.flatMap((b) => [b.x, b.x + b.width]), ...routed.flatMap(({ points }) => points.map((p) => p[0]))];
   const ys = [...boxes.flatMap((b) => [b.y, b.y + b.height]), ...routed.flatMap(({ points }) => points.map((p) => p[1]))];
-  const viewBox = xs.length ? [r22(Math.min(...xs) - MARGIN), r22(Math.min(...ys) - MARGIN), r22(Math.max(...xs) - Math.min(...xs) + 2 * MARGIN), r22(Math.max(...ys) - Math.min(...ys) + 2 * MARGIN)] : [0, 0, 2 * MARGIN, 2 * MARGIN];
+  const viewBox = xs.length ? [r22(Math.min(...xs) - marginX), r22(Math.min(...ys) - marginTop), r22(Math.max(...xs) - Math.min(...xs) + 2 * marginX), r22(Math.max(...ys) - Math.min(...ys) + marginTop + MARGIN)] : [0, 0, 2 * MARGIN, 2 * MARGIN];
   const locale = meta.locale;
   const isGroup = (n) => n.kind === "group";
   const isBoundary = (n) => n.attachedTo !== void 0;
@@ -22851,6 +22875,8 @@ var template = node_fs_default.readFileSync(new URL("../assets/template.html", "
 </head>`);
 
 // archify/embed/index.mjs
+var FRAME_MARGIN_X = 8;
+var FRAME_MARGIN_TOP = 18;
 var CHOICES = {
   preset: ["classic", "signal-flow", "blueprint", "editorial"],
   motion: ["live", "still"],
@@ -22864,7 +22890,7 @@ function renderProcessEmbed(diagram, { preset = "classic", motion = "live", them
   validateSchema("bpmn", diagram);
   const meta = { ...diagram.meta, visual_preset: preset, ...locale === void 0 ? {} : { locale } };
   const doc = { ...diagram, meta };
-  const compiled = compileBpmn({ diagram: doc });
+  const compiled = compileBpmn({ diagram: doc, marginX: FRAME_MARGIN_X, marginTop: FRAME_MARGIN_TOP });
   return applyTemplate(template2, {
     title: meta.title,
     subtitle: meta.subtitle,
