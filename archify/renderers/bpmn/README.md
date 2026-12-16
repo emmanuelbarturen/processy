@@ -101,6 +101,12 @@ other element stays valid when the process needs it.
 | Flows | edge `kind` `sequence` or `message` |
 | Participants | `pools` and `lanes` |
 
+A process is drawn as one pool named after the process, and whoever does each
+step (a role, a team, an agent) is a lane inside that pool, so the lanes sit
+together; steps in different lanes are joined by `sequence` flows. A second
+pool is only for a participant outside the process (a customer, a supplier),
+reached by `message` flows.
+
 ## Input (with coordinates)
 
 ```json
