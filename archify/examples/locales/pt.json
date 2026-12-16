@@ -83,6 +83,8 @@
   "viewer.preset.blueprint.hint": "Revisão de engenharia",
   "viewer.preset.editorial": "Editorial",
   "viewer.preset.editorial.hint": "Notas de publicação e lançamento",
+  "viewer.preset.biz": "Biz",
+  "viewer.preset.biz.hint": "Cores de processos de negócio",
   "viewer.preset.badge.signalFlow": "FLUXO DE SINAL",
   "viewer.preset.badge.blueprint": "PLANTA / REV 01",
   "viewer.preset.badge.editorial": "EDITORIAL / NOTA DE CAMPO",

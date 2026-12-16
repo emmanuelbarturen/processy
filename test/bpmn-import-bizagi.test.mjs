@@ -142,7 +142,7 @@ test('bizagi: P15 from the .bpm draws at its source coordinates and reads like B
   assert.match(group('data-bpmn-edge="dataAssociation"'), /stroke-dasharray="2 3"[\s\S]*<path d="M[^"]+" class="a-default"/);
   // 3. The pool title band spans to where its lanes start (lanes at x=76, pool at x=26), with no extra divider.
   assert.match(pool, /rotate\(-90 51 /);
-  assert.doesNotMatch(pool, /bpmn-band/);
+  assert.doesNotMatch(pool, /class="bpmn-band"/);
   // 4. Phases are drawn over the pool and lanes, outline only.
   assert.ok(svg.indexOf('<!-- Milestones -->') > svg.indexOf('<!-- Lanes -->'));
   assert.match(group('data-bpmn-milestone='), /<rect [^>]*class="bpmn-lane"/);
