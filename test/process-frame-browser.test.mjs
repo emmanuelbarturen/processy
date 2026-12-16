@@ -77,6 +77,8 @@ document.body.appendChild(iframe);
     }),
     live: write('live.html', { preset: 'signal-flow', motion: 'live', theme: 'light' }),
     still: write('still.html', { preset: 'signal-flow', motion: 'still', theme: 'light' }),
+    biz: write('biz.html', { preset: 'biz', motion: 'still', theme: 'light' }),
+    classic: write('classic.html', { preset: 'classic', motion: 'still', theme: 'light' }),
   };
   return page;
 }
@@ -173,6 +175,28 @@ test('frame: state paints tone, detail and here; a new state replaces the old on
   assert.equal(await run(`document.querySelector('g[data-node-id="${A}"]').getAttribute('aria-label')`), 'Focus Registrar solicitud');
   assert.equal(await run(`document.querySelector('g[data-node-id="${B}"]').dataset.frameHere`), 'still');
   assert.equal(await run(`document.querySelector('.diagram-container > svg').getAttribute('viewBox')`), s.viewBox);
+});
+
+test('frame: in biz a symbol wears its type colour, follows the state tone, and text is sans', options, async () => {
+  const { run, load, biz, classic } = await open();
+  const look = () => run(`(() => { const g = (id) => document.querySelector('g[data-node-id="' + id + '"]');
+    const stroke = (e) => getComputedStyle(e).stroke;
+    const rings = g('timer').querySelectorAll('ellipse');
+    return { glyph: stroke(g('${A}').querySelector('.bpmn-glyph')), box: stroke(g('${A}').querySelector('[class*="c-"]:not(.c-mask)')),
+      font: getComputedStyle(g('${A}').querySelector('text')).fontFamily, rings: [stroke(rings[0]), stroke(rings[1])] }; })()`);
+  await load(biz);
+  const plain = await look();
+  assert.equal(plain.glyph, 'rgb(47, 103, 177)');
+  assert.match(plain.font, /^-apple-system/);
+  assert.equal(plain.rings[1], plain.rings[0], 'the inner ring of an intermediate event wears the outer ring colour');
+  await post({ type: 'state', nodes: { [A]: { tone: 'done' }, timer: { tone: 'done' } } });
+  const done = await look();
+  assert.equal(done.glyph, done.box);
+  assert.notEqual(done.glyph, plain.glyph);
+  assert.equal(done.rings[1], done.rings[0]);
+  assert.notEqual(done.rings[0], plain.rings[0]);
+  await load(classic);
+  assert.match((await look()).font, /^"?JetBrains Mono/);
 });
 
 test('frame: malformed messages are ignored and host text is never markup', options, async () => {

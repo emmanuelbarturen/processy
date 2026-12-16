@@ -139,12 +139,14 @@ function renderNode(node, locale, warnings, motion) {
 // A pool's band reaches to where its lanes start; their own edge then draws the divider.
 function renderContainer(box, kind, { band = BAND, divider = true } = {}) {
   const rect = `<rect x="${r2(box.x)}" y="${r2(box.y)}" width="${r2(box.width)}" height="${r2(box.height)}" class="bpmn-${kind}" stroke-width="1.25"/>`;
+  // The name band's own fill; a collapsed pool is all band. Transparent unless a style paints it.
+  const bandFill = `<rect x="${r2(box.x)}" y="${r2(box.y)}" width="${r2(box.collapsed ? box.width : band)}" height="${r2(box.height)}" class="bpmn-band-fill"/>`;
   const fit = fitLabel({ text: box.label, width: box.collapsed ? box.width - 2 * INNER : box.height - 2 * INNER, height: box.collapsed ? box.height - 2 * INNER : band - INNER, preferred: 12 });
-  if (box.collapsed) return `        <g data-bpmn-${kind}="${esc(box.id)}">${rect}${textLines(fit, centre(box))}</g>`;
+  if (box.collapsed) return `        <g data-bpmn-${kind}="${esc(box.id)}">${rect}${bandFill}${textLines(fit, centre(box))}</g>`;
   const [bx, by] = [box.x + band / 2, box.y + box.height / 2];
   const line = divider ? `<path d="M${pt([box.x + band, box.y])}V${r2(box.y + box.height)}" class="bpmn-band" stroke-width="1"/>` : '';
   const title = fit.lines.length ? `<g transform="rotate(-90 ${r2(bx)} ${r2(by)})">${textLines(fit, [bx, by])}</g>` : '';
-  return `        <g data-bpmn-${kind}="${esc(box.id)}">${rect}${line}${title}</g>`;
+  return `        <g data-bpmn-${kind}="${esc(box.id)}">${rect}${bandFill}${line}${title}</g>`;
 }
 
 // Phases are drawn over pools and lanes, outline only, so the pool fill does not wash them out.
@@ -327,6 +329,17 @@ ${renderDefinitions()}
           svg[data-bpmn-ui] .bpmn-glyph { fill: none; stroke: var(--glyph, var(--arrow)); stroke-linecap: round; stroke-linejoin: round; }
           svg[data-bpmn-ui] .bpmn-glyph .k { fill: var(--glyph, var(--text)); stroke: var(--glyph, var(--text)); }
           svg[data-bpmn-ui] .bpmn-glyph .kl { stroke: var(--glyph-bg, var(--mask)); }
+          svg[data-bpmn-ui] .bpmn-band-fill { fill: none; stroke: none; }
+          svg[data-bpmn-ui][data-preset="biz"] .bpmn-pool { fill: none; }
+          svg[data-bpmn-ui][data-preset="biz"] .bpmn-band-fill { fill: var(--lane-fill); }
+          svg[data-bpmn-ui][data-preset="biz"] .bpmn-glyph[data-tone="frontend"] { --glyph: var(--frontend-stroke); --glyph-bg: var(--frontend-fill); }
+          svg[data-bpmn-ui][data-preset="biz"] .bpmn-glyph[data-tone="backend"] { --glyph: var(--backend-stroke); --glyph-bg: var(--backend-fill); }
+          svg[data-bpmn-ui][data-preset="biz"] .bpmn-glyph[data-tone="cloud"] { --glyph: var(--cloud-stroke); --glyph-bg: var(--cloud-fill); }
+          svg[data-bpmn-ui][data-preset="biz"] .bpmn-glyph[data-tone="messagebus"] { --glyph: var(--messagebus-stroke); --glyph-bg: var(--messagebus-fill); }
+          svg[data-bpmn-ui][data-preset="biz"] .bpmn-glyph[data-tone="security"] { --glyph: var(--security-stroke); --glyph-bg: var(--security-fill); }
+          svg[data-bpmn-ui][data-preset="biz"] [data-bpmn-kind="event"] ellipse.a-default { stroke: var(--messagebus-stroke); }
+          svg[data-bpmn-ui][data-preset="biz"] text { font-family: -apple-system, "Inter", "Segoe UI", sans-serif; }
+          svg[data-bpmn-ui][data-preset="biz"] [data-bpmn-pool] text { font-weight: 600; }
         </style>
 ${layer('Pools', pools.map((p) => renderContainer(p, 'pool', poolStyle(p))).join('\n'))}
 ${layer('Lanes', lanes.map((l) => renderContainer(l, 'lane')).join('\n'))}

@@ -149,6 +149,19 @@ test('an authored meta.visual_preset survives the bake unless an explicit preset
   assert.equal(rootAttributes(fs.readFileSync(overridden.outputs[0].path, 'utf8'))['data-preset'], 'editorial');
 });
 
+test('a biz BPMN map exports with its type colours and sans face, without the page CSS', async () => {
+  const input = path.join(here, 'fixtures', 'bpmn', 'auto', 'revision.bpmn.json');
+  const result = await exportSvgArtifacts({ type: 'bpmn', input, output: path.join(scratch, 'revision-biz'), theme: 'light', preset: 'biz' });
+  const svg = fs.readFileSync(result.outputs[0].path, 'utf8');
+  assert.equal(rootAttributes(svg)['data-preset'], 'biz');
+  assert.match(svg, /--frontend-stroke:\s*#2f67b1/i);
+  assert.match(svg, /\[data-preset="biz"\] \.bpmn-glyph\[data-tone="frontend"\]/);
+  assert.match(svg, /\[data-preset="biz"\] \.bpmn-glyph\[data-tone="frontend"\][^{]*\{ stroke: #2f67b1;/i, 'the type colour reaches the symbol stroke');
+  assert.match(svg, /\[data-preset="biz"\] text \{ font-family: -apple-system/);
+  // The shared viewer stylesheet keeps its own vector-effect rules for other diagrams; the map and its styles use none.
+  assert.doesNotMatch(svg.replace(styleText(svg), ''), /vector-effect/);
+});
+
 test('variable substitution honours nested fallbacks and color-mix compiles to flat colours', () => {
   const table = new Map([['--a', '#102030'], ['--b', 'rgb(0, 0, 0)']]);
   const lookup = (name) => table.get(name) ?? null;

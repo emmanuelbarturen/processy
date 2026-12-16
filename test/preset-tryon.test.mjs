@@ -19,11 +19,11 @@ const CASES = {
   lifecycle: 'agent-run.lifecycle.json',
 };
 
-function render(mode, preset) {
-  const source = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', CASES[mode]), 'utf8'));
+function render(mode, preset, file = path.join(skillRoot, 'examples', CASES[mode])) {
+  const source = JSON.parse(fs.readFileSync(path.resolve(skillRoot, '..', file), 'utf8'));
   if (preset === undefined) delete source.meta.visual_preset;
   else source.meta.visual_preset = preset;
-  source.meta.animation = 'none';
+  if (mode !== 'bpmn') source.meta.animation = 'none'; // the BPMN schema has no animation field
   const fixtureName = preset || 'default';
   const input = path.join(tmp, `${mode}-${fixtureName}.json`);
   const output = path.join(tmp, `${mode}-${fixtureName}.html`);
@@ -112,6 +112,12 @@ test('same topology keeps identical canonical SVG geometry across all five style
   assert.equal(variants[2], variants[0]);
   assert.equal(variants[3], variants[0]);
   assert.equal(variants[4], variants[0]);
+});
+
+test('a BPMN map differs between styles only by data-preset', () => {
+  const normalize = (svg) => svg.replace(/ data-preset="(?:classic|signal-flow|blueprint|editorial|biz)"/, '');
+  const bpmn = ['classic', 'signal-flow', 'blueprint', 'editorial', 'biz'].map((preset) => normalize(svgBlock(render('bpmn', preset, 'test/fixtures/bpmn/auto/revision.bpmn.json'))));
+  assert.equal(new Set(bpmn).size, 1, 'a BPMN map differs between styles only by data-preset');
 });
 
 test('biz defines the same variables as editorial, in both themes', () => {

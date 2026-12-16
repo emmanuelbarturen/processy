@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "diagram_type": "bpmn",
+  "layout": "auto",
+  "meta": { "title": "Request review", "output": "revision.html" },
+  "pools": [
+    { "id": "company", "label": "Company" }
+  ],
+  "lanes": [
+    { "id": "agent", "pool": "company", "label": "Agent" },
+    { "id": "reviewer", "pool": "company", "label": "Reviewer" }
+  ],
+  "nodes": [
+    { "id": "start", "kind": "event", "position": "start", "trigger": "timer", "lane": "agent", "label": "Every morning" },
+    { "id": "collect", "kind": "task", "taskType": "service", "lane": "agent", "label": "Collect the requests" },
+    { "id": "rules", "kind": "task", "taskType": "businessRule", "lane": "agent", "label": "Apply the rules" },
+    { "id": "complete", "kind": "gateway", "gatewayType": "exclusive", "lane": "agent", "label": "Complete?" },
+    { "id": "review", "kind": "task", "taskType": "user", "lane": "reviewer", "label": "Review the request" },
+    { "id": "approved", "kind": "gateway", "gatewayType": "exclusive", "lane": "reviewer", "label": "Approved?" },
+    { "id": "record", "kind": "task", "taskType": "service", "lane": "agent", "label": "Record the decision" },
+    { "id": "notify", "kind": "task", "taskType": "send", "lane": "agent", "label": "Notify the customer" },
+    { "id": "end", "kind": "event", "position": "end", "lane": "agent", "label": "Request closed" },
+    { "id": "rejected", "kind": "event", "position": "end", "trigger": "error", "lane": "agent", "label": "Request rejected" }
+  ],
+  "edges": [
+    { "id": "e1", "from": "start", "to": "collect", "kind": "sequence" },
+    { "id": "e2", "from": "collect", "to": "rules", "kind": "sequence" },
+    { "id": "e3", "from": "rules", "to": "complete", "kind": "sequence" },
+    { "id": "e4", "from": "complete", "to": "review", "kind": "sequence", "label": "Yes" },
+    { "id": "e5", "from": "complete", "to": "rejected", "kind": "sequence", "label": "No" },
+    { "id": "e6", "from": "review", "to": "approved", "kind": "sequence" },
+    { "id": "e7", "from": "approved", "to": "record", "kind": "sequence", "label": "Yes" },
+    { "id": "e8", "from": "approved", "to": "notify", "kind": "sequence", "label": "No" },
+    { "id": "e9", "from": "record", "to": "notify", "kind": "sequence" },
+    { "id": "e10", "from": "notify", "to": "end", "kind": "sequence" }
+  ]
+}

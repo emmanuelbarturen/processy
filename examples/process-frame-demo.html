@@ -1151,6 +1151,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       stroke: var(--frame-tone);
       fill: color-mix(in srgb, var(--frame-tone) 16%, var(--mask));
     }
+    html[data-frame] svg[data-preset="biz"] [data-frame-tone] .bpmn-glyph { --glyph: var(--frame-tone); --glyph-bg: color-mix(in srgb, var(--frame-tone) 16%, var(--mask)); }
+    html[data-frame] svg[data-preset="biz"] [data-frame-tone] ellipse.a-default { stroke: var(--frame-tone); }
     /* State repaints at once; a fade would show a stale opacity. */
     html[data-frame] svg [data-frame-tone="pending"] { opacity: 0.5; transition: none; }
     html[data-frame] svg [data-frame-tone="pending"] [class*="c-"]:not(.c-mask) { stroke-dasharray: 4 3; }
@@ -19363,12 +19365,13 @@ function renderNode(node, locale, warnings, motion) {
 }
 function renderContainer(box, kind, { band = BAND2, divider = true } = {}) {
   const rect = `<rect x="${r22(box.x)}" y="${r22(box.y)}" width="${r22(box.width)}" height="${r22(box.height)}" class="bpmn-${kind}" stroke-width="1.25"/>`;
+  const bandFill = `<rect x="${r22(box.x)}" y="${r22(box.y)}" width="${r22(box.collapsed ? box.width : band)}" height="${r22(box.height)}" class="bpmn-band-fill"/>`;
   const fit = fitLabel({ text: box.label, width: box.collapsed ? box.width - 2 * INNER : box.height - 2 * INNER, height: box.collapsed ? box.height - 2 * INNER : band - INNER, preferred: 12 });
-  if (box.collapsed) return `        <g data-bpmn-${kind}="${escapeHtml(box.id)}">${rect}${textLines(fit, centre2(box))}</g>`;
+  if (box.collapsed) return `        <g data-bpmn-${kind}="${escapeHtml(box.id)}">${rect}${bandFill}${textLines(fit, centre2(box))}</g>`;
   const [bx, by] = [box.x + band / 2, box.y + box.height / 2];
   const line2 = divider ? `<path d="M${pt2([box.x + band, box.y])}V${r22(box.y + box.height)}" class="bpmn-band" stroke-width="1"/>` : "";
   const title = fit.lines.length ? `<g transform="rotate(-90 ${r22(bx)} ${r22(by)})">${textLines(fit, [bx, by])}</g>` : "";
-  return `        <g data-bpmn-${kind}="${escapeHtml(box.id)}">${rect}${line2}${title}</g>`;
+  return `        <g data-bpmn-${kind}="${escapeHtml(box.id)}">${rect}${bandFill}${line2}${title}</g>`;
 }
 function renderMilestone(m) {
   const fit = fitLabel({ text: m.label, width: m.width - 2 * INNER, height: Math.min(m.height, 2 * 12 * LINE_HEIGHT), preferred: 12 });
@@ -19530,6 +19533,17 @@ ${renderDefinitions()}
           svg[data-bpmn-ui] .bpmn-glyph { fill: none; stroke: var(--glyph, var(--arrow)); stroke-linecap: round; stroke-linejoin: round; }
           svg[data-bpmn-ui] .bpmn-glyph .k { fill: var(--glyph, var(--text)); stroke: var(--glyph, var(--text)); }
           svg[data-bpmn-ui] .bpmn-glyph .kl { stroke: var(--glyph-bg, var(--mask)); }
+          svg[data-bpmn-ui] .bpmn-band-fill { fill: none; stroke: none; }
+          svg[data-bpmn-ui][data-preset="biz"] .bpmn-pool { fill: none; }
+          svg[data-bpmn-ui][data-preset="biz"] .bpmn-band-fill { fill: var(--lane-fill); }
+          svg[data-bpmn-ui][data-preset="biz"] .bpmn-glyph[data-tone="frontend"] { --glyph: var(--frontend-stroke); --glyph-bg: var(--frontend-fill); }
+          svg[data-bpmn-ui][data-preset="biz"] .bpmn-glyph[data-tone="backend"] { --glyph: var(--backend-stroke); --glyph-bg: var(--backend-fill); }
+          svg[data-bpmn-ui][data-preset="biz"] .bpmn-glyph[data-tone="cloud"] { --glyph: var(--cloud-stroke); --glyph-bg: var(--cloud-fill); }
+          svg[data-bpmn-ui][data-preset="biz"] .bpmn-glyph[data-tone="messagebus"] { --glyph: var(--messagebus-stroke); --glyph-bg: var(--messagebus-fill); }
+          svg[data-bpmn-ui][data-preset="biz"] .bpmn-glyph[data-tone="security"] { --glyph: var(--security-stroke); --glyph-bg: var(--security-fill); }
+          svg[data-bpmn-ui][data-preset="biz"] [data-bpmn-kind="event"] ellipse.a-default { stroke: var(--messagebus-stroke); }
+          svg[data-bpmn-ui][data-preset="biz"] text { font-family: -apple-system, "Inter", "Segoe UI", sans-serif; }
+          svg[data-bpmn-ui][data-preset="biz"] [data-bpmn-pool] text { font-weight: 600; }
         </style>
 ${layer("Pools", pools.map((p) => renderContainer(p, "pool", poolStyle(p))).join("\n"))}
 ${layer("Lanes", lanes.map((l) => renderContainer(l, "lane")).join("\n"))}

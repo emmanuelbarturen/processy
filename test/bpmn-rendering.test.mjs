@@ -168,3 +168,25 @@ test('bpmn: long labels do not break auto layout', () => {
   assert.equal(ok, true);
   assert.doesNotMatch(svg, /NaN|undefined|Infinity/);
 });
+
+test('bpmn: every pool and lane has a name band as tall as itself; a closed pool is band all over', () => {
+  const containers = (doc) => {
+    const { svg } = compileBpmn({ diagram: doc });
+    return Object.fromEntries([...svg.matchAll(/<g data-bpmn-(pool|lane)="([^"]+)">(.*)$/gm)].map(([, kind, id, body]) => {
+      const rects = Object.fromEntries([...body.matchAll(/<rect x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)" class="([\w-]+)"/g)]
+        .map(([, x, y, width, height, cls]) => [cls, { x: +x, y: +y, width: +width, height: +height }]));
+      return [id, { kind, box: rects[`bpmn-${kind}`], band: rects['bpmn-band-fill'], divider: +(body.match(/class="bpmn-band"/) && body.match(/<path d="M([-\d.]+),/)[1]) }];
+    }));
+  };
+  const revision = containers(autoDocs.find((d) => d.meta.title === 'Request review'));
+  const lanes = Object.values(revision).filter((c) => c.kind === 'lane');
+  assert.equal(lanes.length, 2);
+  for (const [id, { kind, box, band, divider }] of Object.entries(revision)) {
+    assert.ok(band, `${id} has a band`);
+    // A lane's band ends at its divider; a pool's reaches to where its lanes start.
+    const width = kind === 'lane' ? divider - box.x : Math.min(...lanes.map((l) => l.box.x)) - box.x;
+    assert.deepEqual(band, { x: box.x, y: box.y, width, height: box.height }, id);
+  }
+  const closed = containers(autoDocs.find((d) => d.meta.title === 'Solicitud de compra')).proveedor;
+  assert.deepEqual(closed.band, closed.box);
+});
