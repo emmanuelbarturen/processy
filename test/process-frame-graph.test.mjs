@@ -47,7 +47,7 @@ test('frame: renderProcessEmbed marks the page and rejects bad input', async () 
   assert.throws(() => renderProcessEmbed(example, { motion: 'fast' }), (error) => error instanceof TypeError && /motion/.test(error.message));
   assert.throws(() => renderProcessEmbed(example, { theme: 'sepia' }), (error) => error instanceof TypeError && /theme/.test(error.message));
   assert.match(renderProcessEmbed(example, { preset: 'biz' }), /<html lang="en" data-theme="light" data-preset="biz" /);
-  assert.throws(() => renderProcessEmbed(example, { preset: 'bizagi' }), TypeError);
+  assert.throws(() => renderProcessEmbed(example, { preset: 'bizz' }), TypeError);
   assert.throws(() => renderProcessEmbed(example, { preset: 'neon' }), (error) => error instanceof TypeError && /preset/.test(error.message));
   assert.throws(() => renderProcessEmbed({ ...example, nodes: 'x' }));
 });
