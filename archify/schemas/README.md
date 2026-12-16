@@ -48,7 +48,8 @@ lower-priority message and fails no render; `validate`/`render`/`deliver`
 report rejected entries and the final resolved coverage to stderr.
 `visual_preset` accepts `classic` (the stable default), `signal-flow` (luminous
 motion-forward presentation), `blueprint` (high-contrast engineering review),
-or `editorial` (warm publication-style design review and documentation).
+`editorial` (warm publication-style design review and documentation), or `biz`
+(fixed colours per BPMN element type, in light and dark).
 Presets change only viewer styling; they do not alter semantic IDs or geometry.
 Every diagram page, and the Explainer footer, ends with a quiet line linking to email
 feedback, GitHub Issues and the GitHub repository (star). Set `meta.feedback_links: false`

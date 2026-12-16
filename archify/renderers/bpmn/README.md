@@ -85,6 +85,22 @@ mixing them fails validation.
 The layout aims at processes of up to about 20 steps with two or three
 participants. Larger ones are drawn, but flows may cross.
 
+## Recommended elements
+
+A process described in words is drawn by default with these elements; every
+other element stays valid when the process needs it.
+
+| Group | Elements |
+| --- | --- |
+| Start | `event` at `position` `start`, `trigger` `none`, `timer` or `message` |
+| Task | `task` with `taskType` `user`, `service`, `send`, `script` or `businessRule` |
+| Subprocess | `subprocess`, collapsed |
+| Gateway | `gateway` with `gatewayType` `exclusive` or `parallel` |
+| Intermediate event | `event` at `position` `intermediate`, `trigger` `timer` or `message`, free or attached to a task (`attachedTo`) |
+| End | `event` at `position` `end`, `trigger` `none`, `message` or `error` |
+| Flows | edge `kind` `sequence` or `message` |
+| Participants | `pools` and `lanes` |
+
 ## Input (with coordinates)
 
 ```json
@@ -155,8 +171,14 @@ import { renderProcessEmbed } from './archify/dist/processy-embed.mjs'; // brows
 const html = renderProcessEmbed(diagram, { preset: 'classic', motion: 'live', theme: 'light' }); // `locale` and `template` are optional too
 ```
 
-`preset` is `classic`, `signal-flow`, `blueprint` or `editorial`; `motion` is
-`live` or `still`; `theme` is `light` or `dark`. A bad option throws a
+`preset` is `classic`, `signal-flow`, `blueprint`, `editorial` or `biz`; `motion` is
+`live` or `still`; `theme` is `light` or `dark`. `biz` uses fixed colours per BPMN element type, in
+light and dark: tasks blue, start events green, gateways yellow, intermediate
+events ochre and end events red. In a BPMN map it also colours each symbol with
+its type colour, tints the name band of pools and lanes and leaves the pool
+body unfilled. It sets the map in the system sans typeface, so an exported image
+depends on the fonts installed on the machine. The exclusive gateway is drawn
+empty (no X) in every preset. A bad option throws a
 `TypeError`; a bad diagram throws the usual validation error. The bundle is
 built by `node scripts/build-embed.mjs` and loads on pages that are not
 cross-origin isolated.
