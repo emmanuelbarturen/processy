@@ -38,6 +38,7 @@ export const browserTestFiles = [
   'menu-modifier-browser.test.mjs',
   'export-selection-browser.test.mjs',
   'sequence-note-export-browser.test.mjs',
+  'bpmn-glyph-export-browser.test.mjs',
   'viewer-identifiers-browser.test.mjs',
   'repository-evidence-browser.test.mjs',
   'repository-evidence-types-browser.test.mjs',

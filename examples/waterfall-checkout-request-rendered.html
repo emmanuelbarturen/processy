@@ -7870,6 +7870,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           return names;
         })();
 
+        // Declare every variable that resolves to a value. An unset one
+        // (--glyph outside biz) stays undeclared: written out empty it would
+        // be a valid value and silence the var() fallback that paints it.
+        function declareVars(computedStyle) {
+          return varNames.map(function (n) {
+            var value = computedStyle.getPropertyValue(n).trim();
+            return value ? n + ': ' + value + ';' : '';
+          }).filter(Boolean).join(' ');
+        }
+
         // Resolve the full variable set for a given data-theme via an
         // off-DOM probe, independent of what the viewer is currently set to.
         function resolveVars(themeAttr) {
@@ -7882,9 +7892,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             var c = getComputedStyle(probe);
             return {
               background: c.getPropertyValue('--bg').trim(),
-              vars: varNames.map(function (n) {
-                return n + ': ' + c.getPropertyValue(n).trim() + ';';
-              }).join(' ')
+              vars: declareVars(c)
             };
           } finally {
             document.body.removeChild(probe);
@@ -7933,9 +7941,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           var lockedTheme = requestedTheme || document.documentElement.getAttribute('data-theme') || 'dark';
           var resolvedTheme = requestedTheme && resolveVars(lockedTheme);
           var computed = getComputedStyle(document.documentElement);
-          var vars = resolvedTheme ? resolvedTheme.vars : varNames.map(function (n) {
-            return n + ': ' + computed.getPropertyValue(n).trim() + ';';
-          }).join(' ');
+          var vars = resolvedTheme ? resolvedTheme.vars : declareVars(computed);
 
           // IMPORTANT: inject the resolved variables AFTER hostStyle,
           // otherwise hostStyle's ":root, [data-theme=\"dark\"] { ... }" rule
