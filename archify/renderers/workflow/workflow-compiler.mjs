@@ -5727,7 +5727,7 @@ function renderShapedNode(node) {
     firstBaseline = node.cy - ((fit.lines.length - 1) * fit.fontSize * 1.25) / 2 + fit.fontSize * 0.35;
   } else {
     outline = `<ellipse cx="${node.cx}" cy="${node.cy}" rx="${node.width / 2}" ry="${node.height / 2}" class="c-mask"/>
-          ${eventShape(box, { position: node.shape, tone }).replace(/\/>$/, `${anim}/>`)}`;
+          ${eventShape(box, { position: node.shape, tone, ring: { start: 1.25, end: 3 } }).replace(/\/>$/, `${anim}/>`)}`;
     // Below the circle (BPMN convention), in the 90px box the bpmn renderer uses: one line
     // if it fits down to 8px (the lane reserves little room below), otherwise at most two.
     const preferred = nodeTextFit.labelMinimum;

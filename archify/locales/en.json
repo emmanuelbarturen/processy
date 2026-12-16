@@ -98,6 +98,8 @@
   "viewer.preset.blueprint.hint": "Engineering review",
   "viewer.preset.editorial": "Editorial",
   "viewer.preset.editorial.hint": "Publication and launch notes",
+  "viewer.preset.biz": "Biz",
+  "viewer.preset.biz.hint": "Business process colours",
   "viewer.preset.badge.signalFlow": "SIGNAL FLOW",
   "viewer.preset.badge.blueprint": "BLUEPRINT / REV 01",
   "viewer.preset.badge.editorial": "EDITORIAL / FIELD NOTE",

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { variableNames } from './helpers/viewer-css.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const skillRoot = path.resolve(__dirname, '..', 'archify');
@@ -18,11 +19,11 @@ const CASES = {
   lifecycle: 'agent-run.lifecycle.json',
 };
 
-function render(mode, preset) {
-  const source = JSON.parse(fs.readFileSync(path.join(skillRoot, 'examples', CASES[mode]), 'utf8'));
+function render(mode, preset, file = path.join(skillRoot, 'examples', CASES[mode])) {
+  const source = JSON.parse(fs.readFileSync(path.resolve(skillRoot, '..', file), 'utf8'));
   if (preset === undefined) delete source.meta.visual_preset;
   else source.meta.visual_preset = preset;
-  source.meta.animation = 'none';
+  if (mode !== 'bpmn') source.meta.animation = 'none'; // the BPMN schema has no animation field
   const fixtureName = preset || 'default';
   const input = path.join(tmp, `${mode}-${fixtureName}.json`);
   const output = path.join(tmp, `${mode}-${fixtureName}.html`);
@@ -46,7 +47,7 @@ test('all five renderers expose one reader-controlled visual style picker', () =
     assert.match(html, /id="preset-label"/, mode);
     assert.match(html, /title="Choose visual style \(S cycles\)"/, mode);
     assert.match(html, /id="preset-menu" role="menu" aria-label="Visual style"/, mode);
-    for (const preset of ['classic', 'signal-flow', 'blueprint', 'editorial']) {
+    for (const preset of ['classic', 'signal-flow', 'blueprint', 'editorial', 'biz']) {
       assert.match(html, new RegExp(`data-preset-value="${preset}"[^>]+role="menuitemradio"`), `${mode}: ${preset}`);
     }
     assert.match(html, /Archify\.preset = \(function \(\)/, mode);
@@ -57,7 +58,7 @@ test('all five renderers expose one reader-controlled visual style picker', () =
 test('style selection synchronizes page, picker, and canonical SVG without touching geometry', () => {
   const html = render('architecture');
   const runtime = presetRuntime(html);
-  assert.match(runtime, /\['classic', 'signal-flow', 'blueprint', 'editorial'\]/);
+  assert.match(runtime, /\['classic', 'signal-flow', 'blueprint', 'editorial', 'biz'\]/);
   assert.match(runtime, /html\.setAttribute\('data-preset', preset\)/);
   assert.match(runtime, /svg\.setAttribute\('data-preset', preset\)/);
   assert.match(runtime, /data-preset-option/);
@@ -86,6 +87,8 @@ test('style picker follows the accessible menu-button interaction contract', () 
   assert.match(runtime, /case 'End':/);
   assert.match(runtime, /document\.addEventListener\('click'/);
   assert.match(html, /\.preset-option-swatch\.editorial/);
+  assert.match(html, /\.preset-option-swatch\.biz/);
+  assert.match(html, /data-preset-value="biz"/);
   assert.match(
     html,
     /@media \(max-width: 720px\)[\s\S]*?\.toolbar \{[\s\S]*?position: relative;/,
@@ -102,12 +105,27 @@ test('style try-on is session-only and unavailable to passive embeds', () => {
   assert.match(html, /@media print/);
 });
 
-test('same topology keeps identical canonical SVG geometry across all four styles', () => {
-  const normalize = (svg) => svg.replace(/ data-preset="(?:classic|signal-flow|blueprint|editorial)"/, '');
-  const variants = ['classic', 'signal-flow', 'blueprint', 'editorial'].map((preset) => normalize(svgBlock(render('architecture', preset))));
+test('same topology keeps identical canonical SVG geometry across all five styles', () => {
+  const normalize = (svg) => svg.replace(/ data-preset="(?:classic|signal-flow|blueprint|editorial|biz)"/, '');
+  const variants = ['classic', 'signal-flow', 'blueprint', 'editorial', 'biz'].map((preset) => normalize(svgBlock(render('architecture', preset))));
   assert.equal(variants[1], variants[0]);
   assert.equal(variants[2], variants[0]);
   assert.equal(variants[3], variants[0]);
+  assert.equal(variants[4], variants[0]);
+});
+
+test('a BPMN map differs between styles only by data-preset', () => {
+  const normalize = (svg) => svg.replace(/ data-preset="(?:classic|signal-flow|blueprint|editorial|biz)"/, '');
+  const bpmn = ['classic', 'signal-flow', 'blueprint', 'editorial', 'biz'].map((preset) => normalize(svgBlock(render('bpmn', preset, 'test/fixtures/bpmn/auto/revision.bpmn.json'))));
+  assert.equal(new Set(bpmn).size, 1, 'a BPMN map differs between styles only by data-preset');
+});
+
+test('biz defines every variable editorial does, plus only its planned extras, in both themes', () => {
+  const extras = ['--backend-text', '--canvas-dot', '--cloud-text', '--messagebus-text'];
+  for (const theme of ['light', 'dark']) {
+    const editorial = variableNames(`[data-preset="editorial"][data-theme="${theme}"]`);
+    assert.deepEqual(variableNames(`[data-preset="biz"][data-theme="${theme}"]`), [...editorial, ...extras].sort());
+  }
 });
 
 process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));

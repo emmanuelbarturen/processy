@@ -8,7 +8,7 @@ const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const templatePath = path.join(skillRoot, 'assets', 'template.html');
 
 export const BAKE_THEMES = ['light', 'dark'];
-export const BAKE_PRESETS = ['classic', 'signal-flow', 'blueprint', 'editorial'];
+export const BAKE_PRESETS = ['classic', 'signal-flow', 'blueprint', 'editorial', 'biz'];
 export const CAMO_MAX_BYTES = 5 * 1024 * 1024;
 
 const FONT_FALLBACK = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace";
@@ -506,6 +506,8 @@ export function bakeEmbeddedStylesheet(cssText, variables) {
     }
     for (const part of splitTopLevel(rule.selector, ',')) scopes.push({ selector: part.trim(), values });
   }
+  const scopedNames = new Set(scopes.flatMap((scope) => [...scope.values.keys()]));
+  const usesScoped = (value) => [...value.matchAll(/var\(\s*(--[\w-]+)/g)].some(([, name]) => scopedNames.has(name));
   const output = [];
   const emit = (selector, declarations) => {
     if (declarations.length) output.push(`${selector} { ${declarations.join('; ')}; }`);
@@ -520,16 +522,17 @@ export function bakeEmbeddedStylesheet(cssText, variables) {
     for (const declaration of rule.declarations) {
       if (declaration.property.startsWith('--')) continue;
       const value = substituteVariables(declaration.value, resolveWith(null));
-      if (value === null) pending.push(declaration);
-      else base.push(`${declaration.property}: ${compileColorMix(value)}${declaration.important ? ' !important' : ''}`);
+      // A fallback can resolve a declaration globally whose variable a scope still sets: expand it per scope too.
+      if (value === null || usesScoped(declaration.value)) pending.push({ declaration, value });
+      if (value !== null) base.push(`${declaration.property}: ${compileColorMix(value)}${declaration.important ? ' !important' : ''}`);
     }
     emit(rule.selector, base);
     if (!pending.length) continue;
     for (const scope of scopes) {
       const resolved = [];
-      for (const declaration of pending) {
+      for (const { declaration, value: global } of pending) {
         const value = substituteVariables(declaration.value, resolveWith(scope.values));
-        if (value !== null) resolved.push(`${declaration.property}: ${compileColorMix(value)}${declaration.important ? ' !important' : ''}`);
+        if (value !== null && value !== global) resolved.push(`${declaration.property}: ${compileColorMix(value)}${declaration.important ? ' !important' : ''}`);
       }
       emit(scopedSelector(scope.selector, rule.selector), resolved);
     }

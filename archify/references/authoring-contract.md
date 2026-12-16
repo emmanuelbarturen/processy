@@ -127,7 +127,8 @@ domain wording, and keep that authored override in the primary language.
 Omit `meta.visual_preset` by default. The renderer then opens the diagram in
 `classic` for both light and dark color modes. Color mode and visual preset are
 independent viewer state: switching Light / Dark must preserve the current
-preset. Author `signal-flow`, `blueprint`, or `editorial` only when the user
+preset. Author `signal-flow`, `blueprint`, `editorial`, or `biz` (fixed colours per BPMN
+element type, in light and dark) only when the user
 explicitly requests that visual style.
 
 ## Engineering profile default
@@ -533,9 +534,13 @@ sit below the circle and are shortened to two lines
 (`workflow/shape-label-shortened`). `sublabel`, `tag`, icons and brand marks are
 not drawn on shaped nodes.
 
-`bpmn` does not support automatic placement: every pool, lane, node and edge
-waypoint needs coordinates, so never write one from a description. Import the
-user's `.bpm` or `.bpmn` with `archify import bpmn` and edit the result. See
+A `bpmn` described in words uses `"layout": "auto"` and no coordinates; draw it
+with the recommended elements in
+[Recommended elements](../renderers/bpmn/README.md#recommended-elements) and use
+others only when the process needs them. The process is one pool named after the
+process, with a lane for whoever does each step; another pool is only for an
+outside participant, reached by `message` flows. Import the user's `.bpm` or
+`.bpmn` with `archify import bpmn` and edit the result. See
 [`../renderers/bpmn/README.md`](../renderers/bpmn/README.md).
 
 ### Lifecycle

@@ -98,6 +98,8 @@
   "viewer.preset.blueprint.hint": "مراجعة هندسية",
   "viewer.preset.editorial": "تحريري",
   "viewer.preset.editorial.hint": "ملاحظاتُ النشر والإطلاق",
+  "viewer.preset.biz": "Biz",
+  "viewer.preset.biz.hint": "ألوان عمليات الأعمال",
   "viewer.preset.badge.signalFlow": "تدفّق الإشارة",
   "viewer.preset.badge.blueprint": "مخطّط هندسي / إصدار ٠١",
   "viewer.preset.badge.editorial": "تحريري / ملاحظة ميدانية",

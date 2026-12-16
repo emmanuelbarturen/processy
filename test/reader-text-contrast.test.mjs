@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { blockDeclarations } from './helpers/viewer-css.mjs';
 
 // Static regression for tt-a1i/archify#1040: Passport, Finder and Figure-index
 // reader text must meet WCAG 2.2 SC 1.4.3 (4.5:1) in every light preset.
@@ -14,21 +15,6 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const css = fs.readFileSync(path.resolve(here, '..', 'viewer', 'viewer.css'), 'utf8');
 
 const FLOOR = 4.5;
-
-function blockDeclarations(blockSelector) {
-  const start = css.indexOf(blockSelector);
-  assert.ok(start >= 0, `preset block missing: ${blockSelector}`);
-  const open = css.indexOf('{', start);
-  let depth = 0;
-  for (let i = open; i < css.length; i++) {
-    if (css[i] === '{') depth++;
-    else if (css[i] === '}') {
-      depth--;
-      if (depth === 0) return css.slice(open + 1, i);
-    }
-  }
-  assert.fail(`unterminated block: ${blockSelector}`);
-}
 
 function token(block, name, fallbackBlock) {
   const m = block.match(new RegExp('--' + name + ':\\s*([^;]+);'));
@@ -82,6 +68,7 @@ const PRESETS = [
   { name: 'signal-flow', block: '[data-preset="signal-flow"][data-theme="light"]' },
   { name: 'blueprint', block: '[data-preset="blueprint"][data-theme="light"]' },
   { name: 'editorial', block: '[data-preset="editorial"][data-theme="light"]' },
+  { name: 'biz', block: '[data-preset="biz"][data-theme="light"]' },
 ];
 
 for (const preset of PRESETS) {
@@ -122,6 +109,7 @@ for (const preset of PRESETS) {
     'signal-flow': [253, 254, 254],
     blueprint: [248, 253, 255],
     editorial: [251, 247, 240],
+    biz: [255, 255, 255],
   };
   const outlineBg = OUTLINE_BG[preset.name].map((c) => c / 255);
 
@@ -158,4 +146,26 @@ test('reader accent override is wired to the failing selectors', () => {
     /\.node-finder-result em[\s\S]{0,400}var\(--reader-accent/.test(css),
     'finder count does not resolve --reader-accent',
   );
+});
+
+// Fill a `.t-<tone>` text gets in a preset/theme: the preset's `--<tone>-text`
+// when it declares one (biz wires `.t-<tone>` to it), else `--<tone>-stroke`.
+function textToneColor(preset, theme, tone) {
+  const block = blockDeclarations(`[data-preset="${preset}"][data-theme="${theme}"]`);
+  if (new RegExp(`--${tone}-text:`).test(block)) {
+    assert.ok(css.includes(`svg[data-preset="${preset}"] .t-${tone}`) && new RegExp(`\\.t-${tone}\\s*\\{\\s*fill:\\s*var\\(--${tone}-text\\)`).test(css), `.t-${tone} paints --${tone}-text`);
+    return token(block, `${tone}-text`);
+  }
+  return token(block, `${tone}-stroke`);
+}
+
+test('biz light: type-coloured text reaches 4.5:1 on the canvas, and BPMN strokes keep the reference colours', () => {
+  const block = blockDeclarations('[data-preset="biz"][data-theme="light"]');
+  assert.deepEqual(
+    ['frontend', 'backend', 'cloud', 'messagebus', 'security'].map((t) => [token(block, `${t}-fill`), token(block, `${t}-stroke`)].join('/').toUpperCase()),
+    ['#E6EFFB/#2F67B1', '#E4F2B2/#8DA62A', '#FFFBC4/#B3A230', '#FBF4D0/#A68B2C', '#F4B3B3/#A3262B'],
+  );
+  for (const tone of ['frontend', 'backend', 'database', 'cloud', 'security', 'messagebus', 'external']) {
+    assert.ok(ratio(textToneColor('biz', 'light', tone), [1, 1, 1]) >= FLOOR, tone);
+  }
 });

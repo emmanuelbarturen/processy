@@ -83,6 +83,8 @@
   "viewer.preset.blueprint.hint": "Technisches Review",
   "viewer.preset.editorial": "Editorial",
   "viewer.preset.editorial.hint": "Für Veröffentlichungen und Launch-Notizen",
+  "viewer.preset.biz": "Biz",
+  "viewer.preset.biz.hint": "Farben für Geschäftsprozesse",
   "viewer.preset.badge.signalFlow": "SIGNALFLUSS",
   "viewer.preset.badge.blueprint": "BAUPLAN / REV. 01",
   "viewer.preset.badge.editorial": "EDITORIAL / FELDNOTIZ",

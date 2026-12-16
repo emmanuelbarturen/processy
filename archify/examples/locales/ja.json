@@ -83,6 +83,8 @@
   "viewer.preset.blueprint.hint": "エンジニアリングレビュー向け",
   "viewer.preset.editorial": "エディトリアル",
   "viewer.preset.editorial.hint": "発行・公開ノート向け",
+  "viewer.preset.biz": "Biz",
+  "viewer.preset.biz.hint": "ビジネスプロセスの配色",
   "viewer.preset.badge.signalFlow": "シグナルフロー",
   "viewer.preset.badge.blueprint": "ブループリント / 改訂01",
   "viewer.preset.badge.editorial": "エディトリアル / フィールドノート",

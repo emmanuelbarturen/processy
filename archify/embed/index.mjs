@@ -8,7 +8,7 @@ const FRAME_MARGIN_X = 8;
 const FRAME_MARGIN_TOP = 18;
 
 const CHOICES = {
-  preset: ['classic', 'signal-flow', 'blueprint', 'editorial'],
+  preset: ['classic', 'signal-flow', 'blueprint', 'editorial', 'biz'],
   motion: ['live', 'still'],
   theme: ['light', 'dark'],
 };

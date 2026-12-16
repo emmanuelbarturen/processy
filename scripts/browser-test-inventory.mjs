@@ -69,4 +69,5 @@ export const browserTestFiles = [
   'node-index-route-browser.test.mjs',
   'update-notice-browser.test.mjs',
   'process-frame-browser.test.mjs',
+  'bpmn-glyph-export-browser.test.mjs',
 ];

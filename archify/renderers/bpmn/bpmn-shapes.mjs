@@ -1,5 +1,5 @@
 // Pure BPMN shape primitives: each returns SVG markup (no <svg> wrapper) for a {x,y,width,height} box.
-// Tone classes come from the template; glyph strokes use `a-default` so they follow the theme.
+// Tone classes come from the template; line marks use `a-default` and symbols the `bpmn-glyph` group, so both follow the theme.
 const TONE = { task: 'c-frontend', gateway: 'c-cloud', start: 'c-backend', end: 'c-security', intermediate: 'c-messagebus', data: 'c-database', plain: 'c-external' };
 
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -7,92 +7,117 @@ const num = (v) => String(r2(v));
 const pt = (x, y) => `${num(x)},${num(y)}`;
 const line = (cls, d, extra = '') => `<path d="${d}" class="${cls}"${extra}/>`;
 const stroke = (d, extra = '') => line('a-default', d, extra);
-// Stroked as well as filled so line-only parts (cancel X, envelope flap) still show.
-const fillGlyph = (d) => `<path d="${d}" class="t-primary" stroke="var(--text)" stroke-width="2" stroke-linejoin="round"/>`;
-const circleD = (cx, cy, r) => `M${num(cx - r)},${num(cy)}a${num(r)},${num(r)} 0 1,0 ${num(2 * r)},0a${num(r)},${num(r)} 0 1,0 ${num(-2 * r)},0`;
-const poly = (cx, cy, r, n) => Array.from({ length: n }, (_, i) => {
-  const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
-  return `${i ? 'L' : 'M'}${pt(cx + r * Math.cos(a), cy + r * Math.sin(a))}`;
-}).join('') + 'Z';
 const centre = (b) => [b.x + b.width / 2, b.y + b.height / 2];
 
-// Trigger glyphs, drawn around (c,d) within radius r. Returns [pathData, filledByDefault].
-const GLYPHS = {
-  message: (c, d, r) => `M${pt(c - r, d - 0.7 * r)}h${num(2 * r)}v${num(1.4 * r)}h${num(-2 * r)}zM${pt(c - r, d - 0.7 * r)}L${pt(c, d + 0.1 * r)}L${pt(c + r, d - 0.7 * r)}`,
-  timer: (c, d, r) => `${circleD(c, d, r)}M${pt(c, d - 0.7 * r)}V${num(d)}L${pt(c + 0.5 * r, d + 0.3 * r)}`,
-  link: (c, d, r) => `M${pt(c - r, d - 0.5 * r)}H${num(c)}V${num(d - r)}L${pt(c + r, d)}L${pt(c, d + r)}V${num(d + 0.5 * r)}H${num(c - r)}Z`,
-  terminate: (c, d, r) => circleD(c, d, 0.8 * r),
-  error: (c, d, r) => `M${pt(c - r, d + r)}L${pt(c - 0.4 * r, d - 0.2 * r)}L${pt(c + 0.1 * r, d + 0.3 * r)}L${pt(c + r, d - r)}L${pt(c + 0.4 * r, d + 0.2 * r)}L${pt(c - 0.1 * r, d - 0.3 * r)}Z`,
-  signal: (c, d, r) => `M${pt(c, d - r)}L${pt(c + r, d + 0.8 * r)}H${num(c - r)}Z`,
-  conditional: (c, d, r) => `M${pt(c - 0.7 * r, d - r)}h${num(1.4 * r)}v${num(2 * r)}h${num(-1.4 * r)}zM${pt(c - 0.4 * r, d - 0.45 * r)}h${num(0.8 * r)}M${pt(c - 0.4 * r, d)}h${num(0.8 * r)}M${pt(c - 0.4 * r, d + 0.45 * r)}h${num(0.8 * r)}`,
-  escalation: (c, d, r) => `M${pt(c, d - r)}L${pt(c + 0.8 * r, d + r)}L${pt(c, d + 0.4 * r)}L${pt(c - 0.8 * r, d + r)}Z`,
-  compensation: (c, d, r) => `M${pt(c, d)}L${pt(c + r, d - 0.7 * r)}V${num(d + 0.7 * r)}ZM${pt(c - r, d)}L${pt(c, d - 0.7 * r)}V${num(d + 0.7 * r)}Z`,
-  cancel: (c, d, r) => `M${pt(c - 0.8 * r, d - 0.8 * r)}L${pt(c + 0.8 * r, d + 0.8 * r)}M${pt(c + 0.8 * r, d - 0.8 * r)}L${pt(c - 0.8 * r, d + 0.8 * r)}`,
-  multiple: (c, d, r) => poly(c, d, r, 5),
+// The process builder's icon set, copied from its design: symbols on a 24-unit grid with a 1.5 stroke,
+// centred on (12,12). `k` is filled in the symbol colour; `kl` is a line in the background colour over a fill.
+const C = (r, attrs = '', cx = 12, cy = 12) => `<circle cx="${cx}" cy="${cy}" r="${r}" ${attrs}/>`;
+// The builder draws a nested symbol with a non-scaling stroke; the stroke is widened by 1/scale instead.
+const at = (scale, body) => `<g transform="translate(12 12) scale(${scale}) translate(-12 -12)" stroke-width="${1.5 / scale}">${body}</g>`;
+// Every unclassed element turns solid; a symbol with a line over its fill has its own `…Filled` entry.
+const filled = (body) => body.replace(/<(path|circle|rect|ellipse) (?![^>]*\bclass=)/g, '<$1 class="k" ');
+const GLYPH = {
+  timer: C(4.75) + '<path d="M12 9.25V12l1.75 1.25"/>',
+  timerFilled: C(4.75, 'class="k"') + '<path class="kl" d="M12 9.25V12l1.75 1.25"/>',
+  message: '<rect x="7.25" y="8.75" width="9.5" height="6.5" rx="1"/><path d="m7.5 9.25 4.5 3.25 4.5-3.25"/>',
+  messageFilled: '<rect class="k" x="7.25" y="8.75" width="9.5" height="6.5" rx="1"/><path class="kl" d="m7.75 9.5 4.25 3 4.25-3"/>',
+  signal: '<path d="M12 7.5 16.5 15.5h-9Z"/>',
+  condition: '<rect x="8.5" y="7.25" width="7" height="9.5" rx="1"/><path d="M10.25 10h3.5M10.25 12h3.5M10.25 14h3.5"/>',
+  multiple: '<path d="M12 7.25 16.5 10.5 14.8 15.75H9.2L7.5 10.5Z"/>',
+  parallel: '<path d="M10.75 7.25h2.5v3.5h3.5v2.5h-3.5v3.5h-2.5v-3.5h-3.5v-2.5h3.5Z"/>',
+  link: '<path d="M7.25 10.75H12v-2.5L16.75 12 12 15.75v-2.5H7.25Z"/>',
+  compensation: '<path d="M11.75 8.5v7L7.25 12Z"/><path d="M16.75 8.5v7L12.25 12Z"/>',
+  escalation: '<path d="M12 7.25 15.75 16.5 12 13.5 8.25 16.5Z"/>',
+  error: '<path d="M7.75 16.25 9.75 8.5l2.75 3.75 3.75-4.5-2 7.75-2.75-3.75Z"/>',
+  cancel: '<path d="m8.75 8.75 6.5 6.5m0-6.5-6.5 6.5" stroke-width="2"/>',
+  terminate: C(5, 'class="k"'),
+  user: C(2.25, '', 12, 9.75) + '<path d="M8 16.75a4 4 0 0 1 8 0"/>',
+  service: C(1.5) + C(3.5) + '<path d="M12 7v1.5m0 7V17m-5-5h1.5m7 0H17M8.46 8.46l1.06 1.06m4.96 4.96 1.06 1.06m0-7.08-1.06 1.06m-4.96 4.96-1.06 1.06"/>',
+  script: '<path d="M9.5 7.25h5.75c-1.25 1.5-1.25 3 0 4.75s1.25 3.25 0 4.75H9.5c1.25-1.5 1.25-3 0-4.75s-1.25-3.25 0-4.75Z"/><path d="M10.75 10h3m-2.75 4h3"/>',
+  manual: '<path d="M9 16.75V12a1 1 0 0 1 2 0V9a1 1 0 0 1 2 0v2V8.25a1 1 0 0 1 2 0v5.25a3.25 3.25 0 0 1-3.25 3.25Z"/>',
+  rule: '<rect x="7.75" y="8.5" width="8.5" height="7" rx="1"/><path d="M7.75 11h8.5m-8.5 2.25h8.5M10.75 11v4.5"/>',
+  loop: '<path d="M14.6 14.4a3.25 3.25 0 1 1 .65-3.65M15.25 8v2.75H12.5"/>',
+  multiInstance: '<path d="M10 9v6m2-6v6m2-6v6"/>',
+  subprocess: '<rect x="9.25" y="11.25" width="5.5" height="5.5" rx="1"/><path d="M12 12.5v3m-1.5-1.5h3"/>',
 };
+// Gateway interiors, from the builder's gateway icons.
+Object.assign(GLYPH, {
+  gatewayParallel: '<path d="M12 8v8m-4-4h8" stroke-width="2"/>',
+  gatewayInclusive: C(3.75, 'stroke-width="1.75"'),
+  gatewayEventBased: C(4.75) + C(3.75) + at(0.42, GLYPH.multiple),
+  gatewayComplex: '<path d="M12 7.75v8.5M7.75 12h8.5M9 9l6 6m0-6-6 6" stroke-width="1.75"/>',
+});
 
-export function eventShape(box, { position = 'start', trigger = 'none', throwing, interrupting = true, tone } = {}) {
+const r4 = (v) => Math.round(v * 1e4) / 1e4;
+// A builder symbol inside a `cell`-px square centred on (cx,cy). Stroke widths are divided by the
+// scale so they render at their grid width in px at any size, export included (no vector-effect).
+export function glyph(name, cx, cy, cell, { solid = false, tone, rotate = 0 } = {}) {
+  const s = r4(cell / 24);
+  const body = (solid ? GLYPH[`${name}Filled`] ?? filled(GLYPH[name]) : GLYPH[name])
+    .replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${r4(w / s)}"`);
+  const turn = rotate ? ` rotate(${rotate})` : '';
+  return `<g class="bpmn-glyph"${tone ? ` data-tone="${tone}"` : ''} transform="translate(${num(cx)} ${num(cy)}) scale(${s})${turn} translate(-12 -12)" stroke-width="${r4(1.5 / s)}">${body}</g>`;
+}
+const toneName = (cls) => cls.replace(/^c-/, '');
+
+const TRIGGER_GLYPH = {
+  ...Object.fromEntries(['message', 'timer', 'link', 'terminate', 'error', 'signal', 'escalation', 'compensation', 'cancel', 'multiple'].map((t) => [t, t])),
+  conditional: 'condition',
+};
+// Symbol cell per event position, as a share of the box: the builder's 18.5-unit ring in a 24-unit icon.
+const EVENT_CELL = { start: 24 / 18.5, intermediate: (24 / 18.5) * 0.78, end: (24 / 18.5) * 0.82 };
+export const EVENT_RING = { start: 1.5, intermediate: 1.5, end: 2.5, gap: 2 / 18.5 }; // widths in px; gap: share of the box between the two intermediate rings
+
+export function eventShape(box, { position = 'start', trigger = 'none', throwing, interrupting = true, tone, ring = EVENT_RING } = {}) {
   const [cx, cy] = centre(box);
   const rx = box.width / 2, ry = box.height / 2;
-  const sw = position === 'end' ? 3 : 1.25;
+  const d = Math.min(box.width, box.height);
+  const cls = tone || TONE[position] || TONE.start;
+  const sw = position === 'end' ? ring.end : position === 'intermediate' ? ring.intermediate : ring.start;
   const dash = interrupting ? '' : ' stroke-dasharray="3,2"';
-  const ring = (inset, extra = '') => `<ellipse cx="${num(cx)}" cy="${num(cy)}" rx="${num(rx - inset)}" ry="${num(ry - inset)}" class="${extra}"`;
-  let out = `${ring(sw / 2, tone || TONE[position] || TONE.start)} stroke-width="${sw}"${dash}/>`;
-  if (position === 'intermediate') out += `${ring(3 + 0.625, 'a-default')} stroke-width="1"${dash}/>`;
-  const glyph = GLYPHS[trigger];
-  if (glyph) {
-    const r = Math.min(rx, ry) * 0.45;
-    const d = glyph(cx, cy, r);
-    const filled = trigger === 'terminate' || (throwing ?? position === 'end') && trigger !== 'conditional';
-    out += filled ? fillGlyph(d) : stroke(d, ' stroke-linejoin="round"');
+  const ellipse = (inset, extra = '') => `<ellipse cx="${num(cx)}" cy="${num(cy)}" rx="${num(rx - inset)}" ry="${num(ry - inset)}" class="${extra}"`;
+  let out = `${ellipse(sw / 2, cls)} stroke-width="${sw}"${dash}/>`;
+  if (position === 'intermediate') out += `${ellipse(sw / 2 + ring.gap * d, 'a-default')} stroke-width="${sw}"${dash}/>`;
+  const name = TRIGGER_GLYPH[trigger];
+  if (name) {
+    const solid = trigger === 'terminate' || (throwing ?? position === 'end') && trigger !== 'conditional';
+    out += glyph(name, cx, cy, d * (EVENT_CELL[position] ?? EVENT_CELL.start), { solid, tone: toneName(cls) });
   }
   return out;
 }
 
+const GATEWAY_GLYPH = { parallel: 'gatewayParallel', inclusive: 'gatewayInclusive', eventBased: 'gatewayEventBased', complex: 'gatewayComplex' };
+
 export function gatewayShape(box, gatewayType = 'exclusive', { marker = true, tone = TONE.gateway } = {}) {
   const [cx, cy] = centre(box);
   const { x, y, width: w, height: h } = box;
-  let out = `<polygon points="${pt(cx, y)} ${pt(x + w, cy)} ${pt(cx, y + h)} ${pt(x, cy)}" class="${tone}" stroke-width="1.5" stroke-linejoin="round"/>`;
-  if (!marker) return out;
-  const r = Math.min(w, h) * 0.2;
-  const d = {
-    exclusive: `M${pt(cx - r, cy - r)}L${pt(cx + r, cy + r)}M${pt(cx + r, cy - r)}L${pt(cx - r, cy + r)}`,
-    parallel: `M${pt(cx - r, cy)}H${num(cx + r)}M${pt(cx, cy - r)}V${num(cy + r)}`,
-    inclusive: circleD(cx, cy, r * 1.1),
-    eventBased: `${circleD(cx, cy, r * 1.3)}${circleD(cx, cy, r * 1.0)}${poly(cx, cy, r * 0.7, 5)}`,
-    complex: `M${pt(cx - r, cy)}H${num(cx + r)}M${pt(cx, cy - r)}V${num(cy + r)}M${pt(cx - 0.7 * r, cy - 0.7 * r)}L${pt(cx + 0.7 * r, cy + 0.7 * r)}M${pt(cx + 0.7 * r, cy - 0.7 * r)}L${pt(cx - 0.7 * r, cy + 0.7 * r)}`,
-  }[gatewayType] ?? '';
-  return d ? out + stroke(d, ' stroke-width="2"') : out;
+  const out = `<polygon points="${pt(cx, y)} ${pt(x + w, cy)} ${pt(cx, y + h)} ${pt(x, cy)}" class="${tone}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  const name = GATEWAY_GLYPH[gatewayType]; // the exclusive gateway stays empty, as in the builder
+  return marker && name ? out + glyph(name, cx, cy, (Math.min(w, h) * 24) / 19, { tone: toneName(tone) }) : out;
 }
 
-const loopMark = (cx, cy) => stroke(`M${pt(cx + 4, cy - 3)}a${5},${5} 0 1,0 1,4M${pt(cx + 4, cy - 3)}l${-0.5},-3M${pt(cx + 4, cy - 3)}l3.5,0.5`, ' stroke-width="1.25"');
-
-// 14px task-type icons in the top-left corner, drawn at (x,y).
-const TASK_ICONS = {
-  user: (x, y) => `${circleD(x + 6, y + 4, 3)}M${pt(x + 1, y + 13)}v-2a5,4 0 0,1 10,0v2z`,
-  manual: (x, y) => `M${pt(x + 1, y + 9)}V${num(y + 3)}h2v4V${num(y + 1)}h2v6V${num(y + 2)}h2v5V${num(y + 4)}h2v6l-2,3h-6z`,
-  service: (x, y) => `${circleD(x + 7, y + 7, 2.5)}M${pt(x + 7, y)}v3M${pt(x + 7, y + 11)}v3M${pt(x, y + 7)}h3M${pt(x + 11, y + 7)}h3M${pt(x + 2, y + 2)}l2,2M${pt(x + 10, y + 10)}l2,2M${pt(x + 12, y + 2)}l-2,2M${pt(x + 4, y + 10)}l-2,2`,
-  receive: (x, y) => GLYPHS.message(x + 7, y + 7, 6.5),
-  script: (x, y) => `M${pt(x + 3, y)}h9v11q0,3 -3,3h-8q3,0 3,-3zM${pt(x + 5, y + 3)}h5M${pt(x + 5, y + 6)}h5M${pt(x + 5, y + 9)}h3`,
-  businessRule: (x, y) => `M${pt(x, y + 1)}h14v12h-14zM${pt(x, y + 5)}h14M${pt(x + 5, y + 5)}v8`,
+const TASK_GLYPH = { user: 'user', manual: 'manual', service: 'service', send: 'message', receive: 'message', script: 'script', businessRule: 'rule' };
+const WIDE_TASK_GLYPH = new Set(['service', 'send', 'receive', 'businessRule']);
+const LOOP_GLYPH = { standard: ['loop', 0], multiParallel: ['multiInstance', 0], multiSequential: ['multiInstance', 90] };
+const activityTone = toneName(TONE.task);
+const loopMark = (loop, cx, cy) => {
+  const [name, rotate] = LOOP_GLYPH[loop] ?? [];
+  return name ? glyph(name, cx, cy, 26, { tone: activityTone, rotate }) : '';
 };
 
-export function taskShape(box, { taskType = 'none', loop = false } = {}) {
+export function taskShape(box, { taskType = 'none', loop = 'none' } = {}) {
   const { x, y, width: w, height: h } = box;
   let out = `<rect x="${num(x)}" y="${num(y)}" width="${num(w)}" height="${num(h)}" rx="8" class="${TONE.task}" stroke-width="1.5"/>`;
-  if (taskType === 'send') out += fillGlyph(GLYPHS.message(x + 13, y + 13, 6.5)) + stroke(`M${pt(x + 6.5, y + 9.3)}L${pt(x + 13, y + 13.1)}L${pt(x + 19.5, y + 9.3)}`, ' stroke-width="1" style="stroke:var(--mask)"');
-  else if (TASK_ICONS[taskType]) out += stroke(TASK_ICONS[taskType](x + 6, y + 6), ' stroke-width="1.25" stroke-linejoin="round"');
-  if (loop) out += loopMark(x + w / 2, y + h - 8);
-  return out;
+  const name = TASK_GLYPH[taskType];
+  if (name) out += glyph(name, x + 16, y + 16, WIDE_TASK_GLYPH.has(taskType) ? 31.5 : 30, { solid: taskType === 'send', tone: activityTone });
+  return out + loopMark(loop, x + w / 2, y + h - 9);
 }
 
-export function subprocessShape(box, { collapsed = true, loop = false } = {}) {
+export function subprocessShape(box, { collapsed = true, loop = 'none' } = {}) {
   const { x, y, width: w, height: h } = box;
   let out = `<rect x="${num(x)}" y="${num(y)}" width="${num(w)}" height="${num(h)}" rx="8" class="${TONE.task}" stroke-width="1.5"/>`;
-  const my = y + h - 9;
-  if (collapsed) out += `<rect x="${num(x + w / 2 - 7)}" y="${num(my - 7)}" width="14" height="14" class="a-default" stroke-width="1"/>` + stroke(`M${pt(x + w / 2 - 4, my)}h8M${pt(x + w / 2, my - 4)}v8`, ' stroke-width="1.25"');
-  if (loop) out += loopMark(x + w / 2 + (collapsed ? -18 : 0), my);
-  return out;
+  if (collapsed) out += glyph('subprocess', x + w / 2, y + h - 16, 40, { tone: activityTone });
+  return out + loopMark(loop, x + w / 2 + (collapsed ? -18 : 0), y + h - 9);
 }
 
 export function dataObjectShape(box) {

@@ -98,6 +98,8 @@
   "viewer.preset.blueprint.hint": "工程評審",
   "viewer.preset.editorial": "編輯風格",
   "viewer.preset.editorial.hint": "適合發布與上線說明",
+  "viewer.preset.biz": "Biz",
+  "viewer.preset.biz.hint": "業務流程配色",
   "viewer.preset.badge.signalFlow": "訊號流",
   "viewer.preset.badge.blueprint": "藍圖 / 修訂 01",
   "viewer.preset.badge.editorial": "編輯風格 / 現場筆記",

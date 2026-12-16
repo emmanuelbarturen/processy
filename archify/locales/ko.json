@@ -110,6 +110,8 @@
   "viewer.preset.blueprint.hint": "엔지니어링 리뷰용",
   "viewer.preset.editorial": "에디토리얼",
   "viewer.preset.editorial.hint": "발행 및 출시 노트에 적합",
+  "viewer.preset.biz": "Biz",
+  "viewer.preset.biz.hint": "비즈니스 프로세스 색상",
   "viewer.preset.badge.signalFlow": "시그널 플로우",
   "viewer.preset.badge.blueprint": "블루프린트 / 개정 01",
   "viewer.preset.badge.editorial": "에디토리얼 / 현장 노트",

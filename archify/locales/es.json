@@ -110,6 +110,8 @@
   "viewer.preset.blueprint.hint": "Revisión de ingeniería",
   "viewer.preset.editorial": "Editorial",
   "viewer.preset.editorial.hint": "Notas de publicación y lanzamiento",
+  "viewer.preset.biz": "Biz",
+  "viewer.preset.biz.hint": "Colores de proceso de negocio",
   "viewer.preset.badge.signalFlow": "FLUJO DE SEÑAL",
   "viewer.preset.badge.blueprint": "PLANO / REV 01",
   "viewer.preset.badge.editorial": "EDITORIAL / NOTA DE CAMPO",

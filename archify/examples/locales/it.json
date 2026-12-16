@@ -83,6 +83,8 @@
   "viewer.preset.blueprint.hint": "Revisione tecnica",
   "viewer.preset.editorial": "Editoriale",
   "viewer.preset.editorial.hint": "Note di pubblicazione e lancio",
+  "viewer.preset.biz": "Biz",
+  "viewer.preset.biz.hint": "Colori dei processi aziendali",
   "viewer.preset.badge.signalFlow": "FLUSSO DI SEGNALE",
   "viewer.preset.badge.blueprint": "PROGETTO / REV. 01",
   "viewer.preset.badge.editorial": "EDITORIALE / NOTA SUL CAMPO",

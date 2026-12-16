@@ -121,7 +121,7 @@ test('baked SVGs use the same stylesheet variables the Viewer resolves per theme
   const blueprint = resolveThemeVariables(styles.rules, { theme: 'dark', preset: 'blueprint' });
   assert.notEqual(blueprint.get('--bg'), dark.get('--bg'), 'preset overrides land on top of theme');
   const canonical = extractCanonicalSvg(renderHtml('sequence'));
-  for (const preset of ['classic', 'signal-flow', 'blueprint', 'editorial']) {
+  for (const preset of ['classic', 'signal-flow', 'blueprint', 'editorial', 'biz']) {
     const svg = bakeSvg(canonical, { theme: 'dark', preset, diagramType: 'sequence', styles });
     assert.equal(rootAttributes(svg)['data-preset'], preset);
     assert.doesNotThrow(() => parseXml(svg));
@@ -147,6 +147,33 @@ test('an authored meta.visual_preset survives the bake unless an explicit preset
   const overridden = await exportSvgArtifacts({ type: 'sequence', input: inputPath, output: path.join(scratch, 'authored-preset-override'), theme: 'dark', preset: 'editorial' });
   assert.equal(overridden.preset, 'editorial');
   assert.equal(rootAttributes(fs.readFileSync(overridden.outputs[0].path, 'utf8'))['data-preset'], 'editorial');
+});
+
+test('a biz BPMN map exports with its type colours and sans face, without the page CSS', async () => {
+  const input = path.join(here, 'fixtures', 'bpmn', 'auto', 'revision.bpmn.json');
+  const result = await exportSvgArtifacts({ type: 'bpmn', input, output: path.join(scratch, 'revision-biz'), theme: 'light', preset: 'biz' });
+  const svg = fs.readFileSync(result.outputs[0].path, 'utf8');
+  assert.equal(rootAttributes(svg)['data-preset'], 'biz');
+  assert.match(svg, /--frontend-stroke:\s*#2f67b1/i);
+  assert.match(svg, /\[data-preset="biz"\] \.bpmn-glyph\[data-tone="frontend"\]/);
+  assert.match(svg, /\[data-preset="biz"\] \.bpmn-glyph\[data-tone="frontend"\][^{]*\{ stroke: #2f67b1;/i, 'the type colour reaches the symbol stroke');
+  assert.match(svg, /\[data-preset="biz"\] text \{ font-family: -apple-system/);
+  // The shared viewer stylesheet keeps its own vector-effect rules for other diagrams; the map and its styles use none.
+  assert.doesNotMatch(svg.replace(styleText(svg), ''), /vector-effect/);
+});
+
+test('a biz diagram bakes the darker type text of light and keeps the stroke colours in dark', () => {
+  const canonical = extractCanonicalSvg(renderHtml('architecture'));
+  const expected = {
+    light: { backend: '#5e7019', cloud: '#756a14', messagebus: '#7a6519' },
+    dark: { backend: '#a9c545', cloud: '#d4c24a', messagebus: '#cdae4a' },
+  };
+  for (const theme of ['light', 'dark']) {
+    const css = styleText(bakeSvg(canonical, { theme, preset: 'biz', diagramType: 'architecture', styles }));
+    for (const [tone, colour] of Object.entries(expected[theme])) {
+      assert.match(css, new RegExp(`svg\\[data-preset="biz"\\] \\.t-${tone} \\{ fill: ${colour}; \\}`), `${theme} .t-${tone}`);
+    }
+  }
 });
 
 test('variable substitution honours nested fallbacks and color-mix compiles to flat colours', () => {
