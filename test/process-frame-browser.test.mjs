@@ -267,7 +267,7 @@ test('frame: the heartbeat adds to each shape\'s own stroke width and never thin
     beat.play();
     return { authored: parseFloat(shape.getAttribute('stroke-width')), min: Math.min(...seen), max: Math.max(...seen) };
   })`);
-  assert.equal(widths[0].authored, 3);
+  assert.equal(widths[0].authored, 2.5);
   for (const w of widths) {
     assert.ok(w.min >= w.authored, JSON.stringify(w));
     assert.ok(w.max > w.authored, JSON.stringify(w));

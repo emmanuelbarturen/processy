@@ -6578,6 +6578,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           svg[data-bpmn-ui] .bpmn-head-hollow { fill: var(--mask); stroke: var(--arrow); }
           svg[data-bpmn-ui] .bpmn-hit { fill: transparent; stroke: none; }
           svg[data-bpmn-ui] :is(.bpmn-edge-label, .bpmn-halo) { paint-order: stroke; stroke: var(--mask); stroke-width: 3px; stroke-linejoin: round; }
+          svg[data-bpmn-ui] .bpmn-glyph { fill: none; stroke: var(--glyph, var(--arrow)); stroke-linecap: round; stroke-linejoin: round; }
+          svg[data-bpmn-ui] .bpmn-glyph .k { fill: var(--glyph, var(--text)); stroke: var(--glyph, var(--text)); }
+          svg[data-bpmn-ui] .bpmn-glyph .kl { stroke: var(--glyph-bg, var(--mask)); }
         </style>
         <!-- Pools -->
         <g data-bpmn-pool="pool-compras"><rect x="40" y="60" width="1200" height="360" class="bpmn-pool" stroke-width="1.25"/><g transform="rotate(-90 60 240)"><text class="t-primary" font-size="12" text-anchor="middle"><tspan x="60" y="244.2">Empresa</tspan></text></g></g>
@@ -6670,72 +6673,72 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <!-- Nodes -->
         <g id="node-start" data-node-id="start" data-node-label="Necesidad detectada" tabindex="0" role="button" aria-label="Focus Necesidad detectada" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event">
           <title>Necesidad detectada</title>
-          <g data-animate="node" style="--step:0"><ellipse cx="140" cy="150" rx="19.38" ry="19.38" class="c-backend" stroke-width="1.25"/></g>
+          <g data-animate="node" style="--step:0"><ellipse cx="140" cy="150" rx="19.25" ry="19.25" class="c-backend" stroke-width="1.5"/></g>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="140" y="184.73">Necesidad</tspan><tspan x="140" y="198.48">detectada</tspan></text>
         </g>
         <g id="node-registrar" data-node-id="registrar" data-node-label="Registrar solicitud" tabindex="0" role="button" aria-label="Focus Registrar solicitud" aria-pressed="false" data-node-kind="task" data-bpmn-kind="task">
           <title>Registrar solicitud</title>
-          <g data-animate="node" style="--step:1"><rect x="200" y="110" width="120" height="80" rx="8" class="c-frontend" stroke-width="1.5"/><path d="M209,120a3,3 0 1,0 6,0a3,3 0 1,0 -6,0M207,129v-2a5,4 0 0,1 10,0v2z" class="a-default" stroke-width="1.25" stroke-linejoin="round"/></g>
+          <g data-animate="node" style="--step:1"><rect x="200" y="110" width="120" height="80" rx="8" class="c-frontend" stroke-width="1.5"/><g class="bpmn-glyph" data-tone="frontend" transform="translate(216 126) scale(1.25) translate(-12 -12)" stroke-width="1.2"><circle cx="12" cy="9.75" r="2.25" /><path d="M8 16.75a4 4 0 0 1 8 0"/></g></g>
           <text data-node-label="" class="t-primary" font-size="11" text-anchor="middle"><tspan x="260" y="154.98">Registrar</tspan><tspan x="260" y="168.73">solicitud</tspan></text>
         </g>
         <g id="node-gw-excl" data-node-id="gw-excl" data-node-label="¿Presupuesto?" tabindex="0" role="button" aria-label="Focus ¿Presupuesto?" aria-pressed="false" data-node-kind="gateway" data-bpmn-kind="gateway">
           <title>¿Presupuesto?</title>
-          <g data-animate="node" style="--step:2"><polygon points="400,130 420,150 400,170 380,150" class="c-cloud" stroke-width="1.5" stroke-linejoin="round"/><path d="M392,142L408,158M408,142L392,158" class="a-default" stroke-width="2"/></g>
+          <g data-animate="node" style="--step:2"><polygon points="400,130 420,150 400,170 380,150" class="c-cloud" stroke-width="1.5" stroke-linejoin="round"/></g>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="400" y="116.73">¿Presupuesto?</tspan></text>
         </g>
         <g id="node-aprobar" data-node-id="aprobar" data-node-label="Aprobar" tabindex="0" role="button" aria-label="Focus Aprobar" aria-pressed="false" data-node-kind="subprocess" data-bpmn-kind="subprocess">
           <title>Aprobar</title>
-          <g data-animate="node" style="--step:3"><rect x="460" y="110" width="120" height="80" rx="8" class="c-frontend" stroke-width="1.5"/><rect x="513" y="174" width="14" height="14" class="a-default" stroke-width="1"/><path d="M516,181h8M520,177v8" class="a-default" stroke-width="1.25"/></g>
+          <g data-animate="node" style="--step:3"><rect x="460" y="110" width="120" height="80" rx="8" class="c-frontend" stroke-width="1.5"/><g class="bpmn-glyph" data-tone="frontend" transform="translate(520 174) scale(1.6667) translate(-12 -12)" stroke-width="0.9"><rect x="9.25" y="11.25" width="5.5" height="5.5" rx="1"/><path d="M12 12.5v3m-1.5-1.5h3"/></g></g>
           <text data-node-label="" class="t-primary" font-size="11" text-anchor="middle"><tspan x="520" y="145.85">Aprobar</tspan></text>
         </g>
         <g id="node-rechazo" data-node-id="rechazo" data-node-label="Notificar rechazo" tabindex="0" role="button" aria-label="Focus Notificar rechazo" aria-pressed="false" data-node-kind="task" data-bpmn-kind="task">
           <title>Notificar rechazo</title>
-          <g data-animate="node" style="--step:3"><rect x="340" y="290" width="120" height="80" rx="8" class="c-frontend" stroke-width="1.5"/><path d="M346.5,298.45h13v9.1h-13zM346.5,298.45L353,303.65L359.5,298.45" class="t-primary" stroke="var(--text)" stroke-width="2" stroke-linejoin="round"/><path d="M346.5,299.3L353,303.1L359.5,299.3" class="a-default" stroke-width="1" style="stroke:var(--mask)"/></g>
+          <g data-animate="node" style="--step:3"><rect x="340" y="290" width="120" height="80" rx="8" class="c-frontend" stroke-width="1.5"/><g class="bpmn-glyph" data-tone="frontend" transform="translate(356 306) scale(1.3125) translate(-12 -12)" stroke-width="1.1429"><rect class="k" x="7.25" y="8.75" width="9.5" height="6.5" rx="1"/><path class="kl" d="m7.75 9.5 4.25 3 4.25-3"/></g></g>
           <text data-node-label="" class="t-primary" font-size="11" text-anchor="middle"><tspan x="400" y="334.98">Notificar</tspan><tspan x="400" y="348.73">rechazo</tspan></text>
         </g>
         <g id="node-gw-par" data-node-id="gw-par" data-node-label="Parallel gateway" tabindex="0" role="button" aria-label="Focus Parallel gateway" aria-pressed="false" data-node-kind="gateway" data-bpmn-kind="gateway">
           <title>Parallel gateway</title>
-          <g data-animate="node" style="--step:4"><polygon points="640,130 660,150 640,170 620,150" class="c-cloud" stroke-width="1.5" stroke-linejoin="round"/><path d="M632,150H648M640,142V158" class="a-default" stroke-width="2"/></g>
+          <g data-animate="node" style="--step:4"><polygon points="640,130 660,150 640,170 620,150" class="c-cloud" stroke-width="1.5" stroke-linejoin="round"/><g class="bpmn-glyph" data-tone="cloud" transform="translate(640 150) scale(2.1053) translate(-12 -12)" stroke-width="0.7125"><path d="M12 8v8m-4-4h8" stroke-width="0.95"/></g></g>
           
         </g>
         <g id="node-gw-inc" data-node-id="gw-inc" data-node-label="Inclusive gateway" tabindex="0" role="button" aria-label="Focus Inclusive gateway" aria-pressed="false" data-node-kind="gateway" data-bpmn-kind="gateway">
           <title>Inclusive gateway</title>
-          <g data-animate="node" style="--step:5"><polygon points="720,130 740,150 720,170 700,150" class="c-cloud" stroke-width="1.5" stroke-linejoin="round"/><path d="M711.2,150a8.8,8.8 0 1,0 17.6,0a8.8,8.8 0 1,0 -17.6,0" class="a-default" stroke-width="2"/></g>
+          <g data-animate="node" style="--step:5"><polygon points="720,130 740,150 720,170 700,150" class="c-cloud" stroke-width="1.5" stroke-linejoin="round"/><g class="bpmn-glyph" data-tone="cloud" transform="translate(720 150) scale(2.1053) translate(-12 -12)" stroke-width="0.7125"><circle cx="12" cy="12" r="3.75" stroke-width="0.8312"/></g></g>
           
         </g>
         <g id="node-gw-evt" data-node-id="gw-evt" data-node-label="Event-based gateway" tabindex="0" role="button" aria-label="Focus Event-based gateway" aria-pressed="false" data-node-kind="gateway" data-bpmn-kind="gateway">
           <title>Event-based gateway</title>
-          <g data-animate="node" style="--step:6"><polygon points="800,130 820,150 800,170 780,150" class="c-cloud" stroke-width="1.5" stroke-linejoin="round"/><path d="M789.6,150a10.4,10.4 0 1,0 20.8,0a10.4,10.4 0 1,0 -20.8,0M792,150a8,8 0 1,0 16,0a8,8 0 1,0 -16,0M800,144.4L805.33,148.27L803.29,154.53L796.71,154.53L794.67,148.27Z" class="a-default" stroke-width="2"/></g>
+          <g data-animate="node" style="--step:6"><polygon points="800,130 820,150 800,170 780,150" class="c-cloud" stroke-width="1.5" stroke-linejoin="round"/><g class="bpmn-glyph" data-tone="cloud" transform="translate(800 150) scale(2.1053) translate(-12 -12)" stroke-width="0.7125"><circle cx="12" cy="12" r="4.75" /><circle cx="12" cy="12" r="3.75" /><g transform="translate(12 12) scale(0.42) translate(-12 -12)"><path d="M12 7.25 16.5 10.5 14.8 15.75H9.2L7.5 10.5Z"/></g></g></g>
           
         </g>
         <g id="node-gw-cpx" data-node-id="gw-cpx" data-node-label="Complex gateway" tabindex="0" role="button" aria-label="Focus Complex gateway" aria-pressed="false" data-node-kind="gateway" data-bpmn-kind="gateway">
           <title>Complex gateway</title>
-          <g data-animate="node" style="--step:7"><polygon points="880,130 900,150 880,170 860,150" class="c-cloud" stroke-width="1.5" stroke-linejoin="round"/><path d="M872,150H888M880,142V158M874.4,144.4L885.6,155.6M885.6,144.4L874.4,155.6" class="a-default" stroke-width="2"/></g>
+          <g data-animate="node" style="--step:7"><polygon points="880,130 900,150 880,170 860,150" class="c-cloud" stroke-width="1.5" stroke-linejoin="round"/><g class="bpmn-glyph" data-tone="cloud" transform="translate(880 150) scale(2.1053) translate(-12 -12)" stroke-width="0.7125"><path d="M12 7.75v8.5M7.75 12h8.5M9 9l6 6m0-6-6 6" stroke-width="0.8312"/></g></g>
           
         </g>
         <g id="node-end-a" data-node-id="end-a" data-node-label="Cerrada" tabindex="0" role="button" aria-label="Focus Cerrada" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event">
           <title>Cerrada</title>
-          <g data-animate="node" style="--step:8"><ellipse cx="960" cy="150" rx="18.5" ry="18.5" class="c-security" stroke-width="3"/></g>
+          <g data-animate="node" style="--step:8"><ellipse cx="960" cy="150" rx="18.75" ry="18.75" class="c-security" stroke-width="2.5"/></g>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="960" y="184.73">Cerrada</tspan></text>
         </g>
         <g id="node-orden" data-node-id="orden" data-node-label="Emitir orden" tabindex="0" role="button" aria-label="Focus Emitir orden" aria-pressed="false" data-node-kind="task" data-bpmn-kind="task">
           <title>Emitir orden</title>
-          <g data-animate="node" style="--step:5"><rect x="580" y="290" width="120" height="80" rx="8" class="c-frontend" stroke-width="1.5"/><path d="M590.5,303a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0M593,296v3M593,307v3M586,303h3M597,303h3M588,298l2,2M596,306l2,2M598,298l-2,2M590,306l-2,2" class="a-default" stroke-width="1.25" stroke-linejoin="round"/><path d="M644,359a5,5 0 1,0 1,4M644,359l-0.5,-3M644,359l3.5,0.5" class="a-default" stroke-width="1.25"/></g>
+          <g data-animate="node" style="--step:5"><rect x="580" y="290" width="120" height="80" rx="8" class="c-frontend" stroke-width="1.5"/><g class="bpmn-glyph" data-tone="frontend" transform="translate(596 306) scale(1.3125) translate(-12 -12)" stroke-width="1.1429"><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="12" r="3.5" /><path d="M12 7v1.5m0 7V17m-5-5h1.5m7 0H17M8.46 8.46l1.06 1.06m4.96 4.96 1.06 1.06m0-7.08-1.06 1.06m-4.96 4.96-1.06 1.06"/></g><g class="bpmn-glyph" data-tone="frontend" transform="translate(640 361) scale(1.0833) translate(-12 -12)" stroke-width="1.3847"><path d="M14.6 14.4a3.25 3.25 0 1 1 .65-3.65M15.25 8v2.75H12.5"/></g></g>
           <text data-node-label="" class="t-primary" font-size="11" text-anchor="middle"><tspan x="640" y="333.85">Emitir orden</tspan></text>
         </g>
         <g id="node-msg-out" data-node-id="msg-out" data-node-label="Enviar orden" tabindex="0" role="button" aria-label="Focus Enviar orden" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event">
           <title>Enviar orden</title>
-          <g data-animate="node" style="--step:6"><ellipse cx="780" cy="330" rx="19.38" ry="19.38" class="c-messagebus" stroke-width="1.25"/><ellipse cx="780" cy="330" rx="16.38" ry="16.38" class="a-default" stroke-width="1"/><path d="M771,323.7h18v12.6h-18zM771,323.7L780,330.9L789,323.7" class="t-primary" stroke="var(--text)" stroke-width="2" stroke-linejoin="round"/></g>
+          <g data-animate="node" style="--step:6"><ellipse cx="780" cy="330" rx="19.25" ry="19.25" class="c-messagebus" stroke-width="1.5"/><ellipse cx="780" cy="330" rx="15.92" ry="15.92" class="a-default" stroke-width="1.5"/><g class="bpmn-glyph" data-tone="messagebus" transform="translate(780 330) scale(1.6865) translate(-12 -12)" stroke-width="0.8894"><rect class="k" x="7.25" y="8.75" width="9.5" height="6.5" rx="1"/><path class="kl" d="m7.75 9.5 4.25 3 4.25-3"/></g></g>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="780" y="364.73">Enviar orden</tspan></text>
         </g>
         <g id="node-msg-in" data-node-id="msg-in" data-node-label="Recibir confirmación" tabindex="0" role="button" aria-label="Focus Recibir confirmación" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event">
           <title>Recibir confirmación</title>
-          <g data-animate="node" style="--step:7"><ellipse cx="880" cy="330" rx="19.38" ry="19.38" class="c-messagebus" stroke-width="1.25"/><ellipse cx="880" cy="330" rx="16.38" ry="16.38" class="a-default" stroke-width="1"/><path d="M871,323.7h18v12.6h-18zM871,323.7L880,330.9L889,323.7" class="a-default" stroke-linejoin="round"/></g>
+          <g data-animate="node" style="--step:7"><ellipse cx="880" cy="330" rx="19.25" ry="19.25" class="c-messagebus" stroke-width="1.5"/><ellipse cx="880" cy="330" rx="15.92" ry="15.92" class="a-default" stroke-width="1.5"/><g class="bpmn-glyph" data-tone="messagebus" transform="translate(880 330) scale(1.6865) translate(-12 -12)" stroke-width="0.8894"><rect x="7.25" y="8.75" width="9.5" height="6.5" rx="1"/><path d="m7.5 9.25 4.5 3.25 4.5-3.25"/></g></g>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="880" y="364.73">Recibir</tspan><tspan x="880" y="378.48">confirmación</tspan></text>
         </g>
         <g id="node-end-b" data-node-id="end-b" data-node-label="Fin" tabindex="0" role="button" aria-label="Focus Fin" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event">
           <title>Fin</title>
-          <g data-animate="node" style="--step:8"><ellipse cx="960" cy="330" rx="18.5" ry="18.5" class="c-security" stroke-width="3"/><path d="M952.8,330a7.2,7.2 0 1,0 14.4,0a7.2,7.2 0 1,0 -14.4,0" class="t-primary" stroke="var(--text)" stroke-width="2" stroke-linejoin="round"/></g>
+          <g data-animate="node" style="--step:8"><ellipse cx="960" cy="330" rx="18.75" ry="18.75" class="c-security" stroke-width="2.5"/><g class="bpmn-glyph" data-tone="security" transform="translate(960 330) scale(1.773) translate(-12 -12)" stroke-width="0.846"><circle cx="12" cy="12" r="5" class="k"/></g></g>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="960" y="364.73">Fin</tspan></text>
         </g>
         <g id="node-doc" data-node-id="doc" data-node-label="Solicitud" tabindex="0" role="button" aria-label="Focus Solicitud" aria-pressed="false" data-node-kind="dataObject" data-bpmn-kind="dataObject">
@@ -6766,7 +6769,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <!-- Boundary events -->
         <g id="node-timer" data-node-id="timer" data-node-label="48 h" tabindex="0" role="button" aria-label="Focus 48 h" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event">
           <title>48 h</title>
-          <ellipse cx="680" cy="370" rx="19.38" ry="19.38" class="c-messagebus" stroke-width="1.25" stroke-dasharray="3,2"/><ellipse cx="680" cy="370" rx="16.38" ry="16.38" class="a-default" stroke-width="1" stroke-dasharray="3,2"/><path d="M671,370a9,9 0 1,0 18,0a9,9 0 1,0 -18,0M680,363.7V370L684.5,372.7" class="a-default" stroke-linejoin="round"/>
+          <ellipse cx="680" cy="370" rx="19.25" ry="19.25" class="c-messagebus" stroke-width="1.5" stroke-dasharray="3,2"/><ellipse cx="680" cy="370" rx="15.92" ry="15.92" class="a-default" stroke-width="1.5" stroke-dasharray="3,2"/><g class="bpmn-glyph" data-tone="messagebus" transform="translate(680 370) scale(1.6865) translate(-12 -12)" stroke-width="0.8894"><circle cx="12" cy="12" r="4.75" /><path d="M12 9.25V12l1.75 1.25"/></g>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="680" y="404.73">48 h</tspan></text>
         </g>
         <!-- Edge labels -->

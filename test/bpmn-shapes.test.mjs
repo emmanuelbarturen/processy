@@ -6,7 +6,13 @@ import { textUnits } from '../archify/renderers/shared/utils.mjs';
 import { nodeTextFit } from '../archify/renderers/shared/text-fit.mjs';
 
 const box = { x: 100, y: 200, width: 40, height: 40 };
+const taskBox = { ...box, width: 100, height: 60 };
 const clean = (svg) => { assert.doesNotMatch(svg, /NaN|undefined|Infinity/); return svg; };
+// First glyph group: its centre, scale and stroke width (in the 24-unit grid).
+const glyphTransform = (svg) => {
+  const [, cx, cy, scale, strokeWidth] = svg.match(/<g class="bpmn-glyph"[^>]*transform="translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)[^"]*"[^>]*stroke-width="([\d.]+)"/);
+  return { cx: +cx, cy: +cy, scale: +scale, strokeWidth: +strokeWidth };
+};
 
 test('shapes: every shape is finite SVG that stays inside its box', () => {
   const all = [
@@ -18,7 +24,8 @@ test('shapes: every shape is finite SVG that stays inside its box', () => {
   ];
   for (const svg of all) {
     clean(svg);
-    for (const [, n] of svg.matchAll(/\b(?:x|cx|x1|x2)="(-?[\d.]+)"/g)) assert.ok(+n >= 99 && +n <= 201, svg);
+    // Glyph coordinates live in their own 24-unit grid; the glyph tests check those.
+    for (const [, n] of svg.split('<g class="bpmn-glyph"')[0].matchAll(/\b(?:x|cx|x1|x2)="(-?[\d.]+)"/g)) assert.ok(+n >= 99 && +n <= 201, svg);
   }
 });
 
@@ -28,7 +35,7 @@ test('shapes: gateway is a diamond through the four side midpoints', () => {
   const got = pts.trim().split(/\s+/).map((p) => p.split(',').map(Number));
   assert.deepEqual(got, [[120, 200], [140, 220], [120, 240], [100, 220]]);
   assert.doesNotMatch(shapes.gatewayShape(box, 'exclusive', { marker: false }), /<path/);
-  assert.match(shapes.gatewayShape(box, 'exclusive'), /<path/);
+  assert.doesNotMatch(shapes.gatewayShape(box, 'exclusive'), /<path/);
 });
 
 test('clipToOutline: off-centre endpoints land on the real outline', () => {
@@ -57,10 +64,52 @@ test('fitLabel: never overflows the box, for empty, long and CJK text', () => {
 });
 
 test('fix round 1: filled cancel glyph has a stroke; on-outline points are returned unchanged', () => {
-  assert.match(shapes.eventShape(box, { position: 'end', trigger: 'cancel' }), /class="t-primary"[^>]*stroke="var\(--text\)"/);
+  assert.match(shapes.eventShape(box, { position: 'end', trigger: 'cancel' }), /<g class="bpmn-glyph"[^>]*>.*class="k"/);
   const on = { diamond: [120, 200], ellipse: [140, 220], rect: [100, 230] };
   for (const [kind, p] of Object.entries(on)) {
     assert.deepEqual(shapes.clipToOutline(kind, box, p, [120, 220]), p, kind);
     assert.ok(shapes.clipToOutline(kind, box, p, p).every(Number.isFinite), kind);
   }
+});
+
+test('glyphs: every trigger, task type, loop and gateway draws a bpmn-glyph group, except exclusive and untyped', () => {
+  for (const trigger of ['message', 'timer', 'link', 'terminate', 'error', 'signal', 'conditional', 'escalation', 'compensation', 'cancel', 'multiple']) {
+    assert.match(shapes.eventShape(box, { position: 'intermediate', trigger }), /<g class="bpmn-glyph" data-tone="messagebus"/, trigger);
+  }
+  for (const taskType of ['user', 'manual', 'service', 'send', 'receive', 'script', 'businessRule']) {
+    assert.match(shapes.taskShape(taskBox, { taskType }), /<g class="bpmn-glyph" data-tone="frontend"/, taskType);
+  }
+  for (const loop of ['standard', 'multiParallel', 'multiSequential']) assert.match(shapes.taskShape(taskBox, { loop }), /bpmn-glyph/, loop);
+  assert.notEqual(shapes.taskShape(taskBox, { loop: 'multiParallel' }), shapes.taskShape(taskBox, { loop: 'multiSequential' }));
+  for (const type of ['parallel', 'inclusive', 'eventBased', 'complex']) assert.match(shapes.gatewayShape(box, type), /data-tone="cloud"/, type);
+  assert.doesNotMatch(shapes.gatewayShape(box, 'exclusive'), /bpmn-glyph|<path/);
+  assert.doesNotMatch(shapes.taskShape(taskBox, { taskType: 'none' }), /bpmn-glyph/);
+  assert.doesNotMatch(shapes.eventShape(box, { position: 'start' }), /bpmn-glyph/);
+});
+
+test('glyphs: solid on end and throwing events, line on catching ones; terminate always solid; conditional never', () => {
+  const solid = (o) => /class="k"/.test(shapes.eventShape(box, o));
+  assert.equal(solid({ position: 'end', trigger: 'message' }), true);
+  assert.equal(solid({ position: 'intermediate', trigger: 'message', throwing: true }), true);
+  assert.equal(solid({ position: 'intermediate', trigger: 'message' }), false);
+  assert.equal(solid({ position: 'start', trigger: 'timer' }), false);
+  assert.equal(solid({ position: 'end', trigger: 'terminate' }), true);
+  assert.equal(solid({ position: 'end', trigger: 'conditional' }), false);
+});
+
+test('glyphs: strokes render near 1.5px and stay inside the node, from 16px to 80px', () => {
+  for (const size of [16, 36, 80]) {
+    const b = { x: 100, y: 200, width: size, height: size };
+    const svg = shapes.eventShape(b, { position: 'intermediate', trigger: 'timer' });
+    const { scale, strokeWidth, cx, cy } = glyphTransform(svg);
+    assert.ok(Math.abs(scale * strokeWidth - 1.5) < 0.01, `stroke at ${size}`);
+    assert.deepEqual([cx, cy], [b.x + size / 2, b.y + size / 2], `centred at ${size}`);
+    assert.ok(scale * 5.5 <= size / 2, `inside at ${size}`);
+  }
+});
+
+test('event rings: BPMN proportions by default, caller widths when given', () => {
+  assert.match(shapes.eventShape(box, { position: 'start' }), /stroke-width="1\.5"/);
+  assert.match(shapes.eventShape(box, { position: 'end' }), /stroke-width="2\.5"/);
+  assert.match(shapes.eventShape(box, { position: 'end', ring: { start: 1.25, end: 3 } }), /stroke-width="3"/);
 });

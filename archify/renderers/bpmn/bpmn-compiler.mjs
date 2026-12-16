@@ -45,11 +45,11 @@ const finitePoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.
 const centre = (b) => [b.x + b.width / 2, b.y + b.height / 2];
 
 function shapeFor(node) {
-  const loop = node.loop === 'standard';
+  const loop = node.loop ?? 'none';
   switch (node.kind) {
     case 'event': return eventShape(node, node);
-    case 'task': return taskShape(node, { taskType: node.taskType, loop }) + multiMark(node);
-    case 'subprocess': return subprocessShape(node, { collapsed: node.collapsed ?? true, loop }) + multiMark(node);
+    case 'task': return taskShape(node, { taskType: node.taskType, loop });
+    case 'subprocess': return subprocessShape(node, { collapsed: node.collapsed ?? true, loop });
     case 'gateway': return gatewayShape(node, node.gatewayType);
     case 'dataObject': return dataObjectShape(node);
     case 'dataStore': return dataStoreShape(node);
@@ -58,15 +58,6 @@ function shapeFor(node) {
     case 'text': return `<rect x="${r2(node.x)}" y="${r2(node.y)}" width="${r2(node.width)}" height="${r2(node.height)}" class="bpmn-hit"/>`;
     default: return genericShape(node);
   }
-}
-
-// Multi-instance marker: three bars at the bottom centre, vertical for parallel, horizontal for sequential.
-function multiMark(node) {
-  if (node.loop !== 'multiParallel' && node.loop !== 'multiSequential') return '';
-  const cx = node.x + node.width / 2 + (node.kind === 'subprocess' && node.collapsed !== false ? -18 : 0);
-  const cy = node.y + node.height - 9;
-  const d = [-4, 0, 4].map((o) => (node.loop === 'multiParallel' ? `M${pt([cx + o, cy - 5])}v10` : `M${pt([cx - 5, cy + o])}h10`)).join('');
-  return `<path d="${d}" class="a-default" stroke-width="1.5"/>`;
 }
 
 function textLines({ lines, fontSize }, [cx, cy], attrs = 'class="t-primary"', anchor = 'middle') {
@@ -333,6 +324,9 @@ ${renderDefinitions()}
           svg[data-bpmn-ui] .bpmn-head-hollow { fill: var(--mask); stroke: var(--arrow); }
           svg[data-bpmn-ui] .bpmn-hit { fill: transparent; stroke: none; }
           svg[data-bpmn-ui] :is(.bpmn-edge-label, .bpmn-halo) { paint-order: stroke; stroke: var(--mask); stroke-width: 3px; stroke-linejoin: round; }
+          svg[data-bpmn-ui] .bpmn-glyph { fill: none; stroke: var(--glyph, var(--arrow)); stroke-linecap: round; stroke-linejoin: round; }
+          svg[data-bpmn-ui] .bpmn-glyph .k { fill: var(--glyph, var(--text)); stroke: var(--glyph, var(--text)); }
+          svg[data-bpmn-ui] .bpmn-glyph .kl { stroke: var(--glyph-bg, var(--mask)); }
         </style>
 ${layer('Pools', pools.map((p) => renderContainer(p, 'pool', poolStyle(p))).join('\n'))}
 ${layer('Lanes', lanes.map((l) => renderContainer(l, 'lane')).join('\n'))}
