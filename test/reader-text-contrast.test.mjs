@@ -148,12 +148,15 @@ test('reader accent override is wired to the failing selectors', () => {
   );
 });
 
-// Fill the `.t-<tone>` rule gives in a preset/theme: the rule scoped to that
-// preset if there is one, else the tone's own `--<tone>-stroke`.
+// Fill a `.t-<tone>` text gets in a preset/theme: the preset's `--<tone>-text`
+// when it declares one (biz wires `.t-<tone>` to it), else `--<tone>-stroke`.
 function textToneColor(preset, theme, tone) {
-  const scoped = css.match(new RegExp(`\\[data-preset="${preset}"\\]\\[data-theme="${theme}"\\] \\.t-${tone}\\s*\\{\\s*fill:\\s*([^;]+);`));
-  if (scoped) return scoped[1].trim();
-  return token(blockDeclarations(`[data-preset="${preset}"][data-theme="${theme}"]`), `${tone}-stroke`);
+  const block = blockDeclarations(`[data-preset="${preset}"][data-theme="${theme}"]`);
+  if (new RegExp(`--${tone}-text:`).test(block)) {
+    assert.ok(css.includes(`svg[data-preset="${preset}"] .t-${tone}`) && new RegExp(`\\.t-${tone}\\s*\\{\\s*fill:\\s*var\\(--${tone}-text\\)`).test(css), `.t-${tone} paints --${tone}-text`);
+    return token(block, `${tone}-text`);
+  }
+  return token(block, `${tone}-stroke`);
 }
 
 test('biz light: type-coloured text reaches 4.5:1 on the canvas, and BPMN strokes keep the reference colours', () => {

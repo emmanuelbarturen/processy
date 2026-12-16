@@ -120,9 +120,11 @@ test('a BPMN map differs between styles only by data-preset', () => {
   assert.equal(new Set(bpmn).size, 1, 'a BPMN map differs between styles only by data-preset');
 });
 
-test('biz defines the same variables as editorial, in both themes', () => {
+test('biz defines every variable editorial does, plus only its planned extras, in both themes', () => {
+  const extras = ['--backend-text', '--canvas-dot', '--cloud-text', '--messagebus-text'];
   for (const theme of ['light', 'dark']) {
-    assert.deepEqual(variableNames(`[data-preset="biz"][data-theme="${theme}"]`), variableNames(`[data-preset="editorial"][data-theme="${theme}"]`));
+    const editorial = variableNames(`[data-preset="editorial"][data-theme="${theme}"]`);
+    assert.deepEqual(variableNames(`[data-preset="biz"][data-theme="${theme}"]`), [...editorial, ...extras].sort());
   }
 });
 

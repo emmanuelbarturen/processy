@@ -162,6 +162,20 @@ test('a biz BPMN map exports with its type colours and sans face, without the pa
   assert.doesNotMatch(svg.replace(styleText(svg), ''), /vector-effect/);
 });
 
+test('a biz diagram bakes the darker type text of light and keeps the stroke colours in dark', () => {
+  const canonical = extractCanonicalSvg(renderHtml('architecture'));
+  const expected = {
+    light: { backend: '#5e7019', cloud: '#756a14', messagebus: '#7a6519' },
+    dark: { backend: '#a9c545', cloud: '#d4c24a', messagebus: '#cdae4a' },
+  };
+  for (const theme of ['light', 'dark']) {
+    const css = styleText(bakeSvg(canonical, { theme, preset: 'biz', diagramType: 'architecture', styles }));
+    for (const [tone, colour] of Object.entries(expected[theme])) {
+      assert.match(css, new RegExp(`svg\\[data-preset="biz"\\] \\.t-${tone} \\{ fill: ${colour}; \\}`), `${theme} .t-${tone}`);
+    }
+  }
+});
+
 test('variable substitution honours nested fallbacks and color-mix compiles to flat colours', () => {
   const table = new Map([['--a', '#102030'], ['--b', 'rgb(0, 0, 0)']]);
   const lookup = (name) => table.get(name) ?? null;
