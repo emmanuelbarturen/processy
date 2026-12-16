@@ -575,7 +575,7 @@ html[data-frame] svg [data-frame-tone] [class*="c-"]:not(.c-mask) {
   fill: color-mix(in srgb, var(--frame-tone) 16%, var(--mask));
 }
 html[data-frame] svg[data-preset="biz"] [data-frame-tone] .bpmn-glyph { --glyph: var(--frame-tone); --glyph-bg: color-mix(in srgb, var(--frame-tone) 16%, var(--mask)); }
-html[data-frame] svg[data-preset="biz"] [data-frame-tone] ellipse.a-default { stroke: var(--frame-tone); }
+html[data-frame] svg[data-preset="biz"] [data-frame-tone][data-bpmn-kind="event"] ellipse.a-default { stroke: var(--frame-tone); }
 /* State repaints at once; a fade would show a stale opacity. */
 html[data-frame] svg [data-frame-tone="pending"] { opacity: 0.5; transition: none; }
 html[data-frame] svg [data-frame-tone="pending"] [class*="c-"]:not(.c-mask) { stroke-dasharray: 4 3; }
