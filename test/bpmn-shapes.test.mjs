@@ -113,3 +113,20 @@ test('event rings: BPMN proportions by default, caller widths when given', () =>
   assert.match(shapes.eventShape(box, { position: 'end' }), /stroke-width="2\.5"/);
   assert.match(shapes.eventShape(box, { position: 'end', ring: { start: 1.25, end: 3 } }), /stroke-width="3"/);
 });
+
+test('glyphs: nested symbol groups keep their strokes at 1.5px', () => {
+  const svg = shapes.gatewayShape(box, 'eventBased');
+  const inner = svg.slice(svg.indexOf('<g class="bpmn-glyph"'));
+  const stack = [{ scale: 1, width: NaN }];
+  let shapesSeen = 0;
+  for (const [, close, tag, attrs] of inner.matchAll(/<(\/?)(\w+)([^>]*)>/g)) {
+    if (close) { stack.pop(); continue; }
+    const top = stack.at(-1);
+    const scale = top.scale * +(attrs.match(/scale\(([\d.]+)\)/)?.[1] ?? 1);
+    const width = +(attrs.match(/stroke-width="([\d.]+)"/)?.[1] ?? top.width);
+    if (tag === 'g') { stack.push({ scale, width }); continue; }
+    shapesSeen += 1;
+    assert.ok(Math.abs(width * scale - 1.5) < 0.01, `${tag}${attrs}: ${width * scale}`);
+  }
+  assert.ok(shapesSeen >= 3);
+});

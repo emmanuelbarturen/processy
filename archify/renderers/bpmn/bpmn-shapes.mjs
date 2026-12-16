@@ -12,7 +12,8 @@ const centre = (b) => [b.x + b.width / 2, b.y + b.height / 2];
 // The process builder's icon set, copied from its design: symbols on a 24-unit grid with a 1.5 stroke,
 // centred on (12,12). `k` is filled in the symbol colour; `kl` is a line in the background colour over a fill.
 const C = (r, attrs = '', cx = 12, cy = 12) => `<circle cx="${cx}" cy="${cy}" r="${r}" ${attrs}/>`;
-const at = (scale, body) => `<g transform="translate(12 12) scale(${scale}) translate(-12 -12)">${body}</g>`;
+// The builder draws a nested symbol with a non-scaling stroke; the stroke is widened by 1/scale instead.
+const at = (scale, body) => `<g transform="translate(12 12) scale(${scale}) translate(-12 -12)" stroke-width="${1.5 / scale}">${body}</g>`;
 const filled = (body) => body.replaceAll('<path ', '<path class="k" ');
 const GLYPH = {
   timer: C(4.75) + '<path d="M12 9.25V12l1.75 1.25"/>',

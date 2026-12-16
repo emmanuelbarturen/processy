@@ -18658,7 +18658,7 @@ var line = (cls, d, extra = "") => `<path d="${d}" class="${cls}"${extra}/>`;
 var stroke = (d, extra = "") => line("a-default", d, extra);
 var centre = (b) => [b.x + b.width / 2, b.y + b.height / 2];
 var C = (r, attrs = "", cx = 12, cy = 12) => `<circle cx="${cx}" cy="${cy}" r="${r}" ${attrs}/>`;
-var at = (scale, body) => `<g transform="translate(12 12) scale(${scale}) translate(-12 -12)">${body}</g>`;
+var at = (scale, body) => `<g transform="translate(12 12) scale(${scale}) translate(-12 -12)" stroke-width="${1.5 / scale}">${body}</g>`;
 var filled = (body) => body.replaceAll("<path ", '<path class="k" ');
 var GLYPH = {
   timer: C(4.75) + '<path d="M12 9.25V12l1.75 1.25"/>',
