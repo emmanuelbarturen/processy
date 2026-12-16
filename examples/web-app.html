@@ -514,6 +514,88 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       --toolbar-menu-bg: #fbf8f1;
     }
 
+    /* ==========================================================
+       Biz — business-process colours. Plain preset: no plate,
+       badge or glow; the type colours match the BPMN reference
+       palette and the canvas keeps the classic dot field.
+       ========================================================== */
+    [data-preset="biz"][data-theme="light"] {
+      --bg: #ffffff;
+      --grid: #e2e7ec;
+      --panel: #ffffff;
+      --panel-border: #e4e4df;
+      --lane-fill: rgba(14, 17, 22, 0.035);
+      --lane-stroke: #2a2e35;
+      --text: #0e1116;
+      --text-muted: #6b6f76;
+      --text-dim: #9a9fa6;
+      --text-faint: #6b6f76;
+      --mask: #ffffff;
+      --frontend-fill: #e6effb;
+      --frontend-stroke: #2f67b1;
+      --reader-accent: #2f67b1;
+      --backend-fill: #e4f2b2;
+      --backend-stroke: #8da62a;
+      --database-fill: #efeafb;
+      --database-stroke: #6b55b0;
+      --cloud-fill: #fffbc4;
+      --cloud-stroke: #b3a230;
+      --security-fill: #f4b3b3;
+      --security-stroke: #a3262b;
+      --messagebus-fill: #fbf4d0;
+      --messagebus-stroke: #a68b2c;
+      --external-fill: #f1f1ee;
+      --external-stroke: #6b6f76;
+      --arrow: #2a2e35;
+      --arrow-emphasis: #6c3df4;
+      --arrow-security: var(--security-stroke);
+      --arrow-dashed: var(--database-stroke);
+      --edge-label: var(--text-muted);
+      --toolbar-bg: rgba(255, 255, 255, 0.94);
+      --toolbar-border: #e4e4df;
+      --toolbar-text: #2a2e35;
+      --toolbar-hover: #f4f5f7;
+      --toolbar-menu-bg: #ffffff;
+    }
+
+    [data-preset="biz"][data-theme="dark"] {
+      --bg: #14161a;
+      --grid: rgba(226, 231, 236, 0.1);
+      --panel: #1b1e24;
+      --panel-border: #2e333b;
+      --lane-fill: rgba(255, 255, 255, 0.05);
+      --lane-stroke: #aeb4bd;
+      --text: #eceef1;
+      --text-muted: #a3a8b0;
+      --text-dim: #6b717a;
+      --text-faint: #8f959e;
+      --mask: #1b1e24;
+      --frontend-fill: #1c2b40;
+      --frontend-stroke: #6fa3e8;
+      --backend-fill: #2a3312;
+      --backend-stroke: #a9c545;
+      --database-fill: #261f3d;
+      --database-stroke: #a08be0;
+      --cloud-fill: #353010;
+      --cloud-stroke: #d4c24a;
+      --security-fill: #3d1719;
+      --security-stroke: #e26a6f;
+      --messagebus-fill: #332b10;
+      --messagebus-stroke: #cdae4a;
+      --external-fill: #24272c;
+      --external-stroke: #9aa0a8;
+      --arrow: #aeb4bd;
+      --arrow-emphasis: #9b7bff;
+      --arrow-security: var(--security-stroke);
+      --arrow-dashed: var(--database-stroke);
+      --edge-label: var(--text-muted);
+      --toolbar-bg: rgba(27, 30, 36, 0.92);
+      --toolbar-border: #2e333b;
+      --toolbar-text: #eceef1;
+      --toolbar-hover: #262a31;
+      --toolbar-menu-bg: #1b1e24;
+    }
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
@@ -4575,6 +4657,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       background: #c9502d;
       transform: rotate(45deg);
     }
+    .preset-option-swatch.biz {
+      border-color: #e4e4df;
+      background: #ffffff;
+    }
+    .preset-option-swatch.biz::before {
+      top: 0.34rem;
+      left: 0.3rem;
+      width: 0.78rem;
+      height: 0.5rem;
+      border: 1px solid #2f67b1;
+      border-radius: 0.08rem;
+      background: #e6effb;
+    }
+    .preset-option-swatch.biz::after {
+      top: 0.45rem;
+      right: 0.3rem;
+      width: 0.28rem;
+      height: 0.28rem;
+      border-radius: 50%;
+      background: #8da62a;
+    }
     .preset-option-copy { min-width: 0; }
     .preset-option-copy strong,
     .preset-option-copy small { display: block; }
@@ -5165,6 +5268,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .t-security   { fill: var(--security-stroke); }
     .t-messagebus { fill: var(--messagebus-stroke); }
     .t-external   { fill: var(--external-stroke); }
+    /* biz light: darker text for the pale BPMN strokes; the strokes themselves stay put. */
+    [data-preset="biz"][data-theme="light"] .t-backend { fill: #5e7019; }
+    [data-preset="biz"][data-theme="light"] .t-cloud { fill: #756a14; }
+    [data-preset="biz"][data-theme="light"] .t-messagebus { fill: #7a6519; }
 
     /* Colored relationship labels share the exact color token used by their path.
        Default labels use --edge-label so light palettes can keep a quiet stroke
@@ -5182,7 +5289,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         radial-gradient(circle at 1px 1px, var(--canvas-dot) 1px, transparent 1.4px) 0 0 / 20px 20px,
         var(--panel);
     }
-    svg[data-preset="classic"] .c-grid { stroke: transparent; }
+    html[data-preset="biz"] .diagram-container {
+      background:
+        radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 1.4px) 0 0 / 20px 20px,
+        var(--panel);
+    }
+    svg[data-preset="classic"] .c-grid,
+    svg[data-preset="biz"] .c-grid { stroke: transparent; }
     html[data-preset="classic"][data-theme="light"] .diagram-container > svg [data-node-id] > rect:not(.c-mask) {
       --ambient-node-base-filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.045)) drop-shadow(0 6px 14px rgba(15, 23, 42, 0.055));
       filter: var(--ambient-node-base-filter);
@@ -7192,18 +7305,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     })();
 
     /* ============================================================
-       Visual style try-on — one topology, four bundled presets.
+       Visual style try-on — one topology, five bundled presets.
        The reader's choice is intentionally session-only: it updates the
        live page and canonical SVG together, but never rewrites the source,
        URL, or a later diagram's authored default.
        ============================================================ */
     Archify.preset = (function () {
-      var PRESETS = ['classic', 'signal-flow', 'blueprint', 'editorial'];
+      var PRESETS = ['classic', 'signal-flow', 'blueprint', 'editorial', 'biz'];
       var LABELS = {
         classic: viewerText('viewer.preset.classic.short'),
         'signal-flow': viewerText('viewer.preset.flow.short'),
         blueprint: viewerText('viewer.preset.blueprint'),
-        editorial: viewerText('viewer.preset.editorial')
+        editorial: viewerText('viewer.preset.editorial'),
+        biz: viewerText('viewer.preset.biz')
       };
       var html = document.documentElement;
       var svg = document.querySelector('.diagram-container svg');

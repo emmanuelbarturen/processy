@@ -112,7 +112,7 @@ iframe { display:block; width:100%; height:300px; border:0; resize:vertical; ove
 </div>
 <div class="bar">
   <button type="button" id="theme">Cambiar tema</button>
-  <label>Estilo <select id="preset"><option>classic</option><option>signal-flow</option><option>blueprint</option><option>editorial</option></select></label>
+  <label>Estilo <select id="preset"><option>classic</option><option>signal-flow</option><option>blueprint</option><option>editorial</option><option>biz</option></select></label>
   <label>Movimiento <select id="motion"><option value="live">Con movimiento</option><option value="still">Quieto</option></select></label>
 </div>
 <div id="stage"></div>

@@ -121,7 +121,7 @@ test('baked SVGs use the same stylesheet variables the Viewer resolves per theme
   const blueprint = resolveThemeVariables(styles.rules, { theme: 'dark', preset: 'blueprint' });
   assert.notEqual(blueprint.get('--bg'), dark.get('--bg'), 'preset overrides land on top of theme');
   const canonical = extractCanonicalSvg(renderHtml('sequence'));
-  for (const preset of ['classic', 'signal-flow', 'blueprint', 'editorial']) {
+  for (const preset of ['classic', 'signal-flow', 'blueprint', 'editorial', 'biz']) {
     const svg = bakeSvg(canonical, { theme: 'dark', preset, diagramType: 'sequence', styles });
     assert.equal(rootAttributes(svg)['data-preset'], preset);
     assert.doesNotThrow(() => parseXml(svg));

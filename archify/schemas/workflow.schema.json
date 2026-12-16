@@ -61,7 +61,8 @@
             "classic",
             "signal-flow",
             "blueprint",
-            "editorial"
+            "editorial",
+            "biz"
           ]
         },
         "quality_profile": {

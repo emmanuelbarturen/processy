@@ -8,7 +8,7 @@ const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const templatePath = path.join(skillRoot, 'assets', 'template.html');
 
 export const BAKE_THEMES = ['light', 'dark'];
-export const BAKE_PRESETS = ['classic', 'signal-flow', 'blueprint', 'editorial'];
+export const BAKE_PRESETS = ['classic', 'signal-flow', 'blueprint', 'editorial', 'biz'];
 export const CAMO_MAX_BYTES = 5 * 1024 * 1024;
 
 const FONT_FALLBACK = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace";

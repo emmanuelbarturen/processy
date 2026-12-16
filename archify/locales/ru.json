@@ -98,6 +98,8 @@
   "viewer.preset.blueprint.hint": "Для инженерного обзора",
   "viewer.preset.editorial": "Редакционный",
   "viewer.preset.editorial.hint": "Для публикаций и анонсов",
+  "viewer.preset.biz": "Biz",
+  "viewer.preset.biz.hint": "Цвета бизнес-процессов",
   "viewer.preset.badge.signalFlow": "ПОТОК СИГНАЛОВ",
   "viewer.preset.badge.blueprint": "ЧЕРТЁЖ / РЕД. 01",
   "viewer.preset.badge.editorial": "РЕДАКЦИЯ / ЗАМЕТКА",
