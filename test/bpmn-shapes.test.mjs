@@ -114,6 +114,25 @@ test('event rings: BPMN proportions by default, caller widths when given', () =>
   assert.match(shapes.eventShape(box, { position: 'end', ring: { start: 1.25, end: 3 } }), /stroke-width="3"/);
 });
 
+test('event rings: the inner intermediate ring sits 2/18.5 of the box inside the outer one', () => {
+  const svg = shapes.eventShape({ x: 0, y: 0, width: 36, height: 36 }, { position: 'intermediate' });
+  const radii = [...svg.matchAll(/<ellipse [^>]*rx="([\d.]+)"/g)].map((m) => +m[1]);
+  assert.deepEqual(radii, [17.25, 13.36]);
+});
+
+test('glyphs: a solid symbol is solid in every element, lines over a fill stay lines', () => {
+  const elements = (svg) => [...svg.slice(svg.indexOf('<g class="bpmn-glyph"')).matchAll(/<(path|circle|rect|ellipse)\b[^>]*>/g)].map((m) => m[0]);
+  const timer = elements(shapes.eventShape(box, { position: 'end', trigger: 'timer' }));
+  assert.match(timer[0], /<circle [^>]*class="k"/);
+  for (const el of timer) assert.match(el, /class="kl?"/, el);
+  for (const trigger of ['terminate', 'message', 'error', 'compensation']) {
+    for (const el of elements(shapes.eventShape(box, { position: 'end', trigger }))) {
+      assert.match(el, /class="kl?"/, `${trigger}: ${el}`);
+      assert.doesNotMatch(el, /class="[^"]*"[^>]*class=/, `${trigger}: one class attribute`);
+    }
+  }
+});
+
 test('glyphs: nested symbol groups keep their strokes at 1.5px', () => {
   const svg = shapes.gatewayShape(box, 'eventBased');
   const inner = svg.slice(svg.indexOf('<g class="bpmn-glyph"'));

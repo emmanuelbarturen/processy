@@ -14,9 +14,11 @@ const centre = (b) => [b.x + b.width / 2, b.y + b.height / 2];
 const C = (r, attrs = '', cx = 12, cy = 12) => `<circle cx="${cx}" cy="${cy}" r="${r}" ${attrs}/>`;
 // The builder draws a nested symbol with a non-scaling stroke; the stroke is widened by 1/scale instead.
 const at = (scale, body) => `<g transform="translate(12 12) scale(${scale}) translate(-12 -12)" stroke-width="${1.5 / scale}">${body}</g>`;
-const filled = (body) => body.replaceAll('<path ', '<path class="k" ');
+// Every unclassed element turns solid; a symbol with a line over its fill has its own `…Filled` entry.
+const filled = (body) => body.replace(/<(path|circle|rect|ellipse) (?![^>]*\bclass=)/g, '<$1 class="k" ');
 const GLYPH = {
   timer: C(4.75) + '<path d="M12 9.25V12l1.75 1.25"/>',
+  timerFilled: C(4.75, 'class="k"') + '<path class="kl" d="M12 9.25V12l1.75 1.25"/>',
   message: '<rect x="7.25" y="8.75" width="9.5" height="6.5" rx="1"/><path d="m7.5 9.25 4.5 3.25 4.5-3.25"/>',
   messageFilled: '<rect class="k" x="7.25" y="8.75" width="9.5" height="6.5" rx="1"/><path class="kl" d="m7.75 9.5 4.25 3 4.25-3"/>',
   signal: '<path d="M12 7.5 16.5 15.5h-9Z"/>',
@@ -64,7 +66,7 @@ const TRIGGER_GLYPH = {
 };
 // Symbol cell per event position, as a share of the box: the builder's 18.5-unit ring in a 24-unit icon.
 const EVENT_CELL = { start: 24 / 18.5, intermediate: (24 / 18.5) * 0.78, end: (24 / 18.5) * 0.82 };
-export const EVENT_RING = { start: 1.5, intermediate: 1.5, end: 2.5, gap: 2 / 24 }; // widths in px; gap: share of the box between the two intermediate rings
+export const EVENT_RING = { start: 1.5, intermediate: 1.5, end: 2.5, gap: 2 / 18.5 }; // widths in px; gap: share of the box between the two intermediate rings
 
 export function eventShape(box, { position = 'start', trigger = 'none', throwing, interrupting = true, tone, ring = EVENT_RING } = {}) {
   const [cx, cy] = centre(box);
