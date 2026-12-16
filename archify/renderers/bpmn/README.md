@@ -56,7 +56,7 @@ mixing them fails validation.
   "diagram_type": "bpmn",
   "layout": "auto",
   "meta": { "title": "Purchase request", "output": "purchase.html" },
-  "pools": [{ "id": "company", "label": "Company" }, { "id": "supplier", "label": "Supplier" }],
+  "pools": [{ "id": "company", "label": "Purchase request" }, { "id": "supplier", "label": "Supplier" }],
   "lanes": [
     { "id": "requester", "pool": "company", "label": "Requester" },
     { "id": "purchasing", "pool": "company", "label": "Purchasing" }
@@ -130,6 +130,14 @@ Top-level arrays: `pools`, `lanes` (each names its `pool`), `milestones`
 `file`, `diagram`) records where an import came from. `locale`, `translations`,
 `visual_preset` and `feedback_links` work as in the other types.
 
+The `biz` preset uses fixed colours per BPMN element type, in light and dark:
+tasks blue, start events green, gateways yellow, intermediate events ochre and
+end events red. In a BPMN map it also colours each symbol with its type colour,
+tints the name band of pools and lanes and leaves the pool body unfilled. It
+sets the map in the system sans typeface, so an exported image depends on the
+fonts installed on the machine. The exclusive gateway is drawn empty (no X) in
+every preset.
+
 Every node has `id`, `kind`, `x`, `y`, `width`, `height`. Optional on any
 node: `label` (max 400), `explanation` (max 1200, shown in the element detail),
 `drilldowns` (links to other diagrams), `labelBox` (`x`, `y`, `width`, `height`
@@ -178,13 +186,7 @@ const html = renderProcessEmbed(diagram, { preset: 'classic', motion: 'live', th
 ```
 
 `preset` is `classic`, `signal-flow`, `blueprint`, `editorial` or `biz`; `motion` is
-`live` or `still`; `theme` is `light` or `dark`. `biz` uses fixed colours per BPMN element type, in
-light and dark: tasks blue, start events green, gateways yellow, intermediate
-events ochre and end events red. In a BPMN map it also colours each symbol with
-its type colour, tints the name band of pools and lanes and leaves the pool
-body unfilled. It sets the map in the system sans typeface, so an exported image
-depends on the fonts installed on the machine. The exclusive gateway is drawn
-empty (no X) in every preset. A bad option throws a
+`live` or `still`; `theme` is `light` or `dark`. A bad option throws a
 `TypeError`; a bad diagram throws the usual validation error. The bundle is
 built by `node scripts/build-embed.mjs` and loads on pages that are not
 cross-origin isolated.

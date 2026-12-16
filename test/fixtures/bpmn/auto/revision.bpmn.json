@@ -4,7 +4,7 @@
   "layout": "auto",
   "meta": { "title": "Request review", "output": "revision.html" },
   "pools": [
-    { "id": "company", "label": "Company" }
+    { "id": "company", "label": "Request review" }
   ],
   "lanes": [
     { "id": "agent", "pool": "company", "label": "Agent" },

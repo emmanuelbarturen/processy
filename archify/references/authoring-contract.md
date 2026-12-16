@@ -537,10 +537,10 @@ not drawn on shaped nodes.
 A `bpmn` described in words uses `"layout": "auto"` and no coordinates; draw it
 with the recommended elements in
 [Recommended elements](../renderers/bpmn/README.md#recommended-elements) and use
-others only when the process needs them. The process is one pool with a lane
-for whoever does each step; another pool is only for an outside participant,
-reached by `message` flows. Import the user's `.bpm` or `.bpmn`
-with `archify import bpmn` and edit the result. See
+others only when the process needs them. The process is one pool named after the
+process, with a lane for whoever does each step; another pool is only for an
+outside participant, reached by `message` flows. Import the user's `.bpm` or
+`.bpmn` with `archify import bpmn` and edit the result. See
 [`../renderers/bpmn/README.md`](../renderers/bpmn/README.md).
 
 ### Lifecycle
