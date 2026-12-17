@@ -130,7 +130,7 @@
       }
       function eligible() {
         return Boolean(
-          shell && diagram && svg && (ratio >= WIDE_RATIO || measuredHeightFit) &&
+          shell && diagram && svg && (ratio >= WIDE_RATIO || measuredHeightFit || svg.getAttribute('data-diagram-type') === 'bpmn') &&
           window.innerWidth >= MIN_DESKTOP_WIDTH &&
           html.getAttribute('data-embed') !== 'true' &&
           html.getAttribute('data-present') !== 'true' &&

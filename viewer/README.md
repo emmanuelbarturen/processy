@@ -709,6 +709,28 @@ a 100% target restores ordinary flow immediately, so Chrome cannot interpret
 a partly shrunk CSS-animation frame as a new baseline rail. This outer
 layout state is absent from canonical SVG exports.
 
+A `bpmn` page wider than 720px, outside Embed, Present, print and process
+frames, runs the canvas stage instead of the zoom and page-flow rules above.
+Camera sets `data-canvas-stage="true"` on the root element and
+`--processy-stage-height` on the container: 80% of the window height, or what
+is left under the header, and at least 320px. Scale 1 is the whole drawing
+fitted in the stage. The page opens on the reading view, which starts at the
+beginning of the process and can be larger than the stage; Reset alternates
+between the reading view and the whole drawing. Zoom is continuous at the
+pointer (a pinch, Ctrl/Cmd + wheel, Safari gesture events); the zoom buttons
+step by 25% of the current scale, the percentage shows the drawing's real size,
+and the maximum grows until one drawing unit reaches 4px. A drag starts
+anywhere on the drawing, including a step, once the press travels more than
+4px, so a press that does not travel is still a click. The camera shows no
+empty margins: an axis that fits is centred, and an axis that does not stops at
+its edges. On the stage `reveal` frames the chosen step without its neighbours,
+keeps the reader's scale, zooms out only when the selection does not fit and
+moves only as far as needed; `reset({ automatic: true })` leaves the view where
+it is. Leaving the stage restores the ordinary 100% overview. Reader Layout
+accepts a `bpmn` diagram whatever its aspect ratio, and the other diagram types
+never enter the stage. `test/bpmn-canvas-stage-browser.test.mjs` covers the
+stage, zoom, drag, click and both exits.
+
 `reveal` returns a transaction or false, with branch-specific side effects.
 Desktop empty/unknown targets can return before changing the camera. At widths
 up to 720px it first stops motion and applies a semantic scale-1 state; a wide

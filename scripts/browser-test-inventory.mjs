@@ -70,4 +70,5 @@ export const browserTestFiles = [
   'update-notice-browser.test.mjs',
   'process-frame-browser.test.mjs',
   'bpmn-glyph-export-browser.test.mjs',
+  'bpmn-canvas-stage-browser.test.mjs',
 ];
