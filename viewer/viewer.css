@@ -1093,6 +1093,29 @@ svg {
 .diagram-container.is-panning { cursor: grabbing; user-select: none; }
 .diagram-container.is-panning svg { transition: none; }
 
+/* Canvas stage (Processy): a business process takes about 80% of the
+   screen height and the full width. The drawing may be larger than the
+   stage: drag with the hand to move, pinch or Ctrl/Cmd + wheel to zoom. */
+@media screen {
+  html[data-canvas-stage="true"] .container { max-width: none !important; }
+  html[data-canvas-stage="true"] .diagram-container {
+    display: block !important;
+    height: var(--processy-stage-height, 80vh) !important;
+    min-height: 0 !important;
+  }
+  html[data-canvas-stage="true"] .diagram-container > svg {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  html[data-canvas-stage="true"] .diagram-container.is-wheeling > svg { transition: none; }
+}
+
 .diagram-nav {
   position: absolute;
   right: 1rem;

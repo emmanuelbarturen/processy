@@ -85,6 +85,26 @@ mixing them fails validation.
 The layout aims at processes of up to about 20 steps with two or three
 participants. Larger ones are drawn, but flows may cross.
 
+## Canvas stage
+
+A delivered `bpmn` page opens as a canvas. The other diagram types, embeds,
+process frames, presentation mode, print and windows up to 720 px wide are
+unchanged.
+
+- The diagram takes about 80% of the window height and the full width.
+- It opens on the reading view: the start of the process, with labels at a
+  comfortable size, even when the drawing is larger than the stage.
+- The hand moves it: drag from anywhere, including a step (a press that does
+  not travel is still a click). Two fingers on a trackpad, or Shift + wheel,
+  move it too.
+- A pinch, or Ctrl/Cmd + wheel, zooms at the pointer. The zoom bar steps by
+  25%, shows the real size of the drawing, and its middle button switches
+  between the reading view and the whole process.
+- Choosing a step keeps the reader's zoom and moves only when the step is off
+  screen; closing it leaves the view where it is.
+
+`finalize bpmn` needs nothing new: the stage is part of the delivered Viewer.
+
 ## Recommended elements
 
 A process described in words is drawn by default with these elements; every
