@@ -67,6 +67,7 @@ document.body.appendChild(iframe);
       ...example,
       nodes: example.nodes.map((n) => (n.id === 'registrar' ? { ...n, explanation: Array.from({ length: 40 }, (_, i) => `Frase ${i + 1} del texto.`).join(' ') } : n)),
     }, 'width:600px;height:200px'),
+    tall: writeHost('tall.html', { preset: 'signal-flow', motion: 'live', theme: 'light' }, example, 'width:600px;height:600px'),
     drill1: writeHost('drill1.html', { preset: 'signal-flow', motion: 'live', theme: 'light' }, {
       ...example,
       nodes: example.nodes.map((n) => (n.id === 'registrar' ? { ...n, drilldowns: [{ href: 'child-a.html', label: 'Hijo A' }] } : n)),
@@ -676,4 +677,27 @@ test('frame: a state received while the iframe is hidden is placed when it is sh
   assert.ok(geo.pill.b <= geo.shape.t + 1 && geo.shape.t - geo.pill.t < 30, JSON.stringify(geo));
   assert.ok(Math.abs((geo.pill.l + geo.pill.r) - (geo.shape.l + geo.shape.r)) < 2, 'the here pill is centred over the shape: ' + JSON.stringify(geo));
   assert.equal(geo.pulses, 1);
+});
+
+test('frame: a drawing wider than the frame opens zoomed to its height with its start in view, until the person zooms', options, async () => {
+  const { run, frame } = await openHost('tall');
+  const measure = `(() => {
+    const svg = document.querySelector('.diagram-container > svg');
+    const boxes = [...svg.children].filter((c) => !/^(defs|style|title|desc)$/i.test(c.tagName)).map((c) => c.getBoundingClientRect()).filter((r) => r.width || r.height);
+    return { scale: Archify.view.state().scale, h: innerHeight, w: innerWidth,
+      top: Math.min(...boxes.map((r) => r.top)), bottom: Math.max(...boxes.map((r) => r.bottom)),
+      left: Math.min(...boxes.map((r) => r.left)), right: Math.max(...boxes.map((r) => r.right)),
+      percent: document.querySelector('[data-view-percent]').textContent };
+  })()`;
+  const fitted = await frame(measure);
+  assert.ok(fitted.scale > 1.5, JSON.stringify(fitted));
+  assert.ok(fitted.top >= -1 && fitted.bottom <= fitted.h + 1 && fitted.bottom - fitted.top > fitted.h * 0.9, JSON.stringify(fitted));
+  assert.ok(fitted.left >= -1 && fitted.left < 40 && fitted.right > fitted.w, JSON.stringify(fitted));
+  assert.equal(fitted.percent, Math.round(fitted.scale * 100) + '%');
+  // Once the person zooms, a resize keeps their camera.
+  await frame(`Archify.view.zoomOut()`);
+  const zoomed = (await frame(measure)).scale;
+  await run(`document.querySelector('iframe').style.height = '500px'`);
+  await frame(`new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))`);
+  assert.equal((await frame(measure)).scale, zoomed);
 });

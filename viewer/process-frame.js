@@ -48,6 +48,31 @@
         emit('bounds', { left: box.left, top: box.top, right: box.right, bottom: box.bottom });
       }
 
+      // A drawing wider than the frame opens zoomed to the frame's height with its start in view; the rest pans
+      // sideways. A frame that changes size fits again until the person zooms.
+      var fittedScale = null;
+      function fitHeight() {
+        var view = Archify.view;
+        var box = svg.viewBox && svg.viewBox.baseVal;
+        if (!view || !box || !box.width || !box.height) return;
+        if (fittedScale !== null && Math.abs(view.state().scale - fittedScale) > 0.001) return;
+        var width = svg.clientWidth || 1;
+        var height = svg.clientHeight || 1;
+        var base = Math.min(width / box.width, height / box.height);
+        var scale = Math.min(3, height / (box.height * base));
+        // The fit lands at once: the camera's zoom transition would show the frame opening.
+        svg.style.transition = 'none';
+        if (scale < 1.02) {
+          if (view.state().scale !== 1) view.reset({ automatic: true });
+        } else {
+          var offsetX = (width - box.width * base) / 2;
+          view.centerAt(box.x + (width / (2 * scale) - offsetX) / base, box.y + box.height / 2, { scale: scale, instant: true });
+        }
+        void svg.getBoundingClientRect();
+        svg.style.transition = '';
+        fittedScale = view.state().scale;
+      }
+
       // Host ids are looked up in these maps, never spliced into a selector.
       var nodes = Object.create(null);
       var incoming = Object.create(null);
@@ -216,6 +241,7 @@
       // It is silent: no listeners, no host message, and the arrival pulse already running is kept.
       function layout() {
         clear(true);
+        fitHeight();
         Object.keys(current.nodes).forEach(function (id) { paintNode(id, current.nodes[id], true); });
         align();
       }
@@ -498,6 +524,7 @@
         if (event.source !== window.parent || !event.data || event.data.channel !== CHANNEL) return;
         receive(event.data);
       });
+      fitHeight();
       emit('ready');
       align();
 
