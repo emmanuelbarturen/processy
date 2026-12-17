@@ -13392,6 +13392,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           offsetY: (height - viewBox.height * scale) / 2
         };
       }
+      // A wide diagram on a phone scrolls natively instead of zooming; an embed keeps the camera, as its CSS does.
+      function nativeWideScroll() {
+        return window.innerWidth <= 720 && container.hasAttribute('data-wide-diagram') &&
+          document.documentElement.getAttribute('data-embed') !== 'true';
+      }
       function logicalViewport() {
         var metrics = contentMetrics();
         if (!metrics) return null;
@@ -13400,7 +13405,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         var y;
         var width;
         var height;
-        if (window.innerWidth <= 720 && container.hasAttribute('data-wide-diagram') && camera.scale >= 1) {
+        if (nativeWideScroll() && camera.scale >= 1) {
           x = viewBox.x + container.scrollLeft / metrics.scale;
           y = viewBox.y;
           width = Math.min(viewBox.width, Math.max(1, container.clientWidth / metrics.scale));
@@ -13681,7 +13686,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         var metrics = contentMetrics();
         if (!metrics || !Number.isFinite(logicalX) || !Number.isFinite(logicalY)) return false;
         interruptCamera();
-        if (window.innerWidth <= 720 && container.hasAttribute('data-wide-diagram')) {
+        if (nativeWideScroll()) {
           state.scale = 1;
           state.x = 0;
           state.y = 0;
@@ -13878,7 +13883,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function onScroll() {
         pinControls();
         if (Archify.radar && typeof Archify.radar.sync === 'function') Archify.radar.sync();
-        if (window.innerWidth <= 720 && container.hasAttribute('data-wide-diagram') && Date.now() > autoScrollUntil) {
+        if (nativeWideScroll() && Date.now() > autoScrollUntil) {
           interruptCamera();
         }
       }
@@ -17114,6 +17119,31 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         emit('bounds', { left: box.left, top: box.top, right: box.right, bottom: box.bottom });
       }
 
+      // A drawing wider than the frame opens zoomed to the frame's height with its start in view; the rest pans
+      // sideways. A frame that changes size fits again until the person zooms.
+      var fittedScale = null;
+      function fitHeight() {
+        var view = Archify.view;
+        var box = svg.viewBox && svg.viewBox.baseVal;
+        if (!view || !box || !box.width || !box.height) return;
+        if (fittedScale !== null && Math.abs(view.state().scale - fittedScale) > 0.001) return;
+        var width = svg.clientWidth || 1;
+        var height = svg.clientHeight || 1;
+        var base = Math.min(width / box.width, height / box.height);
+        var scale = Math.min(3, height / (box.height * base));
+        // The fit lands at once: the camera's zoom transition would show the frame opening.
+        svg.style.transition = 'none';
+        if (scale < 1.02) {
+          if (view.state().scale !== 1) view.reset({ automatic: true });
+        } else {
+          var offsetX = (width - box.width * base) / 2;
+          view.centerAt(box.x + (width / (2 * scale) - offsetX) / base, box.y + box.height / 2, { scale: scale, instant: true });
+        }
+        void svg.getBoundingClientRect();
+        svg.style.transition = '';
+        fittedScale = view.state().scale;
+      }
+
       // Host ids are looked up in these maps, never spliced into a selector.
       var nodes = Object.create(null);
       var incoming = Object.create(null);
@@ -17282,6 +17312,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       // It is silent: no listeners, no host message, and the arrival pulse already running is kept.
       function layout() {
         clear(true);
+        fitHeight();
         Object.keys(current.nodes).forEach(function (id) { paintNode(id, current.nodes[id], true); });
         align();
       }
@@ -17564,6 +17595,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (event.source !== window.parent || !event.data || event.data.channel !== CHANNEL) return;
         receive(event.data);
       });
+      fitHeight();
       emit('ready');
       align();
 

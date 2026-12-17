@@ -57,6 +57,11 @@
           offsetY: (height - viewBox.height * scale) / 2
         };
       }
+      // A wide diagram on a phone scrolls natively instead of zooming; an embed keeps the camera, as its CSS does.
+      function nativeWideScroll() {
+        return window.innerWidth <= 720 && container.hasAttribute('data-wide-diagram') &&
+          document.documentElement.getAttribute('data-embed') !== 'true';
+      }
       function logicalViewport() {
         var metrics = contentMetrics();
         if (!metrics) return null;
@@ -65,7 +70,7 @@
         var y;
         var width;
         var height;
-        if (window.innerWidth <= 720 && container.hasAttribute('data-wide-diagram') && camera.scale >= 1) {
+        if (nativeWideScroll() && camera.scale >= 1) {
           x = viewBox.x + container.scrollLeft / metrics.scale;
           y = viewBox.y;
           width = Math.min(viewBox.width, Math.max(1, container.clientWidth / metrics.scale));
@@ -346,7 +351,7 @@
         var metrics = contentMetrics();
         if (!metrics || !Number.isFinite(logicalX) || !Number.isFinite(logicalY)) return false;
         interruptCamera();
-        if (window.innerWidth <= 720 && container.hasAttribute('data-wide-diagram')) {
+        if (nativeWideScroll()) {
           state.scale = 1;
           state.x = 0;
           state.y = 0;
@@ -543,7 +548,7 @@
       function onScroll() {
         pinControls();
         if (Archify.radar && typeof Archify.radar.sync === 'function') Archify.radar.sync();
-        if (window.innerWidth <= 720 && container.hasAttribute('data-wide-diagram') && Date.now() > autoScrollUntil) {
+        if (nativeWideScroll() && Date.now() > autoScrollUntil) {
           interruptCamera();
         }
       }
