@@ -701,3 +701,39 @@ test('frame: a drawing wider than the frame opens zoomed to its height with its 
   await frame(`new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))`);
   assert.equal((await frame(measure)).scale, zoomed);
 });
+
+test('frame: a host menu sits after the stepper and hands its box; zoom, fit and minimap messages drive the frame', options, async () => {
+  ctx = await openHost();
+  const fitted = await frame(`Archify.view.state().scale`);
+  await tell({ type: 'menu', label: 'Opciones del mapa' });
+  assert.deepEqual(await frame(`[...document.querySelectorAll('.diagram-nav button')].filter((b) => b.offsetParent).map((b) => b.dataset.view || b.id)`), ['out', 'reset', 'in', 'frame-menu']);
+  assert.equal(await frame(`document.getElementById('frame-menu').getAttribute('aria-label')`), 'Opciones del mapa');
+  const turned = () => frame(`[document.getElementById('frame-menu').getAttribute('aria-expanded'), getComputedStyle(document.querySelector('#frame-menu .chevron')).transform]`);
+  assert.deepEqual(await turned(), ['false', 'none']);
+  await tell({ type: 'menu', label: 'Opciones del mapa', open: true });
+  await frame(`new Promise((r) => setTimeout(r, 200))`);
+  assert.equal((await turned())[0], 'true');
+  assert.notEqual((await turned())[1], 'none');
+  await tell({ type: 'menu', label: 'Opciones del mapa' });
+  await host(`window.got = []`);
+  await frame(`document.getElementById('frame-menu').click()`);
+  await wait();
+  const menu = await host(`got.filter((m) => m.type === 'menu')`);
+  assert.equal(menu.length, 1);
+  assert.ok(menu[0].right > menu[0].left && menu[0].bottom > menu[0].top, JSON.stringify(menu));
+  // A level asked for by name lands exactly, within the camera's range.
+  await tell({ type: 'zoom', scale: 0.7 });
+  assert.equal(await frame(`Archify.view.state().scale`), 0.7);
+  assert.equal(await frame(`document.querySelector('[data-view-percent]').textContent`), '70%');
+  await tell({ type: 'zoom', scale: 9 });
+  assert.equal(await frame(`Archify.view.state().scale`), 3);
+  await tell({ type: 'fit' });
+  assert.equal(await frame(`Archify.view.state().scale`), fitted);
+  await tell({ type: 'minimap', open: true });
+  await wait();
+  assert.equal(await frame(`document.querySelector('.overview-map').getClientRects().length > 0`), true);
+  await tell({ type: 'minimap', open: false });
+  await wait();
+  assert.equal(await frame(`document.querySelector('.overview-map').getClientRects().length > 0`), false);
+  assert.deepEqual(await host(`got.filter((m) => m.type === 'minimap').map((m) => m.open)`), [true, false]);
+});
