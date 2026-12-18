@@ -708,6 +708,13 @@ test('frame: a host menu sits after the stepper and hands its box; zoom, fit and
   await tell({ type: 'menu', label: 'Opciones del mapa' });
   assert.deepEqual(await frame(`[...document.querySelectorAll('.diagram-nav button')].filter((b) => b.offsetParent).map((b) => b.dataset.view || b.id)`), ['out', 'reset', 'in', 'frame-menu']);
   assert.equal(await frame(`document.getElementById('frame-menu').getAttribute('aria-label')`), 'Opciones del mapa');
+  const turned = () => frame(`[document.getElementById('frame-menu').getAttribute('aria-expanded'), getComputedStyle(document.querySelector('#frame-menu .chevron')).transform]`);
+  assert.deepEqual(await turned(), ['false', 'none']);
+  await tell({ type: 'menu', label: 'Opciones del mapa', open: true });
+  await frame(`new Promise((r) => setTimeout(r, 200))`);
+  assert.equal((await turned())[0], 'true');
+  assert.notEqual((await turned())[1], 'none');
+  await tell({ type: 'menu', label: 'Opciones del mapa' });
   await host(`window.got = []`);
   await frame(`document.getElementById('frame-menu').click()`);
   await wait();

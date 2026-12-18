@@ -200,7 +200,7 @@ only from its parent window; the host should check `event.source` too.
 | `theme` | `theme: 'light' or 'dark'` | Switches theme. |
 | `motion` | `motion: 'live' or 'still'` | Switches motion. |
 | `select` | `id: string or null` | Opens or closes the card without echoing. |
-| `menu` | `label: string` | Adds a menu button after the zoom stepper, named `label`; pressing it sends `menu`. |
+| `menu` | `label: string, open?: boolean` | Adds a menu button after the zoom stepper, named `label`; pressing it sends `menu`. Send it again with `open` while the host's menu is open: the chevron, pointing up, turns down. |
 | `zoom` | `scale: number` | Zooms to that level (1 is 100%), between 0.25 and 3. |
 | `fit` | none | Returns to the opening view, which follows the frame's size again. |
 | `minimap` | `open: boolean` | Opens or closes the minimap. |

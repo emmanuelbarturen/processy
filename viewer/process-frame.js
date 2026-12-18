@@ -77,7 +77,7 @@
       // A host may ask for a menu button after the zoom stepper. Clicking it hands the host the button's box, and
       // the host opens its own menu there; the menu drives the frame with zoom, fit and minimap messages.
       var menuButton = null;
-      function addMenu(label) {
+      function addMenu(label, open) {
         if (!zoomNav) return;
         if (!menuButton) {
           menuButton = document.createElement('button');
@@ -96,6 +96,7 @@
         }
         menuButton.setAttribute('aria-label', label);
         menuButton.title = label;
+        menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
       }
 
       // The host learns whether the minimap is open, whoever opened or closed it.
@@ -543,7 +544,7 @@
           else if (typeof message.id === 'string' && selectable(message.id)) openCard(message.id, false);
         } else if (message.type === 'menu') {
           var label = text(message.label);
-          if (label) addMenu(label);
+          if (label) addMenu(label, message.open === true);
         } else if (message.type === 'zoom') {
           if (typeof message.scale !== 'number' || !Number.isFinite(message.scale) || !Archify.view) return;
           Archify.view.zoomTo(message.scale);

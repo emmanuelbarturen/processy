@@ -693,6 +693,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     html[data-frame] .diagram-nav [data-view="out"] { margin-left: 0; }
     /* A host may add its menu button after the stepper, and open the minimap from that menu. */
     html[data-frame] .diagram-nav > #frame-menu { display: inline-block !important; margin-left: 0.375rem; }
+    /* The chevron points to where the menu opens, above, and turns down while it is open. */
+    #frame-menu .chevron { transition: transform 0.15s ease; }
+    #frame-menu[aria-expanded="true"] .chevron { transform: rotate(180deg); }
     html[data-frame] .overview-map:not([hidden]) { display: block !important; }
     #frame-theme {
       position: absolute;
@@ -1377,8 +1380,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10h10' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
     }
     .diagram-nav-icon.chevron {
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m6 8 4 4 4-4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m6 8 4 4 4-4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m6 12 4-4 4 4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m6 12 4-4 4 4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     }
     .diagram-nav-icon.plus {
       -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 5v10M5 10h10' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -17076,7 +17079,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       // A host may ask for a menu button after the zoom stepper. Clicking it hands the host the button's box, and
       // the host opens its own menu there; the menu drives the frame with zoom, fit and minimap messages.
       var menuButton = null;
-      function addMenu(label) {
+      function addMenu(label, open) {
         if (!zoomNav) return;
         if (!menuButton) {
           menuButton = document.createElement('button');
@@ -17095,6 +17098,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
         menuButton.setAttribute('aria-label', label);
         menuButton.title = label;
+        menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
       }
 
       // The host learns whether the minimap is open, whoever opened or closed it.
@@ -17542,7 +17546,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           else if (typeof message.id === 'string' && selectable(message.id)) openCard(message.id, false);
         } else if (message.type === 'menu') {
           var label = text(message.label);
-          if (label) addMenu(label);
+          if (label) addMenu(label, message.open === true);
         } else if (message.type === 'zoom') {
           if (typeof message.scale !== 'number' || !Number.isFinite(message.scale) || !Archify.view) return;
           Archify.view.zoomTo(message.scale);
