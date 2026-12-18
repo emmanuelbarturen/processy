@@ -691,6 +691,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     html[data-frame] .diagram-nav { display: inline-flex !important; right: 6px; bottom: 6px; padding: 2px; }
     html[data-frame] .diagram-nav > :not([data-view]) { display: none !important; }
     html[data-frame] .diagram-nav [data-view="out"] { margin-left: 0; }
+    /* A host may add its menu button after the stepper, and open the minimap from that menu. */
+    html[data-frame] .diagram-nav > #frame-menu { display: inline-block !important; margin-left: 0.375rem; }
+    html[data-frame] .overview-map:not([hidden]) { display: block !important; }
     #frame-theme {
       position: absolute;
       top: 6px;
@@ -1372,6 +1375,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .diagram-nav-icon.minus {
       -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10h10' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
       mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10h10' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+    }
+    .diagram-nav-icon.chevron {
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m6 8 4 4 4-4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m6 8 4 4 4-4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     }
     .diagram-nav-icon.plus {
       -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 5v10M5 10h10' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -13658,7 +13665,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         options = options || {};
         if (options.manual !== false) interruptCamera();
         var previous = state.scale;
-        next = Math.max(minimumZoom, Math.min(maximumZoom, Math.round(next * 4) / 4));
+        // Steps land on quarters; a level asked for by name (70%) lands exactly.
+        next = Math.max(minimumZoom, Math.min(maximumZoom, options.exact ? next : Math.round(next * 4) / 4));
         if (next === previous) return;
         var longDiagram = svg.clientHeight > window.innerHeight && Math.min(previous, next) < 1;
         var before = longDiagram ? svg.getBoundingClientRect() : null;
@@ -13971,6 +13979,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return {
         zoomIn: function () { zoom(state.scale + 0.25); },
         zoomOut: function () { zoom(state.scale - 0.25); },
+        zoomTo: function (scale) { if (Number.isFinite(scale)) zoom(scale, { exact: true }); },
         // Moves a zoomed-in diagram, like a drag does. A wheel sends a stream of these: only the first one
         // takes the camera over, since that samples the rendered position, which lags behind while it eases.
         panBy: function (dx, dy) {
@@ -17093,7 +17102,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        Process Frame — an interactive embed a host loads in an iframe.
        It shows only the diagram with the host's style, motion and theme,
        and adds one discreet theme button that stores nothing. The host
-       drives it with postMessage: per-step live state painted on the nodes.
+       drives it with postMessage: per-step live state painted on the nodes,
+       and may add its own menu after the zoom stepper to zoom, fit or open the minimap.
        Choosing a step opens a small card about it and tells the host.
        ============================================================ */
     Archify.processFrame = (function () {
@@ -17162,6 +17172,38 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         void svg.getBoundingClientRect();
         svg.style.transition = '';
         fittedScale = view.state().scale;
+      }
+
+      // A host may ask for a menu button after the zoom stepper. Clicking it hands the host the button's box, and
+      // the host opens its own menu there; the menu drives the frame with zoom, fit and minimap messages.
+      var menuButton = null;
+      function addMenu(label) {
+        if (!zoomNav) return;
+        if (!menuButton) {
+          menuButton = document.createElement('button');
+          menuButton.type = 'button';
+          menuButton.id = 'frame-menu';
+          menuButton.setAttribute('aria-haspopup', 'menu');
+          var icon = document.createElement('span');
+          icon.className = 'diagram-nav-icon chevron';
+          icon.setAttribute('aria-hidden', 'true');
+          menuButton.appendChild(icon);
+          menuButton.addEventListener('click', function () {
+            var r = menuButton.getBoundingClientRect();
+            emit('menu', { left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+          });
+          zoomNav.appendChild(menuButton);
+        }
+        menuButton.setAttribute('aria-label', label);
+        menuButton.title = label;
+      }
+
+      // The host learns whether the minimap is open, whoever opened or closed it.
+      var radarTrigger = document.getElementById('btn-overview-map');
+      if (radarTrigger && window.MutationObserver) {
+        new MutationObserver(function () {
+          emit('minimap', { open: radarTrigger.hasAttribute('data-radar-requested') });
+        }).observe(radarTrigger, { attributes: true, attributeFilter: ['data-radar-requested'] });
       }
 
       // Host ids are looked up in these maps, never spliced into a selector.
@@ -17599,6 +17641,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         } else if (message.type === 'select') {
           if (message.id === null) closeCard(false);
           else if (typeof message.id === 'string' && selectable(message.id)) openCard(message.id, false);
+        } else if (message.type === 'menu') {
+          var label = text(message.label);
+          if (label) addMenu(label);
+        } else if (message.type === 'zoom') {
+          if (typeof message.scale !== 'number' || !Number.isFinite(message.scale) || !Archify.view) return;
+          Archify.view.zoomTo(message.scale);
+        } else if (message.type === 'fit') {
+          // Back to the opening view, which then follows the frame's size again.
+          fittedScale = null;
+          fitHeight();
+        } else if (message.type === 'minimap') {
+          if (typeof message.open !== 'boolean' || !Archify.radar) return;
+          if (message.open) Archify.radar.open();
+          else Archify.radar.close();
         }
       }
 

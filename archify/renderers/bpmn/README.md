@@ -200,6 +200,10 @@ only from its parent window; the host should check `event.source` too.
 | `theme` | `theme: 'light' or 'dark'` | Switches theme. |
 | `motion` | `motion: 'live' or 'still'` | Switches motion. |
 | `select` | `id: string or null` | Opens or closes the card without echoing. |
+| `menu` | `label: string` | Adds a menu button after the zoom stepper, named `label`; pressing it sends `menu`. |
+| `zoom` | `scale: number` | Zooms to that level (1 is 100%), between 0.25 and 3. |
+| `fit` | none | Returns to the opening view, which follows the frame's size again. |
+| `minimap` | `open: boolean` | Opens or closes the minimap. |
 
 Inside the frame, Ctrl or Cmd + wheel (or a trackpad pinch) zooms the diagram; once zoomed in, dragging pans it, and so does a sideways wheel or Shift + wheel. The bottom right corner holds the zoom stepper: zoom out, the current level (click it to return to the fitted view) and zoom in; it follows the wheel.
 
@@ -208,6 +212,8 @@ Inside the frame, Ctrl or Cmd + wheel (or a trackpad pinch) zooms the diagram; o
 | `ready` | none | The frame is listening; send `state` now. |
 | `select` | `id: string or null` | A person opened or closed a card. |
 | `action` | `id` | A person pressed the card's action button. |
+| `menu` | `left, top, right, bottom` | A person pressed the menu button; the box is the button's, in the frame's coordinates, for the host to open its menu there. |
+| `minimap` | `open: boolean` | The minimap opened or closed. |
 
 `tone` is `neutral`, `agent`, `human`, `done`, `done_late`, `near_deadline`,
 `overdue`, `pending` or `external`; anything else is `neutral`. `detail`,

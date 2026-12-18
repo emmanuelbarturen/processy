@@ -303,7 +303,8 @@
         options = options || {};
         if (options.manual !== false) interruptCamera();
         var previous = state.scale;
-        next = Math.max(minimumZoom, Math.min(maximumZoom, Math.round(next * 4) / 4));
+        // Steps land on quarters; a level asked for by name (70%) lands exactly.
+        next = Math.max(minimumZoom, Math.min(maximumZoom, options.exact ? next : Math.round(next * 4) / 4));
         if (next === previous) return;
         var longDiagram = svg.clientHeight > window.innerHeight && Math.min(previous, next) < 1;
         var before = longDiagram ? svg.getBoundingClientRect() : null;
@@ -616,6 +617,7 @@
       return {
         zoomIn: function () { zoom(state.scale + 0.25); },
         zoomOut: function () { zoom(state.scale - 0.25); },
+        zoomTo: function (scale) { if (Number.isFinite(scale)) zoom(scale, { exact: true }); },
         // Moves a zoomed-in diagram, like a drag does. A wheel sends a stream of these: only the first one
         // takes the camera over, since that samples the rendered position, which lags behind while it eases.
         panBy: function (dx, dy) {

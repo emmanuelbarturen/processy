@@ -2,7 +2,8 @@
        Process Frame — an interactive embed a host loads in an iframe.
        It shows only the diagram with the host's style, motion and theme,
        and adds one discreet theme button that stores nothing. The host
-       drives it with postMessage: per-step live state painted on the nodes.
+       drives it with postMessage: per-step live state painted on the nodes,
+       and may add its own menu after the zoom stepper to zoom, fit or open the minimap.
        Choosing a step opens a small card about it and tells the host.
        ============================================================ */
     Archify.processFrame = (function () {
@@ -71,6 +72,38 @@
         void svg.getBoundingClientRect();
         svg.style.transition = '';
         fittedScale = view.state().scale;
+      }
+
+      // A host may ask for a menu button after the zoom stepper. Clicking it hands the host the button's box, and
+      // the host opens its own menu there; the menu drives the frame with zoom, fit and minimap messages.
+      var menuButton = null;
+      function addMenu(label) {
+        if (!zoomNav) return;
+        if (!menuButton) {
+          menuButton = document.createElement('button');
+          menuButton.type = 'button';
+          menuButton.id = 'frame-menu';
+          menuButton.setAttribute('aria-haspopup', 'menu');
+          var icon = document.createElement('span');
+          icon.className = 'diagram-nav-icon chevron';
+          icon.setAttribute('aria-hidden', 'true');
+          menuButton.appendChild(icon);
+          menuButton.addEventListener('click', function () {
+            var r = menuButton.getBoundingClientRect();
+            emit('menu', { left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+          });
+          zoomNav.appendChild(menuButton);
+        }
+        menuButton.setAttribute('aria-label', label);
+        menuButton.title = label;
+      }
+
+      // The host learns whether the minimap is open, whoever opened or closed it.
+      var radarTrigger = document.getElementById('btn-overview-map');
+      if (radarTrigger && window.MutationObserver) {
+        new MutationObserver(function () {
+          emit('minimap', { open: radarTrigger.hasAttribute('data-radar-requested') });
+        }).observe(radarTrigger, { attributes: true, attributeFilter: ['data-radar-requested'] });
       }
 
       // Host ids are looked up in these maps, never spliced into a selector.
@@ -508,6 +541,20 @@
         } else if (message.type === 'select') {
           if (message.id === null) closeCard(false);
           else if (typeof message.id === 'string' && selectable(message.id)) openCard(message.id, false);
+        } else if (message.type === 'menu') {
+          var label = text(message.label);
+          if (label) addMenu(label);
+        } else if (message.type === 'zoom') {
+          if (typeof message.scale !== 'number' || !Number.isFinite(message.scale) || !Archify.view) return;
+          Archify.view.zoomTo(message.scale);
+        } else if (message.type === 'fit') {
+          // Back to the opening view, which then follows the frame's size again.
+          fittedScale = null;
+          fitHeight();
+        } else if (message.type === 'minimap') {
+          if (typeof message.open !== 'boolean' || !Archify.radar) return;
+          if (message.open) Archify.radar.open();
+          else Archify.radar.close();
         }
       }
 
