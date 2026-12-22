@@ -131,12 +131,14 @@ const SVG_SLOT_RE = /      <!-- ARCHIFY:SVG_SLOT_START -->[\s\S]*?      <!-- ARC
 const CARDS_SLOT_RE = /    <!-- ARCHIFY:CARDS_SLOT_START -->[\s\S]*?    <!-- ARCHIFY:CARDS_SLOT_END -->/;
 const FEEDBACK_SECTION_RE = /^ *<!-- ARCHIFY:FEEDBACK_START -->\r?\n([\s\S]*?)^ *<!-- ARCHIFY:FEEDBACK_END -->\r?\n/gm;
 const DIAGNOSIS_SECTION_RE = /^ *<!-- ARCHIFY:DIAGNOSIS_START -->\r?\n([\s\S]*?)^ *<!-- ARCHIFY:DIAGNOSIS_END -->\r?\n/gm;
+const BPMN_EXPORT_SECTION_RE = /^ *<!-- ARCHIFY:BPMN_EXPORT_START -->\r?\n([\s\S]*?)^ *<!-- ARCHIFY:BPMN_EXPORT_END -->\r?\n/gm;
 const SUBTITLE_SLOT_RE = /^([ \t]*)<p class="subtitle">\[Subtitle description\]<\/p>[ \t]*(\r?\n)?/m;
 const GUIDE_CREDIT = '<a class="diagram-guide-credit" href="https://github.com/tt-a1i/archify"';
 const SOURCE_EVIDENCE_PLACEHOLDER = '    <!-- ARCHIFY:SOURCE_EVIDENCE_DATA -->';
 const I18N_PLACEHOLDER = '    <!-- ARCHIFY:I18N_DATA -->';
 const EXPLANATIONS_PLACEHOLDER = '    <!-- ARCHIFY:EXPLANATIONS_DATA -->';
 const PAYLOADS_PLACEHOLDER = '    <!-- ARCHIFY:PAYLOADS_DATA -->';
+const BPMN_PLACEHOLDER = '    <!-- ARCHIFY:BPMN_DATA -->';
 
 function serializeScriptJson(value) {
   return JSON.stringify(value)
@@ -168,6 +170,8 @@ export function applyTemplate(template, {
   frame = null,
   // Where the guide's credit line leads; unset keeps the template's own link.
   creditHref,
+  // The process as BPMN 2.0 XML: adds its download to the export menu.
+  bpmnXml = null,
 }) {
   if (!SVG_SLOT_RE.test(template)) {
     throw new Error('applyTemplate: template missing ARCHIFY:SVG_SLOT sentinel');
@@ -217,7 +221,10 @@ export function applyTemplate(template, {
   if (creditHref && !template.includes(GUIDE_CREDIT)) {
     throw new Error('applyTemplate: template missing the guide credit link');
   }
-  return localizeTemplate(template.replace(GUIDE_CREDIT, (link) => creditHref ? `${link.slice(0, link.indexOf('href='))}href="${esc(creditHref)}"` : link).replace(DIAGNOSIS_SECTION_RE, (_match, section) => diagramButton ? section : '').replace(FEEDBACK_SECTION_RE, (_match, section) => feedbackLinks ? section : ''), resolvedLocale)
+  if (bpmnXml && !(template.includes(BPMN_PLACEHOLDER) && template.search(BPMN_EXPORT_SECTION_RE) >= 0)) {
+    throw new Error('applyTemplate: template missing the BPMN export slots');
+  }
+  return localizeTemplate(template.replace(BPMN_EXPORT_SECTION_RE, (_match, section) => bpmnXml ? section : '').replace(GUIDE_CREDIT, (link) => creditHref ? `${link.slice(0, link.indexOf('href='))}href="${esc(creditHref)}"` : link).replace(DIAGNOSIS_SECTION_RE, (_match, section) => diagramButton ? section : '').replace(FEEDBACK_SECTION_RE, (_match, section) => feedbackLinks ? section : ''), resolvedLocale)
     .replace(I18N_PLACEHOLDER, () => i18nData)
     .replace(TEMPLATE_PLACEHOLDERS[0], () => frame
       ? `<html lang="${esc(resolvedLocale)}" data-theme="${esc(frame.theme)}" data-preset="${esc(visualPreset)}" data-embed="true" data-frame="process" data-frame-motion="${esc(frame.motion)}">`
@@ -237,6 +244,9 @@ export function applyTemplate(template, {
       : '')
     .replace(PAYLOADS_PLACEHOLDER, () => hasPayloads
       ? `    <script id="archify-payloads-data" type="application/json">${payloadsJson}</script>`
+      : '')
+    .replace(BPMN_PLACEHOLDER, () => bpmnXml
+      ? `    <script id="archify-bpmn-data" type="application/json">${serializeScriptJson(bpmnXml)}</script>`
       : '');
 }
 

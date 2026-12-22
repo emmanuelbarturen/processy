@@ -274,6 +274,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <button data-action="reach-share-card" type="button" role="menuitem" tabindex="-1" hidden disabled><span class="export-item-copy"><strong>{{i18n:viewer.export.reachShareCard}}</strong><small class="hint">1200&times;630 PNG</small></span></button>
           <button data-action="copy" type="button" role="menuitem" tabindex="-1"><span class="export-item-copy"><strong>{{i18n:viewer.export.copyDiagram}}</strong><small class="hint">{{i18n:viewer.export.clipboardPng}}</small></span></button>
         </div>
+        <!-- ARCHIFY:BPMN_EXPORT_START -->
+        <div class="export-menu-section" role="group" aria-label="{{i18n:viewer.export.process}}">
+          <span class="export-menu-heading" aria-hidden="true">{{i18n:viewer.export.process}}</span>
+          <button data-format="bpmn" type="button" role="menuitem" tabindex="-1"><span class="export-item-copy"><strong>BPMN 2.0 <span class="export-item-beta">{{i18n:viewer.export.beta}}</span></strong><small class="hint">.bpmn</small></span></button>
+        </div>
+        <!-- ARCHIFY:BPMN_EXPORT_END -->
         <div class="export-menu-section" role="group" aria-label="{{i18n:viewer.export.raster}}">
           <span class="export-menu-heading" aria-hidden="true">{{i18n:viewer.export.image}}</span>
           <button data-format="png" type="button" role="menuitem" tabindex="-1"><span class="export-item-copy"><strong>PNG</strong><small class="hint">{{i18n:viewer.export.lossless}}</small></span></button>
@@ -312,6 +318,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     <!-- ARCHIFY:EXPLANATIONS_DATA -->
     <!-- ARCHIFY:PAYLOADS_DATA -->
+    <!-- ARCHIFY:BPMN_DATA -->
     <!-- ARCHIFY:SOURCE_EVIDENCE_DATA -->
     <!-- ARCHIFY:I18N_DATA -->
     <!-- Main Diagram -->

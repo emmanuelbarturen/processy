@@ -1123,7 +1123,7 @@
       // canvas.toBlob('image/webp') silently returns a PNG on browsers without
       // WebP encoding (older Safari), so detect explicitly.
       function supports(format) {
-        if (format === 'svg' || format === 'svg-light' || format === 'svg-dark' || format === 'png') return true;
+        if (format === 'svg' || format === 'svg-light' || format === 'svg-dark' || format === 'png' || format === 'bpmn') return true;
         if (format === 'webm') return canRecordMotion();
         var mime = format === 'jpeg' ? 'image/jpeg' : 'image/webp';
         try {
@@ -1230,7 +1230,20 @@
         }
       });
 
+      // The process as BPMN 2.0 XML, written by the renderer; only a BPMN page carries it.
+      function runBpmnExport() {
+        var source = document.getElementById('archify-bpmn-data');
+        if (!source) return Promise.reject(exportError('viewer.export.unsupported'));
+        close(true);
+        clearExportReceipt();
+        var blob = new Blob([JSON.parse(source.textContent)], { type: 'application/xml;charset=utf-8' });
+        recordExportReceipt('bpmn', blob, true);
+        download(blob, diagramFilename() + '.bpmn');
+        return Promise.resolve();
+      }
+
       function runExport(format) {
+        if (format === 'bpmn') return runBpmnExport();
         if (['svg', 'svg-light', 'svg-dark', 'png', 'jpeg', 'webp', 'webm'].indexOf(format) === -1) {
           return Promise.reject(exportError('viewer.export.unsupported'));
         }

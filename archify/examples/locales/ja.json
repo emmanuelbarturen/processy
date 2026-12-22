@@ -502,5 +502,7 @@
   "viewer.kind.group": "グループ",
   "viewer.lens.lanes": "レーン",
   "viewer.lens.types": "要素の種類",
-  "viewer.touch.hint": "ピンチで拡大、ドラッグで移動"
+  "viewer.touch.hint": "ピンチで拡大、ドラッグで移動",
+  "viewer.export.process": "プロセスファイル",
+  "viewer.export.beta": "ベータ"
 }

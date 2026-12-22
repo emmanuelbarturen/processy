@@ -540,7 +540,8 @@ with the recommended elements in
 others only when the process needs them. The process is one pool named after the
 process, with a lane for whoever does each step; another pool is only for an
 outside participant, reached by `message` flows. Import the user's `.bpm` or
-`.bpmn` with `archify import bpmn` and edit the result. See
+`.bpmn` with `archify import bpmn` and edit the result. When the user wants a
+`.bpmn` file, run `archify export bpmn` and say the export is a beta. See
 [`../renderers/bpmn/README.md`](../renderers/bpmn/README.md).
 
 ### Lifecycle

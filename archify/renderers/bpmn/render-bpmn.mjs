@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadDiagram, writeDiagram } from '../shared/cli.mjs';
 import { compileBpmn } from './bpmn-compiler.mjs';
+import { exportBpmnXml } from './bpmn-export.mjs';
 import { PROCESS_VOCABULARY } from './bpmn-vocabulary.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -33,5 +34,6 @@ if (layoutJson) {
     diagram: compiled.diagram,
     // The guide credits what drew the page: BPMN is Processy's own diagram type.
     creditHref: 'https://github.com/emmanuelbarturen/processy',
+    bpmnXml: exportBpmnXml(compiled).xml,
   });
 }

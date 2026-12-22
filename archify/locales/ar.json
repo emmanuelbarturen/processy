@@ -556,5 +556,7 @@
   "viewer.kind.group": "مجموعة",
   "viewer.lens.lanes": "المسارات",
   "viewer.lens.types": "أنواع العناصر",
-  "viewer.touch.hint": "قرّب بإصبعين، واسحب للتحريك"
+  "viewer.touch.hint": "قرّب بإصبعين، واسحب للتحريك",
+  "viewer.export.process": "ملف العملية",
+  "viewer.export.beta": "تجريبي"
 }

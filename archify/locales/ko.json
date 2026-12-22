@@ -556,5 +556,7 @@
   "viewer.kind.group": "그룹",
   "viewer.lens.lanes": "레인",
   "viewer.lens.types": "요소 유형",
-  "viewer.touch.hint": "두 손가락으로 확대, 드래그로 이동"
+  "viewer.touch.hint": "두 손가락으로 확대, 드래그로 이동",
+  "viewer.export.process": "프로세스 파일",
+  "viewer.export.beta": "베타"
 }
