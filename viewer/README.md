@@ -26,8 +26,7 @@ Checkout comparison from its tracked snapshots. From the repository root, run:
 node archify/bin/archify.mjs compare architecture archify/examples/checkout-platform.base.architecture.json archify/examples/checkout-platform.head.architecture.json examples/checkout-platform-delta.html --receipt examples/checkout-platform-delta.receipt.json --quality showcase --json
 ```
 
-`test/architecture-delta.test.mjs` verifies those artifact and receipt
-bytes. Rebuild other affected examples and distribution outputs according to
+Rebuild other affected examples and distribution outputs according to
 [Contributing](../CONTRIBUTING.md#packages-and-generated-artifacts).
 
 Assembly inserts JavaScript fragments verbatim at fixed markers.
@@ -130,18 +129,6 @@ are part of the interface, not normalized by the extraction.
 recordWebm retains duration/fps options, defaults, minimums, MIME selection,
 geometry-driven scene and encoder flush timing. This table describes existing
 paths; it does not add universal recovery from arbitrary browser API exceptions.
-
-`export-browser.test.mjs` exercises native menu input, unavailable formats,
-auto-open/themes, real semantic cards, clipboard call order/fallback, raster
-failures/retry, synchronous serialization failure, real WebM decode and recorder
-failure cleanup. It intercepts download and clipboard boundaries without changing
-production serialization. `export-cleanup-browser.test.mjs` supplies five-mode
-canonical SVG and real raster/theme coverage. Existing share-card and WebM smoke
-checks retain their broader artifact contracts. Set ARCHIFY_CHROME for browser
-checks; ARCHIFY_EXPORT_RUNTIME_EVIDENCE optionally saves runtime observations,
-menu screenshots and a real recording. CI runs the browser suite without relying
-on optional evidence capture. Compare the same final tests on a fixed baseline
-and candidate; encoding bytes/timing are not a deterministic oracle for video.
 
 ## Focus / Semantic Explorer contract
 
@@ -352,12 +339,6 @@ The nineteen methods remain `begin`, `choose`, `clear`, `toggle`, `escape`,
   responsive rendering. Focus/Lens clear Route; Camera/Motion/Guide can pause it.
   These dependencies remain explicit runtime collaboration after the source split.
 
-`route-probe-browser.test.mjs` complements static Route/Journey/Share Card tests
-with actual input, playback, handoffs, snapshots, themes and SVG export. Graph,
-clock, hidden-page, geometry and clipboard fixtures isolate specific boundaries;
-they do not certify hardware input, OS clipboard permission or all-screen collision
-freedom. Serialization is distinguished from later download/global-click effects.
-
 ## Semantic Lens contract
 
 The complete IIFE initializes once after Route Probe and before Guide, in the
@@ -440,14 +421,6 @@ selection may mix a lane and a kind, and `kinds()` and `#lens=` carry both.
   state and decoration; it remains in its own module. Export serialization and
   subsequent download/global-click effects are distinct observations.
 
-`semantic-lens-browser.test.mjs` covers five-mode initialization, trusted input,
-real capability handoffs, cleanup, URL/copy, themes, motion and SVG export.
-Explicit DOM/media/geometry/clipboard fixtures isolate boundary inputs; they do
-not certify touch hardware, OS clipboard permission, screen readers or arbitrary
-layout collision freedom. Static Lens/legend/flow checks remain useful alongside
-browser checks. This split narrows maintenance scope while preserving runtime
-collaboration and single-file delivery.
-
 ## Intent Trace contract
 
 The complete IIFE initializes once after Focus, with
@@ -501,14 +474,6 @@ Focus/Route active queries are runtime lookups; Route initializes later.
   never claims or releases an owner. Export Cleanup strips cloned Intent state,
   while Intent clears the live diagram. Neither dependency moves into this file.
 
-`intent-trace-browser.test.mjs` covers
-five-mode initialization, real pointer/native focus handoffs, bounded timer
-cleanup, isolated timer and SVG fixtures, blockers and actual callers, real CSS
-completion, Motion ownership, reduced motion, themes and SVG export. Fixtures
-do not claim touchscreen hardware, background throttling or screen-reader
-verification. The extraction narrows maintenance scope without redesigning the
-existing runtime collaboration.
-
 ## Node Finder contract
 
 The complete IIFE initializes once after Presentation and before Route Probe.
@@ -561,12 +526,6 @@ position. Its interface is `open`, `close`, `toggle`, `select`, `isOpen`,
   focus, except the existing `[data-node-finder-trigger]` exemption. Global `/`
   handling, Guide and Route callers remain outside Finder. The dialog stays
   non-modal; no focus trap or keyboard adapter is introduced.
-
-`finder-browser.test.mjs` exercises five-mode initialization, trusted keyboard/mouse input, real Route
-source/target collaboration, retained context, panel cleanup, themes, constrained
-layout, reduced motion and SVG export. Its metadata fixture isolates search
-inputs; it does not claim repository verification or brand-rendering coverage.
-The source split narrows maintenance scope while preserving runtime dependencies.
 
 ## Reader contract
 
@@ -945,7 +904,6 @@ isolated clone tests supplement them for restoration and idempotence.
 
 菜单沿用原有错误提示、失败回执与 WebM 禁用规则；接口调用之间互不清理对方资源。SVG 序列化发生在录制 Promise 之前，其同步异常契约保持不变。修复后的行为仅存在于重新生成的 HTML 中。
 
-回归入口：在仓库根目录设置 `ARCHIFY_CHROME` 后运行 `node --test test/export-browser.test.mjs`。该套件覆盖真实编码、故障边界、晚到事件、同页重试及并行调用；`node test/webm-artifact.smoke.mjs` 另行验证视频解码与实际帧变化。
 
 For required browser, output and package evidence, follow
 [Contributing](../CONTRIBUTING.md#local-setup-and-verification).
