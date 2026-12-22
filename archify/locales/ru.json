@@ -545,5 +545,16 @@
   "viewer.passport.back": "Назад к родителю",
   "viewer.passport.back.aria": "Вернуться к родительской диаграмме",
   "viewer.nav.back": "Назад",
-  "viewer.nav.back.title": "Вернуться к родительской диаграмме"
+  "viewer.nav.back.title": "Вернуться к родительской диаграмме",
+  "viewer.kind.task": "Задача",
+  "viewer.kind.event": "Событие",
+  "viewer.kind.gateway": "Шлюз",
+  "viewer.kind.subprocess": "Подпроцесс",
+  "viewer.kind.dataobject": "Объект данных",
+  "viewer.kind.datastore": "Хранилище данных",
+  "viewer.kind.annotation": "Аннотация",
+  "viewer.kind.group": "Группа",
+  "viewer.lens.lanes": "Дорожки",
+  "viewer.lens.types": "Типы элементов",
+  "viewer.touch.hint": "Сведите пальцы для масштаба, тяните для перемещения"
 }

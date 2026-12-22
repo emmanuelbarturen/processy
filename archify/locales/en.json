@@ -545,5 +545,16 @@
   "viewer.passport.back": "Back to parent",
   "viewer.passport.back.aria": "Return to the parent diagram",
   "viewer.nav.back": "Back",
-  "viewer.nav.back.title": "Return to the parent diagram"
+  "viewer.nav.back.title": "Return to the parent diagram",
+  "viewer.kind.task": "Task",
+  "viewer.kind.event": "Event",
+  "viewer.kind.gateway": "Gateway",
+  "viewer.kind.subprocess": "Subprocess",
+  "viewer.kind.dataobject": "Data object",
+  "viewer.kind.datastore": "Data store",
+  "viewer.kind.annotation": "Annotation",
+  "viewer.kind.group": "Group",
+  "viewer.lens.lanes": "Lanes",
+  "viewer.lens.types": "Element types",
+  "viewer.touch.hint": "Pinch to zoom, drag to move"
 }

@@ -22,6 +22,8 @@
       var originalFlowAlignment = container.style.getPropertyValue('align-items');
       var originalFlowAlignmentPriority = container.style.getPropertyPriority('align-items');
       var compactPageFlow = false;
+      var touchHint = document.getElementById('diagram-touch-hint');
+      var fitScale = 1;
 
       var viewBox = svg.viewBox && svg.viewBox.baseVal;
 
@@ -31,7 +33,9 @@
         if (state.scale < 1) {
           var visibleWidth = Math.min(width, container.clientWidth);
           var availableX = visibleWidth - width * state.scale;
-          state.x = availableX >= 0 ? container.scrollLeft + availableX / 2
+          // A fitted process fills its frame: without taking off the padding it starts after, its end is cut.
+          var inset = fitsPhone() ? sidePadding().left : 0;
+          state.x = availableX >= 0 ? container.scrollLeft + availableX / 2 - inset
             : Math.max(container.scrollLeft + availableX, Math.min(container.scrollLeft, state.x));
           // Long sequences keep their first rows in view instead of centering
           // inside a layout box that can be several screens tall.
@@ -61,6 +65,27 @@
       function nativeWideScroll() {
         return window.innerWidth <= 720 && container.hasAttribute('data-wide-diagram') &&
           document.documentElement.getAttribute('data-embed') !== 'true';
+      }
+      function sidePadding() {
+        var style = getComputedStyle(container);
+        return { left: parseFloat(style.paddingLeft) || 0, right: parseFloat(style.paddingRight) || 0 };
+      }
+      function fitsPhone() {
+        return nativeWideScroll() && svg.hasAttribute('data-bpmn-ui');
+      }
+      // A process on a phone opens whole, fitted to the screen's width, to be pinched or zoomed into from there.
+      // Other diagrams keep opening at reading size with their sideways scroll.
+      function fitToWidth() {
+        var pad = sidePadding();
+        var fit = fitsPhone()
+          ? (container.clientWidth - pad.left - pad.right) / (svg.clientWidth || 1) : 1;
+        fitScale = Math.max(minimumZoom, Math.min(1, fit));
+        state = { scale: fitScale, x: 0, y: 0, mode: 'overview' };
+        if (touchHint) touchHint.hidden = fitScale === 1 || !window.matchMedia || !window.matchMedia('(pointer: coarse)').matches;
+      }
+      // Still as fitToWidth left it: the reader has not zoomed, moved or opened anything.
+      function untouchedFit() {
+        return state.mode === 'overview' && state.scale === fitScale;
       }
       function logicalViewport() {
         var metrics = contentMetrics();
@@ -202,6 +227,7 @@
         sample();
       }
       function apply() {
+        if (touchHint && !untouchedFit()) touchHint.hidden = true;
         clamp();
         svg.style.transform = 'translate(' + state.x + 'px,' + state.y + 'px) scale(' + state.scale + ')';
         svg.setAttribute('data-view-scale', String(state.scale));
@@ -592,7 +618,11 @@
         resizeFrame = requestAnimationFrame(function () {
           resizeFrame = 0;
           if (state.mode === 'semantic') syncSemantic();
-          else apply();
+          else {
+            // A phone turned on its side, or a window made narrow: fit again unless the reader has taken over.
+            if (untouchedFit()) fitToWidth();
+            apply();
+          }
         });
       });
       // Reader width and Chrome reserve can change without a window resize.
@@ -610,6 +640,8 @@
       var printMedia = window.matchMedia && window.matchMedia('print');
       if (printMedia && printMedia.addEventListener) printMedia.addEventListener('change', function () { syncPageFlow(sampleRenderedState()); });
       window.addEventListener('hashchange', function () { requestAnimationFrame(syncSemantic); });
+      if (touchHint) window.addEventListener('pointerdown', function () { touchHint.hidden = true; }, { capture: true, passive: true });
+      fitToWidth();
       apply();
       pinControls();
       requestAnimationFrame(syncSemantic);

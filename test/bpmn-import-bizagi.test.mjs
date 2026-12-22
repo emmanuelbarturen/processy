@@ -157,7 +157,8 @@ test('bizagi: P15 from the .bpm draws at its source coordinates and reads like B
   // 6. An unnamed element is named by its kind, never by its GUID.
   for (const n of d.nodes.filter((x) => svg.includes(`data-node-id="${x.id}"`))) {
     const head = svg.slice(svg.indexOf(`data-node-id="${n.id}"`), svg.indexOf('</title>', svg.indexOf(`data-node-id="${n.id}"`)));
-    assert.doesNotMatch(head.replace(`data-node-id="${n.id}"`, ''), /[0-9a-f]{8}-[0-9a-f]{4}-/, n.id);
+    // Its own id and its lane's are identifiers, not names.
+    assert.doesNotMatch(head.replace(`data-node-id="${n.id}"`, '').replace(/ data-node-lane="[^"]*"/, ''), /[0-9a-f]{8}-[0-9a-f]{4}-/, n.id);
   }
   assert.match(node('203b2b19-ad43-4ca2-bb69-e34999d20b18'), /<title>Start event<\/title>/);
 });

@@ -491,5 +491,16 @@
   "viewer.feedback.star": "Lascia una Star",
   "viewer.feedback.starLabel": "Lascia una stella ad Archify su GitHub",
   "viewer.feedback.starTitle": "Supporta Archify su GitHub",
-  "viewer.feedback.starBody": "Ogni stella ci aiuta a continuare a migliorarlo in open source."
+  "viewer.feedback.starBody": "Ogni stella ci aiuta a continuare a migliorarlo in open source.",
+  "viewer.kind.task": "Attività",
+  "viewer.kind.event": "Evento",
+  "viewer.kind.gateway": "Gateway",
+  "viewer.kind.subprocess": "Sottoprocesso",
+  "viewer.kind.dataobject": "Oggetto dati",
+  "viewer.kind.datastore": "Archivio dati",
+  "viewer.kind.annotation": "Annotazione",
+  "viewer.kind.group": "Gruppo",
+  "viewer.lens.lanes": "Corsie",
+  "viewer.lens.types": "Tipi di elemento",
+  "viewer.touch.hint": "Pizzica per ingrandire, trascina per spostare"
 }

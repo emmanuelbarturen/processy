@@ -34,16 +34,31 @@
         });
         return byId;
       }
+      // A node belongs to its kind and, on a process, to its lane. A lane's id carries a prefix, so the two never collide.
+      function isLane(group) { return group.indexOf('lane:') === 0; }
+      function groupsOf(node) {
+        var groups = [node.getAttribute('data-node-kind') || 'neutral'];
+        var lane = node.getAttribute('data-node-lane');
+        if (lane) groups.push('lane:' + lane);
+        return groups;
+      }
+      function groupLabel(group, node) {
+        return isLane(group) ? (node && node.getAttribute('data-node-lane-label')) || group.slice(5) : viewerKindLabel(group);
+      }
       function collectKinds() {
         var kinds = {};
         var byId = nodesById();
         Object.keys(byId).forEach(function (id) {
           var node = byId[id];
-          var value = node.getAttribute('data-node-kind') || 'neutral';
-          var kind = kinds[value] || (kinds[value] = { id: value, label: viewerKindLabel(value), nodes: [] });
-          kind.nodes.push(node);
+          groupsOf(node).forEach(function (value) {
+            var kind = kinds[value] || (kinds[value] = { id: value, label: groupLabel(value, node), lane: isLane(value), nodes: [] });
+            kind.nodes.push(node);
+          });
         });
+        // Lanes come first, in the order their steps are drawn; kinds follow, the most used first.
         return Object.keys(kinds).map(function (key) { return kinds[key]; }).sort(function (a, b) {
+          if (a.lane !== b.lane) return a.lane ? -1 : 1;
+          if (a.lane) return 0;
           return b.nodes.length - a.nodes.length || a.label.localeCompare(b.label);
         });
       }
@@ -297,7 +312,15 @@
       }
       function renderKinds() {
         kindsRoot.textContent = '';
-        collectKinds().forEach(function (kind) {
+        var kinds = collectKinds();
+        var titled = kinds.length && kinds[0].lane;
+        kinds.forEach(function (kind, index) {
+          if (titled && (index === 0 || kind.lane !== kinds[index - 1].lane)) {
+            var title = document.createElement('span');
+            title.className = 'semantic-lens-group';
+            title.textContent = viewerText(kind.lane ? 'viewer.lens.lanes' : 'viewer.lens.types');
+            kindsRoot.appendChild(title);
+          }
           var button = document.createElement('button');
           button.type = 'button';
           button.className = 'semantic-lens-kind';
@@ -345,7 +368,7 @@
         var containerRect = container.getBoundingClientRect();
         if (!panelRect.width || !panelRect.height) return 'right';
         var selectedRects = Object.keys(byId).filter(function (id) {
-          return selectedKinds.indexOf(byId[id].getAttribute('data-node-kind') || 'neutral') >= 0;
+          return groupsOf(byId[id]).some(function (group) { return selectedKinds.indexOf(group) >= 0; });
         }).map(function (id) { return byId[id].getBoundingClientRect(); });
         var top = panelRect.top;
         var width = panelRect.width;
@@ -372,8 +395,7 @@
         options = options || {};
         cleanSvgState();
         var byId = nodesById();
-        var nodeKind = Object.create(null);
-        Object.keys(byId).forEach(function (id) { nodeKind[id] = byId[id].getAttribute('data-node-kind') || 'neutral'; });
+        function inGroup(id, group) { return Boolean(byId[id]) && groupsOf(byId[id]).indexOf(group) >= 0; }
         if (!selectedKinds.length) {
           status.textContent = viewerText('viewer.lens.choose');
           updateTrigger();
@@ -383,10 +405,8 @@
           return false;
         }
 
-        var chosen = {};
-        selectedKinds.forEach(function (kind) { chosen[kind] = true; });
         Object.keys(byId).forEach(function (id) {
-          if (!chosen[nodeKind[id]]) return;
+          if (!selectedKinds.some(function (group) { return inGroup(id, group); })) return;
           byId[id].setAttribute('data-lens-match', '');
           byId[id].setAttribute('data-lens-selected', '');
         });
@@ -397,23 +417,23 @@
         var crossKind = selectedKinds.length === 2;
         var matchedFlow = [];
         edgeGroups().forEach(function (edge) {
-          var fromKind = nodeKind[edge.from];
-          var toKind = nodeKind[edge.to];
+          var fromFirst = inGroup(edge.from, selectedKinds[0]);
+          var toFirst = inGroup(edge.to, selectedKinds[0]);
+          var isForward = crossKind && fromFirst && inGroup(edge.to, selectedKinds[1]);
           var match = false;
           if (crossKind) {
-            if (fromKind === selectedKinds[0] && toKind === selectedKinds[1]) { match = true; forward += 1; }
-            if (fromKind === selectedKinds[1] && toKind === selectedKinds[0]) { match = true; reverse += 1; }
-          } else if (fromKind === selectedKinds[0] || toKind === selectedKinds[0]) {
+            if (isForward) { match = true; forward += 1; }
+            if (inGroup(edge.from, selectedKinds[1]) && toFirst) { match = true; reverse += 1; }
+          } else if (fromFirst || toFirst) {
             match = true;
             touching += 1;
           }
           if (!match) return;
           var direction = 'within';
           if (crossKind) {
-            direction = fromKind === selectedKinds[0] ? 'forward' : 'reverse';
+            direction = isForward ? 'forward' : 'reverse';
           } else {
-            direction = fromKind === selectedKinds[0] && toKind !== selectedKinds[0] ? 'out'
-              : (toKind === selectedKinds[0] && fromKind !== selectedKinds[0] ? 'in' : 'within');
+            direction = fromFirst && !toFirst ? 'out' : (toFirst && !fromFirst ? 'in' : 'within');
           }
           matchedFlow.push({ edge: edge, direction: direction });
           edge.members.forEach(function (member) { member.setAttribute('data-lens-match', ''); });
@@ -421,7 +441,7 @@
             [edge.from, edge.to].forEach(function (id) {
               if (!byId[id]) return;
               byId[id].setAttribute('data-lens-match', '');
-              if (!chosen[nodeKind[id]]) byId[id].setAttribute('data-lens-peer', '');
+              if (!inGroup(id, selectedKinds[0])) byId[id].setAttribute('data-lens-peer', '');
             });
           }
         });
@@ -430,16 +450,19 @@
         renderFlowOverlay(matchedFlow);
         if (crossKind) {
           var total = forward + reverse;
+          var labels = selectedKinds.map(function (group) {
+            return collectKinds().filter(function (kind) { return kind.id === group; })[0].label;
+          });
           status.textContent = viewerCount('viewer.lens.compare', total, {
-            first: viewerKindLabel(selectedKinds[0]),
-            second: viewerKindLabel(selectedKinds[1]),
+            first: labels[0],
+            second: labels[1],
             forward: forward,
             reverse: reverse
           });
         } else {
-          var nodeCount = collectKinds().filter(function (kind) { return kind.id === selectedKinds[0]; })[0].nodes.length;
+          var only = collectKinds().filter(function (kind) { return kind.id === selectedKinds[0]; })[0];
           status.textContent = viewerText('viewer.lens.single', {
-            nodes: viewerCount('viewer.lens.node', nodeCount, { label: viewerKindLabel(selectedKinds[0]) }),
+            nodes: viewerCount('viewer.lens.node', only.nodes.length, { label: only.label }),
             relationships: viewerCount('viewer.lens.relationship', touching)
           });
         }

@@ -19,7 +19,7 @@ import {
   removeOwnedRegularFile,
   verifyAtomicOutput,
 } from './atomic-output.mjs';
-import { registerLocale, localeDiagnostics } from './i18n.mjs';
+import { DEFAULT_LOCALE, bundledLocaleFor, registerLocale, resolveCatalog, localeDiagnostics } from './i18n.mjs';
 import { prepareDiagramBrandMarks } from './brand-marks.mjs';
 import { collectExplanations } from './svg-attrs.mjs';
 export { animateAttr, collectExplanations, focusEdgeAttrs, focusNodeAttrs, focusNodeTitle, isSiblingHtmlHref, normalizeDrilldowns, renderDrilldownMark, resolveNodeDrilldowns, svgAccessibleText, svgRootAttrs, wrapSingleChildAnchor } from './svg-attrs.mjs';
@@ -32,10 +32,17 @@ let renderCandidateSequence = 0;
 // locales/manifest.json → English (see i18n.mjs). Every fallback is disclosed
 // by human renderers on stderr. Diagnostic JSON mode records warnings without
 // mixing text into failure receipts; validate/deliver disclose them publicly.
-function applyLocaleTranslations(diagramType, diagram) {
+function applyLocaleTranslations(diagramType, diagram, vocabulary) {
   const locale = diagram.meta?.locale;
+  const authored = diagram.meta?.translations;
+  // A renderer's own words for the Viewer sit under the author's. A page with no
+  // usable locale is drawn in English, so that is the catalog they go on.
+  const usable = Boolean(locale) && !resolveCatalog(locale, authored).report.fallback;
+  const target = usable ? locale : DEFAULT_LOCALE;
+  const words = vocabulary?.[bundledLocaleFor(target) ?? DEFAULT_LOCALE];
+  if (words) registerLocale(target, { ...words, ...(usable ? authored : null) });
+  else if (locale) registerLocale(locale, authored);
   if (!locale) return;
-  registerLocale(locale, diagram.meta.translations);
   for (const diagnostic of localeDiagnostics(diagramType, diagram.meta)) {
     recordDiagnostic(diagnostic);
     if (process.env.ARCHIFY_DIAGNOSTIC_FORMAT !== 'json') {
@@ -47,7 +54,7 @@ function applyLocaleTranslations(diagramType, diagram) {
 // Common CLI head: node render-<type>.mjs [input.json] [output.html]
 // Keep this synchronous because callers also use it to establish the guarded
 // output path before testing a last-moment filesystem alias change.
-export function loadDiagram({ rendererDir, diagramType, defaultExample, argv = process.argv }) {
+export function loadDiagram({ rendererDir, diagramType, defaultExample, argv = process.argv, vocabulary }) {
   // Compilers also import this module for SVG helpers. Only CLI execution
   // should install a process-level handler, before reading or validating input.
   installRendererDiagnosticBoundary();
@@ -82,7 +89,7 @@ export function loadDiagram({ rendererDir, diagramType, defaultExample, argv = p
   const authoredOutput = diagram?.meta?.output;
   if (authoredOutput !== undefined) validateAuthoredOutputPath(authoredOutput);
   validateSchema(diagramType, diagram);
-  applyLocaleTranslations(diagramType, diagram);
+  applyLocaleTranslations(diagramType, diagram, vocabulary);
   validateCrossCollectionContracts(diagramType, diagram);
   validateEngineeringProfile(diagramType, diagram);
   const sourceEvidence = verifyRepositoryEvidence(diagramType, diagram, process.env.ARCHIFY_REPO_ROOT);
@@ -233,7 +240,7 @@ function stageRenderedHtml(outputPath, html, mode) {
 }
 
 // Common CLI tail: fill the template and write the standalone HTML file.
-export function writeDiagram({ outPath, template, diagramType, meta, svg, cards, sourceEvidence = null, diagram = null }) {
+export function writeDiagram({ outPath, template, diagramType, meta, svg, cards, sourceEvidence = null, diagram = null, creditHref }) {
   if (!START_TYPES.has(diagramType)) throw new Error(`writeDiagram: unknown diagram type ${JSON.stringify(diagramType)}`);
   const html = applyTemplate(template, {
     title: meta.title,
@@ -247,6 +254,7 @@ export function writeDiagram({ outPath, template, diagramType, meta, svg, cards,
     sourceEvidence,
     explanations: diagram ? collectExplanations(diagramType, diagram) : null,
     payloads: diagram ? collectPayloads(diagramType, diagram) : null,
+    creditHref,
   });
   publishOutputAtomically(outPath, html);
   console.log(outPath);

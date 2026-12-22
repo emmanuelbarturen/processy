@@ -491,5 +491,16 @@
   "viewer.feedback.star": "Star geben",
   "viewer.feedback.starLabel": "Archify auf GitHub einen Stern geben",
   "viewer.feedback.starTitle": "Archify auf GitHub unterstützen",
-  "viewer.feedback.starBody": "Jeder Stern hilft uns, das Projekt offen weiterzuentwickeln."
+  "viewer.feedback.starBody": "Jeder Stern hilft uns, das Projekt offen weiterzuentwickeln.",
+  "viewer.kind.task": "Aufgabe",
+  "viewer.kind.event": "Ereignis",
+  "viewer.kind.gateway": "Gateway",
+  "viewer.kind.subprocess": "Teilprozess",
+  "viewer.kind.dataobject": "Datenobjekt",
+  "viewer.kind.datastore": "Datenspeicher",
+  "viewer.kind.annotation": "Anmerkung",
+  "viewer.kind.group": "Gruppe",
+  "viewer.lens.lanes": "Lanes",
+  "viewer.lens.types": "Elementtypen",
+  "viewer.touch.hint": "Zum Zoomen Finger spreizen, zum Bewegen ziehen"
 }

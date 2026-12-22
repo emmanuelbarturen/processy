@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadDiagram, writeDiagram } from '../shared/cli.mjs';
 import { compileBpmn } from './bpmn-compiler.mjs';
+import { PROCESS_VOCABULARY } from './bpmn-vocabulary.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const layoutJson = process.argv.includes('--layout-json');
@@ -10,6 +11,7 @@ const { diagram, template, outPath, sourceEvidence } = loadDiagram({
   diagramType: 'bpmn',
   defaultExample: 'all-elements.bpmn.json',
   argv: process.argv.filter((arg) => arg !== '--layout-json'),
+  vocabulary: PROCESS_VOCABULARY,
 });
 
 const compiled = compileBpmn({ diagram });
@@ -29,5 +31,7 @@ if (layoutJson) {
     cards: compiled.diagram.cards,
     sourceEvidence,
     diagram: compiled.diagram,
+    // The guide credits what drew the page: BPMN is Processy's own diagram type.
+    creditHref: 'https://github.com/emmanuelbarturen/processy',
   });
 }

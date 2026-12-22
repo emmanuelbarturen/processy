@@ -8,6 +8,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createScratchDirectory } from './helpers/scratch-directory.mjs';
 import { compileBpmn } from '../archify/renderers/bpmn/bpmn-compiler.mjs';
+import { PROCESS_VOCABULARY } from '../archify/renderers/bpmn/bpmn-vocabulary.mjs';
+import { validateTranslations } from '../archify/renderers/shared/i18n.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'archify');
 const renderer = path.join(root, 'renderers', 'bpmn', 'render-bpmn.mjs');
@@ -189,4 +191,68 @@ test('bpmn: every pool and lane has a name band as tall as itself; a closed pool
   }
   const closed = containers(autoDocs.find((d) => d.meta.title === 'Solicitud de compra')).proveedor;
   assert.deepEqual(closed.band, closed.box);
+});
+
+const purchase = {
+  schema_version: 1, diagram_type: 'bpmn', layout: 'auto', meta: { title: 'Purchase request' },
+  pools: [{ id: 'company', label: 'Purchase request' }],
+  lanes: [{ id: 'requester', pool: 'company', label: 'Requester' }, { id: 'purchasing', pool: 'company', label: 'Purchasing' }],
+  nodes: [
+    { id: 'start', kind: 'event', position: 'start', lane: 'requester', label: 'Need' },
+    { id: 'check', kind: 'task', taskType: 'user', lane: 'purchasing', label: 'Check budget' },
+    { id: 'done', kind: 'event', position: 'end', lane: 'purchasing', label: 'Done' },
+  ],
+  edges: [
+    { id: 'a', from: 'start', to: 'check', kind: 'sequence' },
+    { id: 'b', from: 'check', to: 'done', kind: 'sequence' },
+  ],
+};
+
+test('bpmn: a step names the lane it is drawn in, declared or only drawn around it', () => {
+  const lane = (svg, id) => svg.match(new RegExp(`data-node-id="${id}"[^>]*data-node-lane="([^"]*)" data-node-lane-label="([^"]*)"`))?.slice(1);
+  const auto = compileBpmn({ diagram: clone(purchase) });
+  assert.deepEqual(lane(auto.svg, 'start'), ['requester', 'Requester']);
+  assert.deepEqual(lane(auto.svg, 'check'), ['purchasing', 'Purchasing']);
+  // An imported document has coordinates and no lane on its nodes.
+  const imported = clone(auto.diagram);
+  delete imported.layout;
+  for (const node of imported.nodes) delete node.lane;
+  assert.deepEqual(lane(compileBpmn({ diagram: imported }).svg, 'check'), ['purchasing', 'Purchasing']);
+  const bare = { ...clone(purchase), pools: undefined, lanes: undefined, nodes: purchase.nodes.map(({ lane, ...node }) => node) };
+  assert.doesNotMatch(compileBpmn({ diagram: JSON.parse(JSON.stringify(bare)) }).svg, /data-node-lane/);
+});
+
+test('bpmn: the process vocabulary only replaces messages the Viewer has, with the same placeholders', () => {
+  for (const [locale, words] of Object.entries(PROCESS_VOCABULARY)) {
+    const report = validateTranslations(words);
+    assert.deepEqual(report.unknownKeys, [], locale);
+    assert.deepEqual(report.placeholderMismatches, [], locale);
+  }
+  assert.deepEqual(Object.keys(PROCESS_VOCABULARY.es).sort(), Object.keys(PROCESS_VOCABULARY.en).sort());
+});
+
+test('bpmn: a process page speaks of steps and credits Processy, in the language asked for', () => {
+  const scratch = createScratchDirectory(path.join(os.tmpdir(), 'archify-bpmn-words-'));
+  {
+    const page = (meta) => {
+      const input = path.join(scratch, 'in.bpmn.json');
+      const out = path.join(scratch, 'out.html');
+      fs.writeFileSync(input, JSON.stringify({ ...purchase, meta: { ...purchase.meta, ...meta } }));
+      const run = spawnSync(process.execPath, [renderer, input, out], { encoding: 'utf8' });
+      assert.equal(run.status, 0, run.stderr);
+      return fs.readFileSync(out, 'utf8');
+    };
+    const en = page({});
+    assert.match(en, /<html lang="en"/);
+    assert.match(en, /Explore this process/);
+    assert.doesNotMatch(en, /Explore this system|Semantic lens/);
+    assert.match(en, /class="diagram-guide-credit" href="https:\/\/github\.com\/emmanuelbarturen\/processy"/);
+    assert.doesNotMatch(en, /tt-a1i\/archify/);
+    const es = page({ locale: 'es' });
+    assert.match(es, /Explora este proceso/);
+    // The author's own words still win over the vocabulary.
+    assert.match(page({ locale: 'es', translations: { 'viewer.guide.title': 'Mi proceso' } }), /Mi proceso/);
+    // A language without a vocabulary keeps the shared catalog, not English.
+    assert.doesNotMatch(page({ locale: 'ko' }), /Explore this process/);
+  }
 });

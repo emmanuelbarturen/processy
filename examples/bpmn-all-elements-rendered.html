@@ -1106,6 +1106,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       position: relative;
     }
 
+    /* Shown by the camera when a process opens fitted to a phone's width; gone at the first touch. */
+    .diagram-touch-hint {
+      position: absolute;
+      top: 0.5rem;
+      left: 50%;
+      z-index: 2;
+      margin: 0;
+      padding: 0.3rem 0.7rem;
+      border: 1px solid var(--toolbar-border);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--toolbar-text);
+      font-size: 0.75rem;
+      white-space: nowrap;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .diagram-touch-hint[hidden] { display: none; }
+
     html[data-preset="signal-flow"] .diagram-container {
       position: relative;
       overflow: hidden;
@@ -1797,6 +1816,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       padding: 0 0.5rem 0.5rem;
       overflow-y: auto;
       scrollbar-width: thin;
+    }
+    .semantic-lens-group {
+      grid-column: 1 / -1;
+      padding: 0.2rem 0.1rem 0;
+      color: var(--text-faint);
+      font-size: 0.55rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
     }
     .semantic-lens-kind {
       --lens-color: var(--external-stroke);
@@ -6567,7 +6594,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <script id="archify-explanations-data" type="application/json">{"registrar":"El solicitante captura el bien o servicio y el monto estimado."}</script>
 
 
-    <script id="archify-i18n-data" type="application/json">{"locale":"en","messages":{"viewer.kind.frontend":"Frontend","viewer.kind.backend":"Backend","viewer.kind.database":"Database","viewer.kind.cloud":"Cloud","viewer.kind.security":"Security","viewer.kind.messagebus":"Message bus","viewer.kind.external":"External","viewer.kind.neutral":"Neutral","viewer.kind.node":"Node","viewer.kind.start":"Start","viewer.kind.active":"Active","viewer.kind.waiting":"Waiting","viewer.kind.decision":"Decision","viewer.kind.success":"Success","viewer.kind.failure":"Failure","viewer.toolbar.actions":"Diagram actions","viewer.diagnosis.button":"Code Analysis","viewer.diagnosis.title":"Architecture Diagnosis","viewer.diagnosis.local":"Built into Archify, runs locally","viewer.diagnosis.starMapTitle":"Radial star map","viewer.diagnosis.starMap":"Explore dependencies across files and functions in a radial star map.","viewer.diagnosis.modelTitle":"Rotatable 3D model","viewer.diagnosis.model":"Rotate a 3D model to see how modules connect.","viewer.diagnosis.countsTitle":"Issues per component","viewer.diagnosis.counts":"See issue counts on each component in this diagram, including the most crowded areas, dependency cycles, and dependencies the diagram doesn’t show.","viewer.diagnosis.findingsTitle":"Source and AI fixes","viewer.diagnosis.findings":"Open the source behind each finding and hand it to an AI as a fix task.","viewer.diagnosis.ask":"Ask your AI assistant:","viewer.diagnosis.prompt":"Use Archify to create an architecture diagram for this project and start Architecture Diagnosis.","viewer.diagnosis.copy":"Copy prompt","viewer.theme.toggle.title":"Toggle theme (T)","viewer.theme.toggle":"Toggle color theme","viewer.theme.dark":"Dark","viewer.theme.light":"Light","viewer.frame.theme":"Switch light or dark theme","viewer.frame.close":"Close","viewer.preset.choose.title":"Choose visual style (S cycles)","viewer.preset.choose":"Choose visual style","viewer.preset.style":"Style","viewer.preset.menu":"Visual style","viewer.preset.identity":"Visual identity","viewer.preset.cycles":"to cycle","viewer.preset.classic":"Classic","viewer.preset.classic.short":"Classic","viewer.preset.classic.hint":"Stable technical default","viewer.preset.flow":"Signal Flow","viewer.preset.flow.short":"Flow","viewer.preset.flow.hint":"Motion-forward presentation","viewer.preset.blueprint":"Blueprint","viewer.preset.blueprint.hint":"Engineering review","viewer.preset.editorial":"Editorial","viewer.preset.editorial.hint":"Publication and launch notes","viewer.preset.biz":"Biz","viewer.preset.biz.hint":"Business process colours","viewer.preset.badge.signalFlow":"SIGNAL FLOW","viewer.preset.badge.blueprint":"BLUEPRINT / REV 01","viewer.preset.badge.editorial":"EDITORIAL / FIELD NOTE","viewer.preset.badge.editorialPlate":"ARCHIFY / PLATE 04","viewer.preset.current":"Visual style: {style}. Choose visual style","viewer.motion.live":"Live","viewer.motion.still":"Still","viewer.motion.pause":"Pause motion","viewer.motion.resume":"Resume motion","viewer.motion.reduced":"Motion paused by reduced-motion preference","viewer.motion.hidden":"Motion paused while this page is hidden","viewer.motion.yielding":"Pause motion; currently yielding to {owner}","viewer.motion.yielding.title":"Live preview enabled · yielding to {owner}","viewer.owner.route":"Route Probe","viewer.owner.lens":"Semantic Lens","viewer.owner.relationship":"Relationship Preview","viewer.owner.intent":"Intent Trace","viewer.owner.focus":"semantic focus","viewer.owner.legend":"legend preview","viewer.owner.reader":"reader interaction","viewer.present.enter":"Enter presentation stage","viewer.present.enter.title":"Presentation stage (F)","viewer.present.exit":"Exit presentation stage","viewer.present.exit.title":"Exit presentation stage (F or Escape)","viewer.present.present":"Present","viewer.present.exit.label":"Exit","viewer.export.button":"Export","viewer.export.button.title":"Export diagram (E)","viewer.export.diagram":"Export diagram","viewer.export.menu":"Export","viewer.export.subtitle":"Portable, clean outputs","viewer.export.share":"Share","viewer.export.shareCard":"Share Card","viewer.export.routeShareCard":"Route Share Card","viewer.export.reachShareCard":"Reach Share Card","viewer.export.copyDiagram":"Copy diagram","viewer.export.clipboardPng":"PNG to clipboard","viewer.export.raster":"Raster images","viewer.export.image":"Image","viewer.export.lossless":"Lossless image","viewer.export.compact":"Compact image","viewer.export.modern":"Modern image","viewer.export.vectorMotion":"Vector and motion","viewer.export.vectorMotion.heading":"Vector \u0026 motion","viewer.export.editable":"Editable vector","viewer.export.svg.auto":"SVG · Auto","viewer.export.svg.auto.hint":"Matches host theme","viewer.export.svg.light":"SVG · Light","viewer.export.svg.light.hint":"Always light","viewer.export.svg.dark":"SVG · Dark","viewer.export.svg.dark.hint":"Always dark","viewer.export.motion6s":"6s motion","viewer.export.unsupported":"Not supported by this browser","viewer.export.clipboardUnsupported":"Clipboard image write not supported by this browser","viewer.export.clipboardUnsupported.short":"Clipboard image write not supported in this browser.","viewer.export.motionUnavailable":"Motion capture unavailable in this browser","viewer.export.webmUnavailable":"WebM unavailable in this browser","viewer.export.failed":"Export failed: {message}","viewer.export.unknownVariant":"Unknown Share Card variant: {variant}","viewer.export.routeRequired":"Trace a route before exporting a Route Share Card","viewer.export.reachRequired":"Trace authored reach before exporting a Reach Share Card","viewer.export.unknown":"unknown","viewer.export.routeFailed":"Route Share Card export failed: {message}","viewer.export.reachFailed":"Reach Share Card export failed: {message}","viewer.export.copyFailed":"Copy failed: {message}","viewer.export.copiedPng":"Copied PNG to clipboard","viewer.export.downloadedRoute":"Downloaded Route Share Card","viewer.export.downloadedReach":"Downloaded Reach Share Card","viewer.export.downloadedWebm":"Downloaded WebM","viewer.export.recording":"Recording 6 seconds of motion…","viewer.export.card.routeSummary.one":"Path: {source} → {target} · {count} step","viewer.export.card.routeSummary.other":"Path: {source} → {target} · {count} steps","viewer.export.card.reachSummary":"Authored {direction} from {origin} · {nodes} · {links} · max {hops}","viewer.export.card.node.one":"{count} node","viewer.export.card.node.other":"{count} nodes","viewer.export.card.link.one":"{count} link","viewer.export.card.link.other":"{count} links","viewer.export.card.hop.one":"{count} hop","viewer.export.card.hop.other":"{count} hops","viewer.export.card.routeBadge":"ARCHIFY · ROUTE · {hops}","viewer.export.card.reachBadge":"ARCHIFY · {direction} REACH","viewer.export.direction.upstream":"Upstream","viewer.export.direction.downstream":"Downstream","viewer.export.error.canvasUnavailable":"Canvas unavailable for {label}","viewer.export.error.contextUnavailable":"2D canvas context unavailable for {label}","viewer.export.error.toBlobUnavailable":"canvas.toBlob unavailable for {label}","viewer.export.error.toBlobNull":"canvas.toBlob returned no data for {label}","viewer.export.error.variantsCombined":"Share Card variants cannot be combined","viewer.export.error.viewerState":"Share Card export could not remove temporary viewer state","viewer.export.error.routeState":"Route Card export could not preserve the resolved route safely","viewer.export.error.reachState":"Reach Card export could not preserve authored reach safely","viewer.export.error.webmRequirements":"WebM motion export requires a trace animation and browser MediaRecorder support","viewer.export.error.mediaRecorder":"MediaRecorder failed","viewer.export.error.emptyWebm":"MediaRecorder produced an empty WebM","viewer.export.error.webmBackground":"SVG background could not be loaded for WebM export","viewer.guide.title":"Explore this system","viewer.focus.selectedNodes":"{count} selected nodes","viewer.guide.eyebrow":"Diagram guide","viewer.guide.close":"Close diagram guide","viewer.guide.inspecting":"Inspecting compiled semantics","viewer.guide.actions":"Diagram exploration actions","viewer.guide.find":"Find any node","viewer.guide.find.hint":"Search labels, responsibilities, kinds, and stable IDs.","viewer.guide.route":"Trace a route","viewer.guide.route.aria":"Trace a directed route","viewer.guide.route.hint":"Ask how two semantic nodes connect in authored direction.","viewer.guide.map":"See the whole system","viewer.guide.map.hint":"Open Semantic Radar with a live viewport and stable nodes.","viewer.guide.lens":"Compare semantic kinds","viewer.guide.lens.hint":"Count roles, reveal their traffic, and compare direct authored links.","viewer.guide.present":"Enter Presentation Stage","viewer.guide.present.hint":"Give the live diagram the viewport without changing export.","viewer.guide.shortcuts":"Additional keyboard shortcuts","viewer.guide.shortcut.export":"Export","viewer.guide.shortcut.theme":"Theme","viewer.guide.shortcut.style":"Style","viewer.guide.shortcut.reset":"Reset","viewer.guide.shortcut.zoomIn":"Zoom in","viewer.guide.shortcut.zoomOut":"Zoom out","viewer.guide.shortcut.close":"Close","viewer.guide.credit":"Find Archify useful? A star on GitHub helps","viewer.guide.star":"Star","viewer.feedback.label":"Feedback and support","viewer.feedback.tagline":"Turn anything you want to understand, plan, or share into an interactive visual.","viewer.feedback.trigger":"Feedback","viewer.feedback.issue":"Open an issue","viewer.feedback.issueHint":"Bug report or suggestion","viewer.feedback.email":"Send email","viewer.feedback.copyEmail":"Copy email address","viewer.feedback.starPrompt":"If Archify helped you","viewer.feedback.star":"Star","viewer.feedback.starLabel":"Star Archify on GitHub","viewer.feedback.starTitle":"Support Archify on GitHub","viewer.feedback.starBody":"Every star helps us keep building and sharing it openly.","viewer.guide.facts":"{nodes} · {relationships}","viewer.guide.fact.node.one":"{count} semantic node","viewer.guide.fact.node.other":"{count} semantic nodes","viewer.guide.fact.relationship.one":"{count} relationship","viewer.guide.fact.relationship.other":"{count} relationships","viewer.guide.open":"Open diagram guide","viewer.finder.title":"Find a node","viewer.finder.close":"Close node finder","viewer.finder.placeholder":"Search labels or IDs","viewer.finder.search":"Search diagram nodes","viewer.finder.results":"Diagram nodes","viewer.finder.empty":"No matching nodes","viewer.finder.result.focus":"Focus {label}","viewer.finder.result.routeStart":"Choose {label} as route start","viewer.finder.result.routeTarget":"Choose {label} as route destination, {links}","viewer.finder.status.empty":"No matching nodes","viewer.finder.status.count.one":"{count} matching node","viewer.finder.status.count.other":"{count} matching nodes","viewer.finder.noun.nodes":"nodes","viewer.finder.link.one":"{count} link","viewer.finder.link.other":"{count} links","viewer.finder.result.focus.one":"Focus {label}, {count} related connection","viewer.finder.result.focus.other":"Focus {label}, {count} related connections","viewer.finder.status.filtered":"{visible} of {available} {noun}","viewer.finder.status.all":"{available} {noun}","viewer.passport.eyebrow":"Semantic passport","viewer.passport.metadata":"Node metadata","viewer.passport.evidence":"Verified source evidence","viewer.passport.verified":"Verified source","viewer.passport.verificationScope":"Verified against local Git at the pinned revision. Remote access has not been checked.","viewer.passport.payload":"Payload","viewer.passport.payload.role.request":"Request","viewer.passport.payload.role.response":"Response","viewer.passport.payload.role.flow":"Flow","viewer.passport.payload.diff":"{added} added · {removed} removed · {modified} changed · {unchanged} unchanged","viewer.passport.payload.unchanged":"{count} unchanged fields","viewer.passport.payload.sample":"Sample payload (read-only)","viewer.passport.payload.after":"Payload after this change (read-only)","viewer.passport.payload.before":"Payload before this change (read-only)","viewer.passport.payload.field.added":"Added {path}: {after}","viewer.passport.payload.field.removed":"Removed {path}: {before}","viewer.passport.payload.field.modified":"Changed {path}: {before} → {after}","viewer.passport.payload.field.unchanged":"{path}: {after}","viewer.passport.reach":"Authored reach","viewer.passport.reach.trace":"Trace authored reachability","viewer.passport.upstream":"Upstream","viewer.passport.downstream":"Downstream","viewer.passport.upstream.trace":"Trace upstream authored reachability","viewer.passport.downstream.trace":"Trace downstream authored reachability","viewer.passport.close":"Close semantic passport","viewer.passport.move":"Move semantic passport. Drag, use arrow keys, or press Home to reset.","viewer.passport.copy":"Copy link","viewer.passport.copy.focus":"Copy link to focused node","viewer.passport.relations":"Relations","viewer.passport.relations.show":"Show connected relationships","viewer.passport.relations.hide":"Hide connected relationships","viewer.passport.relations.list":"Connected relationships","viewer.passport.copyRelation":"Copy relation","viewer.passport.copyNode":"Copy node","viewer.passport.copyPinned":"Copy link to pinned relationship","viewer.passport.copySource":"Copy link to source node","viewer.passport.copy.focused.success":"Focused node link copied","viewer.passport.copy.pinned.success":"Pinned relationship link copied","viewer.passport.copy.focused.failed":"Could not copy focused node link","viewer.passport.copy.pinned.failed":"Could not copy pinned relationship link","viewer.passport.relationship.none":"No connected relationships","viewer.passport.relationship.count.one":"{count} relation","viewer.passport.relationship.count.other":"{count} relations","viewer.passport.relationship.show.one":"Show {count} connected relationship","viewer.passport.relationship.show.other":"Show {count} connected relationships","viewer.passport.relationship.summary":"{out} outgoing · {in} incoming{loops}","viewer.passport.relationship.loops":" · {count} loop","viewer.passport.relationship.explorer":"Direct relationship explorer","viewer.passport.relationship.help":"Use arrow keys to explore relationships. Press Enter or Space to pin details; Escape clears.","viewer.passport.relationship.loopsBack":"loops back","viewer.passport.relationship.connectsTo":"connects to","viewer.passport.relationship.connectsFrom":"connects from","viewer.passport.relationship.pinned":"Pinned relationship · {from} → {to} · {label}","viewer.passport.relationship.inspect":"Inspect relationship {index} of {total}: {from} to {to}, {label}. Press Enter for details.","viewer.passport.relationship.group.out":"Outgoing","viewer.passport.relationship.group.in":"Incoming","viewer.passport.relationship.group.loop":"Self loops","viewer.passport.relationship.row":"{group}: {relationship}, {neighbor}","viewer.passport.relationship.direction.out":"OUT →","viewer.passport.relationship.direction.in":"← IN","viewer.passport.relationship.direction.loop":"LOOP","viewer.passport.sourceCount.one":"{count} verified source reference","viewer.passport.sourceCount.other":"{count} verified source references","viewer.passport.repository.open":"Open verified repository revision {revision}","viewer.passport.source.open":"Open verified source {path} at revision {revision}","viewer.passport.source.openLink":"Open ↗","viewer.passport.reach.upstream.one":"Trace {count} upstream authored node","viewer.passport.reach.upstream.other":"Trace {count} upstream authored nodes","viewer.passport.reach.downstream.one":"Trace {count} downstream authored node","viewer.passport.reach.downstream.other":"Trace {count} downstream authored nodes","viewer.passport.reach.noUpstream":"No upstream authored nodes","viewer.passport.reach.noDownstream":"No downstream authored nodes","viewer.passport.reach.status":"{direction} · {nodes} nodes · {links} links · max {hops} hops","viewer.route.eyebrow":"Path","viewer.route.start":"Click where the path starts","viewer.route.start.find":"Find start","viewer.route.start.find.aria":"Find a route start","viewer.route.copy":"Copy link","viewer.route.copy.aria":"Copy link to traced route","viewer.route.clear":"Clear","viewer.route.clear.aria":"Clear route probe","viewer.route.traced":"Path","viewer.route.pickTwo":"Click two nodes on the diagram","viewer.route.pickOne":"Click a node on the diagram","viewer.route.controls":"Route journey controls","viewer.route.previous":"Previous route position","viewer.route.play":"Play route journey","viewer.route.pause":"Pause route journey","viewer.route.replay":"Replay route journey","viewer.route.next":"Next route position","viewer.route.journey":"Journey","viewer.route.pause.label":"Pause","viewer.route.replay.label":"Replay","viewer.route.overview":"Overview","viewer.route.overview.aria":"Show complete route overview","viewer.route.instructions":"Click a start, then an end. Paths follow the arrows.","viewer.route.destination":"Where does the path from {label} end?","viewer.route.destination.find":"Find target","viewer.route.destination.find.aria":"Find a reachable route destination","viewer.route.differentDestination":"Choose a different destination","viewer.route.distinct":"Pick two different nodes.","viewer.route.unreachable":"Cannot reach {label} from here","viewer.route.unreachable.detail":"{target} cannot be reached from {source} along the arrows. Pick a highlighted node.","viewer.route.start.instructions":"Next, pick the end. Only nodes you can reach will light up.","viewer.route.copy.success":"Traced route link copied","viewer.route.copy.failed":"Could not copy traced route link","viewer.route.position":"Route position {index} of {total}: {label}","viewer.route.step":"Step {index} of {total} · {phase} · {label}","viewer.route.motionRequired":"Automatic journey requires Live motion","viewer.route.trigger.clear":"Clear traced route","viewer.route.overview.status":"{nodes} · {hops} · shortest path","viewer.route.overview.node.one":"{count} node","viewer.route.overview.node.other":"{count} nodes","viewer.route.overview.hop.one":"{count} step","viewer.route.overview.hop.other":"{count} steps","viewer.route.phase.playing":"Playing","viewer.route.phase.complete":"Complete","viewer.route.phase.inspecting":"Inspecting","viewer.route.destination.count.one":"{count} reachable node is highlighted. Click it.","viewer.route.destination.count.other":"{count} reachable nodes are highlighted. Click one.","viewer.route.noOutgoing":"No arrows lead out of this node. Clear it and pick another start.","viewer.route.result.title":"{source} to {target}","viewer.route.finder.source.title":"Choose route start","viewer.route.finder.source.placeholder":"Search route sources","viewer.route.finder.source.empty":"No matching route sources","viewer.route.finder.source.results":"Nodes that can start a route","viewer.route.finder.source.noun":"route sources","viewer.route.finder.source.badge":"start","viewer.route.finder.target.title":"Destination from {label}","viewer.route.finder.target.placeholder":"Search reachable destinations","viewer.route.finder.target.empty":"No matching reachable destinations","viewer.route.finder.target.results":"Reachable route destinations","viewer.route.finder.target.noun":"reachable destinations","viewer.route.hop.one":"{count} hop","viewer.route.hop.other":"{count} hops","viewer.lens.eyebrow":"Semantic lens","viewer.lens.title":"Compare system roles","viewer.lens.close":"Close semantic lens","viewer.lens.instruction":"Choose up to two semantic kinds. One reveals its real traffic; two compare only direct authored relationships.","viewer.lens.kinds":"Semantic kinds","viewer.lens.choose":"Choose a kind to inspect its nodes and touching relationships.","viewer.lens.copy":"Copy link to semantic lens","viewer.lens.clear":"Clear semantic lens","viewer.lens.open":"Open semantic lens","viewer.lens.openActive":"Open active semantic lens","viewer.lens.legend":"Semantic legend","viewer.lens.legend.inspect.one":"Inspect {label}, {count} node","viewer.lens.legend.inspect.other":"Inspect {label}, {count} nodes","viewer.lens.kind.count.one":"{label}, {count} node","viewer.lens.kind.count.other":"{label}, {count} nodes","viewer.lens.compare.one":"{first} → {second}: {forward} · {second} → {first}: {reverse} · {count} direct relationship","viewer.lens.compare.other":"{first} → {second}: {forward} · {second} → {first}: {reverse} · {count} direct relationships","viewer.lens.single":"{nodes} · {relationships} · connected peers remain visible","viewer.lens.node.one":"{count} {label} node","viewer.lens.node.other":"{count} {label} nodes","viewer.lens.relationship.one":"{count} touching relationship","viewer.lens.relationship.other":"{count} touching relationships","viewer.radar.title":"Semantic radar","viewer.radar.building":"Building overview","viewer.radar.openFull":"Open full semantic radar","viewer.radar.open":"Open radar","viewer.radar.close":"Close semantic radar","viewer.radar.surface":"Diagram overview. Click a node to focus it, or use arrow keys to pan.","viewer.radar.click":"Click node","viewer.radar.drag":"Drag to pan","viewer.radar.space":"Semantic radar needs more MAP space.","viewer.radar.nodes":"Semantic diagram radar nodes","viewer.radar.focus":"Focus {label} from Semantic Radar","viewer.radar.status":"{count} nodes · {viewport}","viewer.radar.fullMap":"{count} nodes · full map","viewer.radar.compacted":"Radar compacted to avoid covering the Semantic Passport or MAP controls.","viewer.radar.cancelWaiting":"Cancel semantic radar waiting for more MAP space","viewer.radar.needsSpace":"Semantic radar needs more visible MAP space","viewer.radar.viewport.full":"full map","viewer.radar.viewport.width":"{percent}% width","viewer.radar.viewport.scale":"{percent}% viewport","viewer.nav.controls":"Diagram view controls","viewer.nav.route":"Trace a directed route","viewer.nav.route.title":"Trace route (R)","viewer.nav.route.short":"ROUTE","viewer.nav.radar":"Open semantic radar","viewer.nav.radar.title":"Semantic radar (M)","viewer.nav.radar.short":"MAP","viewer.nav.lens":"Open semantic lens","viewer.nav.lens.title":"Semantic lens (L)","viewer.nav.lens.short":"LENS","viewer.nav.find":"Find a node","viewer.nav.find.title":"Find a node (/)","viewer.outline.title":"Node index","viewer.rail.show":"Notes \u0026 index","viewer.rail.controls":"Side panel","viewer.rail.collapse":"Collapse side panel","viewer.rail.bottom":"Move panel below the diagram","viewer.rail.right":"Move panel beside the diagram","viewer.nav.guide":"Open diagram guide","viewer.nav.guide.title":"Diagram guide (?)","viewer.nav.zoomOut":"Zoom out","viewer.nav.zoomOut.title":"Zoom out (-)","viewer.nav.reset":"Reset diagram view","viewer.nav.reset.title":"Reset view (0)","viewer.nav.read":"READ","viewer.nav.zoomIn":"Zoom in","viewer.nav.zoomIn.title":"Zoom in (+)","viewer.nav.camera":"{hint}. Reset diagram view","viewer.nav.camera.title":"{semantic}{hint} · reset view (0)","viewer.nav.camera.semantic":"Semantic camera active · ","viewer.nav.level.map":"MAP","viewer.nav.level.read":"READ","viewer.nav.level.full":"FULL","viewer.nav.level.auto":"AUTO","viewer.nav.detail.map":"Zoom in to reveal relationship labels and node context","viewer.nav.detail.read":"Zoom in again to reveal tags and annotations","viewer.nav.detail.full":"Full diagram detail","viewer.intent.summary":"{label}. {out} outgoing, {in} incoming{loops}. {total} connections. Press Enter for details.","viewer.intent.loops":", {count} self loop","viewer.common.copied":"Copied","viewer.common.copyFailed":"Copy failed","viewer.common.copyLink":"Copy link","viewer.common.clear":"Clear","viewer.common.close":"Close","viewer.passport.explain":"Explain","viewer.passport.explain.show":"Show the explanation for this node","viewer.passport.explanation":"Explanation","viewer.passport.explanation.back":"{label} explanation. Activate to return to the passport","viewer.passport.explanation.backLink":"Back to passport","viewer.passport.drilldowns":"Child diagrams","viewer.passport.drilldowns.list":"Open a child diagram","viewer.passport.drilldowns.hint":"Ctrl+click or double-click opens the first entry","viewer.passport.drilldowns.open":"Open {label}","viewer.passport.back":"Back to parent","viewer.passport.back.aria":"Return to the parent diagram","viewer.nav.back":"Back","viewer.nav.back.title":"Return to the parent diagram"}}</script>
+    <script id="archify-i18n-data" type="application/json">{"locale":"en","messages":{"viewer.kind.frontend":"Frontend","viewer.kind.backend":"Backend","viewer.kind.database":"Database","viewer.kind.cloud":"Cloud","viewer.kind.security":"Security","viewer.kind.messagebus":"Message bus","viewer.kind.external":"External","viewer.kind.neutral":"Neutral","viewer.kind.node":"Node","viewer.kind.start":"Start","viewer.kind.active":"Active","viewer.kind.waiting":"Waiting","viewer.kind.decision":"Decision","viewer.kind.success":"Success","viewer.kind.failure":"Failure","viewer.toolbar.actions":"Diagram actions","viewer.diagnosis.button":"Code Analysis","viewer.diagnosis.title":"Architecture Diagnosis","viewer.diagnosis.local":"Built into Archify, runs locally","viewer.diagnosis.starMapTitle":"Radial star map","viewer.diagnosis.starMap":"Explore dependencies across files and functions in a radial star map.","viewer.diagnosis.modelTitle":"Rotatable 3D model","viewer.diagnosis.model":"Rotate a 3D model to see how modules connect.","viewer.diagnosis.countsTitle":"Issues per component","viewer.diagnosis.counts":"See issue counts on each component in this diagram, including the most crowded areas, dependency cycles, and dependencies the diagram doesn’t show.","viewer.diagnosis.findingsTitle":"Source and AI fixes","viewer.diagnosis.findings":"Open the source behind each finding and hand it to an AI as a fix task.","viewer.diagnosis.ask":"Ask your AI assistant:","viewer.diagnosis.prompt":"Use Archify to create an architecture diagram for this project and start Architecture Diagnosis.","viewer.diagnosis.copy":"Copy prompt","viewer.theme.toggle.title":"Toggle theme (T)","viewer.theme.toggle":"Toggle color theme","viewer.theme.dark":"Dark","viewer.theme.light":"Light","viewer.frame.theme":"Switch light or dark theme","viewer.frame.close":"Close","viewer.preset.choose.title":"Choose visual style (S cycles)","viewer.preset.choose":"Choose visual style","viewer.preset.style":"Style","viewer.preset.menu":"Visual style","viewer.preset.identity":"Visual identity","viewer.preset.cycles":"to cycle","viewer.preset.classic":"Classic","viewer.preset.classic.short":"Classic","viewer.preset.classic.hint":"Stable technical default","viewer.preset.flow":"Signal Flow","viewer.preset.flow.short":"Flow","viewer.preset.flow.hint":"Motion-forward presentation","viewer.preset.blueprint":"Blueprint","viewer.preset.blueprint.hint":"Engineering review","viewer.preset.editorial":"Editorial","viewer.preset.editorial.hint":"Publication and launch notes","viewer.preset.biz":"Biz","viewer.preset.biz.hint":"Business process colours","viewer.preset.badge.signalFlow":"SIGNAL FLOW","viewer.preset.badge.blueprint":"BLUEPRINT / REV 01","viewer.preset.badge.editorial":"EDITORIAL / FIELD NOTE","viewer.preset.badge.editorialPlate":"ARCHIFY / PLATE 04","viewer.preset.current":"Visual style: {style}. Choose visual style","viewer.motion.live":"Live","viewer.motion.still":"Still","viewer.motion.pause":"Pause motion","viewer.motion.resume":"Resume motion","viewer.motion.reduced":"Motion paused by reduced-motion preference","viewer.motion.hidden":"Motion paused while this page is hidden","viewer.motion.yielding":"Pause motion; currently yielding to {owner}","viewer.motion.yielding.title":"Live preview enabled · yielding to {owner}","viewer.owner.route":"Route Probe","viewer.owner.lens":"Semantic Lens","viewer.owner.relationship":"Relationship Preview","viewer.owner.intent":"Intent Trace","viewer.owner.focus":"semantic focus","viewer.owner.legend":"legend preview","viewer.owner.reader":"reader interaction","viewer.present.enter":"Enter presentation stage","viewer.present.enter.title":"Presentation stage (F)","viewer.present.exit":"Exit presentation stage","viewer.present.exit.title":"Exit presentation stage (F or Escape)","viewer.present.present":"Present","viewer.present.exit.label":"Exit","viewer.export.button":"Export","viewer.export.button.title":"Export diagram (E)","viewer.export.diagram":"Export diagram","viewer.export.menu":"Export","viewer.export.subtitle":"Portable, clean outputs","viewer.export.share":"Share","viewer.export.shareCard":"Share Card","viewer.export.routeShareCard":"Route Share Card","viewer.export.reachShareCard":"Reach Share Card","viewer.export.copyDiagram":"Copy diagram","viewer.export.clipboardPng":"PNG to clipboard","viewer.export.raster":"Raster images","viewer.export.image":"Image","viewer.export.lossless":"Lossless image","viewer.export.compact":"Compact image","viewer.export.modern":"Modern image","viewer.export.vectorMotion":"Vector and motion","viewer.export.vectorMotion.heading":"Vector \u0026 motion","viewer.export.editable":"Editable vector","viewer.export.svg.auto":"SVG · Auto","viewer.export.svg.auto.hint":"Matches host theme","viewer.export.svg.light":"SVG · Light","viewer.export.svg.light.hint":"Always light","viewer.export.svg.dark":"SVG · Dark","viewer.export.svg.dark.hint":"Always dark","viewer.export.motion6s":"6s motion","viewer.export.unsupported":"Not supported by this browser","viewer.export.clipboardUnsupported":"Clipboard image write not supported by this browser","viewer.export.clipboardUnsupported.short":"Clipboard image write not supported in this browser.","viewer.export.motionUnavailable":"Motion capture unavailable in this browser","viewer.export.webmUnavailable":"WebM unavailable in this browser","viewer.export.failed":"Export failed: {message}","viewer.export.unknownVariant":"Unknown Share Card variant: {variant}","viewer.export.routeRequired":"Trace a route before exporting a Route Share Card","viewer.export.reachRequired":"Trace authored reach before exporting a Reach Share Card","viewer.export.unknown":"unknown","viewer.export.routeFailed":"Route Share Card export failed: {message}","viewer.export.reachFailed":"Reach Share Card export failed: {message}","viewer.export.copyFailed":"Copy failed: {message}","viewer.export.copiedPng":"Copied PNG to clipboard","viewer.export.downloadedRoute":"Downloaded Route Share Card","viewer.export.downloadedReach":"Downloaded Reach Share Card","viewer.export.downloadedWebm":"Downloaded WebM","viewer.export.recording":"Recording 6 seconds of motion…","viewer.export.card.routeSummary.one":"Path: {source} → {target} · {count} step","viewer.export.card.routeSummary.other":"Path: {source} → {target} · {count} steps","viewer.export.card.reachSummary":"Authored {direction} from {origin} · {nodes} · {links} · max {hops}","viewer.export.card.node.one":"{count} node","viewer.export.card.node.other":"{count} nodes","viewer.export.card.link.one":"{count} link","viewer.export.card.link.other":"{count} links","viewer.export.card.hop.one":"{count} hop","viewer.export.card.hop.other":"{count} hops","viewer.export.card.routeBadge":"ARCHIFY · ROUTE · {hops}","viewer.export.card.reachBadge":"ARCHIFY · {direction} REACH","viewer.export.direction.upstream":"Before","viewer.export.direction.downstream":"After","viewer.export.error.canvasUnavailable":"Canvas unavailable for {label}","viewer.export.error.contextUnavailable":"2D canvas context unavailable for {label}","viewer.export.error.toBlobUnavailable":"canvas.toBlob unavailable for {label}","viewer.export.error.toBlobNull":"canvas.toBlob returned no data for {label}","viewer.export.error.variantsCombined":"Share Card variants cannot be combined","viewer.export.error.viewerState":"Share Card export could not remove temporary viewer state","viewer.export.error.routeState":"Route Card export could not preserve the resolved route safely","viewer.export.error.reachState":"Reach Card export could not preserve authored reach safely","viewer.export.error.webmRequirements":"WebM motion export requires a trace animation and browser MediaRecorder support","viewer.export.error.mediaRecorder":"MediaRecorder failed","viewer.export.error.emptyWebm":"MediaRecorder produced an empty WebM","viewer.export.error.webmBackground":"SVG background could not be loaded for WebM export","viewer.guide.title":"Explore this process","viewer.focus.selectedNodes":"{count} selected steps","viewer.guide.eyebrow":"Diagram guide","viewer.guide.close":"Close diagram guide","viewer.guide.inspecting":"Inspecting compiled semantics","viewer.guide.actions":"Diagram exploration actions","viewer.guide.find":"Find a step","viewer.guide.find.hint":"Search by step name, element type or ID.","viewer.guide.route":"Trace a path","viewer.guide.route.aria":"Trace a path between two steps","viewer.guide.route.hint":"See how one step leads to another, following the arrows.","viewer.guide.map":"See the whole process","viewer.guide.map.hint":"Open the map to see where you are and jump to any step.","viewer.guide.lens":"Filter by lane or element type","viewer.guide.lens.hint":"Pick a lane or an element type to see its steps and the flows that touch them.","viewer.guide.present":"Present","viewer.guide.present.hint":"Show only the diagram, full screen.","viewer.guide.shortcuts":"Additional keyboard shortcuts","viewer.guide.shortcut.export":"Export","viewer.guide.shortcut.theme":"Theme","viewer.guide.shortcut.style":"Style","viewer.guide.shortcut.reset":"Reset","viewer.guide.shortcut.zoomIn":"Zoom in","viewer.guide.shortcut.zoomOut":"Zoom out","viewer.guide.shortcut.close":"Close","viewer.guide.credit":"Made with Processy","viewer.guide.star":"Star on GitHub","viewer.feedback.label":"Feedback and support","viewer.feedback.tagline":"Turn anything you want to understand, plan, or share into an interactive visual.","viewer.feedback.trigger":"Feedback","viewer.feedback.issue":"Open an issue","viewer.feedback.issueHint":"Bug report or suggestion","viewer.feedback.email":"Send email","viewer.feedback.copyEmail":"Copy email address","viewer.feedback.starPrompt":"If Archify helped you","viewer.feedback.star":"Star","viewer.feedback.starLabel":"Star Archify on GitHub","viewer.feedback.starTitle":"Support Archify on GitHub","viewer.feedback.starBody":"Every star helps us keep building and sharing it openly.","viewer.guide.facts":"{nodes} · {relationships}","viewer.guide.fact.node.one":"{count} step","viewer.guide.fact.node.other":"{count} steps","viewer.guide.fact.relationship.one":"{count} flow","viewer.guide.fact.relationship.other":"{count} flows","viewer.guide.open":"Open diagram guide","viewer.finder.title":"Find a step","viewer.finder.close":"Close step finder","viewer.finder.placeholder":"Search step names or IDs","viewer.finder.search":"Search the steps of the process","viewer.finder.results":"Steps","viewer.finder.empty":"No matching steps","viewer.finder.result.focus":"Focus {label}","viewer.finder.result.routeStart":"Choose {label} as route start","viewer.finder.result.routeTarget":"Choose {label} as route destination, {links}","viewer.finder.status.empty":"No matching steps","viewer.finder.status.count.one":"{count} matching step","viewer.finder.status.count.other":"{count} matching steps","viewer.finder.noun.nodes":"steps","viewer.finder.link.one":"{count} flow","viewer.finder.link.other":"{count} flows","viewer.finder.result.focus.one":"Go to {label}, {count} connected flow","viewer.finder.result.focus.other":"Go to {label}, {count} connected flows","viewer.finder.status.filtered":"{visible} of {available} {noun}","viewer.finder.status.all":"{available} {noun}","viewer.passport.eyebrow":"Step details","viewer.passport.metadata":"Step type","viewer.passport.evidence":"Verified source evidence","viewer.passport.verified":"Verified source","viewer.passport.verificationScope":"Verified against local Git at the pinned revision. Remote access has not been checked.","viewer.passport.payload":"Payload","viewer.passport.payload.role.request":"Request","viewer.passport.payload.role.response":"Response","viewer.passport.payload.role.flow":"Flow","viewer.passport.payload.diff":"{added} added · {removed} removed · {modified} changed · {unchanged} unchanged","viewer.passport.payload.unchanged":"{count} unchanged fields","viewer.passport.payload.sample":"Sample payload (read-only)","viewer.passport.payload.after":"Payload after this change (read-only)","viewer.passport.payload.before":"Payload before this change (read-only)","viewer.passport.payload.field.added":"Added {path}: {after}","viewer.passport.payload.field.removed":"Removed {path}: {before}","viewer.passport.payload.field.modified":"Changed {path}: {before} → {after}","viewer.passport.payload.field.unchanged":"{path}: {after}","viewer.passport.reach":"Before and after","viewer.passport.reach.trace":"Highlight what comes before or after this step","viewer.passport.upstream":"Before","viewer.passport.downstream":"After","viewer.passport.upstream.trace":"Highlight every step that leads here","viewer.passport.downstream.trace":"Highlight every step that can follow","viewer.passport.close":"Close step details","viewer.passport.move":"Move step details. Drag, use arrow keys, or press Home to reset.","viewer.passport.copy":"Copy link","viewer.passport.copy.focus":"Copy link to this step","viewer.passport.relations":"Flows","viewer.passport.relations.show":"Show connected flows","viewer.passport.relations.hide":"Hide connected flows","viewer.passport.relations.list":"Connected flows","viewer.passport.copyRelation":"Copy relation","viewer.passport.copyNode":"Copy node","viewer.passport.copyPinned":"Copy link to pinned relationship","viewer.passport.copySource":"Copy link to source node","viewer.passport.copy.focused.success":"Focused node link copied","viewer.passport.copy.pinned.success":"Pinned relationship link copied","viewer.passport.copy.focused.failed":"Could not copy focused node link","viewer.passport.copy.pinned.failed":"Could not copy pinned relationship link","viewer.passport.relationship.none":"No connected flows","viewer.passport.relationship.count.one":"{count} flow","viewer.passport.relationship.count.other":"{count} flows","viewer.passport.relationship.show.one":"Show {count} connected flow","viewer.passport.relationship.show.other":"Show {count} connected flows","viewer.passport.relationship.summary":"{out} outgoing · {in} incoming{loops}","viewer.passport.relationship.loops":" · {count} loop","viewer.passport.relationship.explorer":"Direct relationship explorer","viewer.passport.relationship.help":"Use arrow keys to explore relationships. Press Enter or Space to pin details; Escape clears.","viewer.passport.relationship.loopsBack":"loops back","viewer.passport.relationship.connectsTo":"goes to","viewer.passport.relationship.connectsFrom":"comes from","viewer.passport.relationship.pinned":"Pinned relationship · {from} → {to} · {label}","viewer.passport.relationship.inspect":"Inspect relationship {index} of {total}: {from} to {to}, {label}. Press Enter for details.","viewer.passport.relationship.group.out":"Outgoing","viewer.passport.relationship.group.in":"Incoming","viewer.passport.relationship.group.loop":"Self loops","viewer.passport.relationship.row":"{group}: {relationship}, {neighbor}","viewer.passport.relationship.direction.out":"OUT →","viewer.passport.relationship.direction.in":"← IN","viewer.passport.relationship.direction.loop":"LOOP","viewer.passport.sourceCount.one":"{count} verified source reference","viewer.passport.sourceCount.other":"{count} verified source references","viewer.passport.repository.open":"Open verified repository revision {revision}","viewer.passport.source.open":"Open verified source {path} at revision {revision}","viewer.passport.source.openLink":"Open ↗","viewer.passport.reach.upstream.one":"Highlight the {count} step that leads here","viewer.passport.reach.upstream.other":"Highlight the {count} steps that lead here","viewer.passport.reach.downstream.one":"Highlight the {count} step that can follow","viewer.passport.reach.downstream.other":"Highlight the {count} steps that can follow","viewer.passport.reach.noUpstream":"Nothing comes before this step","viewer.passport.reach.noDownstream":"Nothing follows this step","viewer.passport.reach.status":"{direction} · {nodes} steps · {links} flows · up to {hops} steps away","viewer.route.eyebrow":"Path","viewer.route.start":"Click where the path starts","viewer.route.start.find":"Find start","viewer.route.start.find.aria":"Find a route start","viewer.route.copy":"Copy link","viewer.route.copy.aria":"Copy link to traced route","viewer.route.clear":"Clear","viewer.route.clear.aria":"Clear route probe","viewer.route.traced":"Path","viewer.route.pickTwo":"Click two steps on the diagram","viewer.route.pickOne":"Click a step on the diagram","viewer.route.controls":"Route journey controls","viewer.route.previous":"Previous route position","viewer.route.play":"Play route journey","viewer.route.pause":"Pause route journey","viewer.route.replay":"Replay route journey","viewer.route.next":"Next route position","viewer.route.journey":"Journey","viewer.route.pause.label":"Pause","viewer.route.replay.label":"Replay","viewer.route.overview":"Overview","viewer.route.overview.aria":"Show complete route overview","viewer.route.instructions":"Click a start, then an end. Paths follow the arrows.","viewer.route.destination":"Where does the path from {label} end?","viewer.route.destination.find":"Find target","viewer.route.destination.find.aria":"Find a reachable route destination","viewer.route.differentDestination":"Choose a different destination","viewer.route.distinct":"Pick two different steps.","viewer.route.unreachable":"Cannot reach {label} from here","viewer.route.unreachable.detail":"{target} cannot be reached from {source} along the arrows. Pick a highlighted step.","viewer.route.start.instructions":"Next, pick the end. Only steps you can reach will light up.","viewer.route.copy.success":"Traced route link copied","viewer.route.copy.failed":"Could not copy traced route link","viewer.route.position":"Route position {index} of {total}: {label}","viewer.route.step":"Step {index} of {total} · {phase} · {label}","viewer.route.motionRequired":"Automatic journey requires Live motion","viewer.route.trigger.clear":"Clear traced route","viewer.route.overview.status":"{nodes} · {hops} · shortest path","viewer.route.overview.node.one":"{count} step","viewer.route.overview.node.other":"{count} steps","viewer.route.overview.hop.one":"{count} flow","viewer.route.overview.hop.other":"{count} flows","viewer.route.phase.playing":"Playing","viewer.route.phase.complete":"Complete","viewer.route.phase.inspecting":"Inspecting","viewer.route.destination.count.one":"{count} reachable step is highlighted. Click it.","viewer.route.destination.count.other":"{count} reachable steps are highlighted. Click one.","viewer.route.noOutgoing":"No arrows lead out of this step. Clear it and pick another start.","viewer.route.result.title":"{source} to {target}","viewer.route.finder.source.title":"Choose route start","viewer.route.finder.source.placeholder":"Search route sources","viewer.route.finder.source.empty":"No matching route sources","viewer.route.finder.source.results":"Nodes that can start a route","viewer.route.finder.source.noun":"route sources","viewer.route.finder.source.badge":"start","viewer.route.finder.target.title":"Destination from {label}","viewer.route.finder.target.placeholder":"Search reachable destinations","viewer.route.finder.target.empty":"No matching reachable destinations","viewer.route.finder.target.results":"Reachable route destinations","viewer.route.finder.target.noun":"reachable destinations","viewer.route.hop.one":"{count} hop","viewer.route.hop.other":"{count} hops","viewer.lens.eyebrow":"Filter","viewer.lens.title":"Lanes and element types","viewer.lens.close":"Close filter","viewer.lens.instruction":"Choose up to two. One shows its steps and every flow that touches them; two show only the flows between them.","viewer.lens.kinds":"Lanes and element types","viewer.lens.choose":"Choose a lane or an element type to see its steps and flows.","viewer.lens.copy":"Copy link to this filter","viewer.lens.clear":"Clear filter","viewer.lens.open":"Open filter","viewer.lens.openActive":"Open the active filter","viewer.lens.legend":"Semantic legend","viewer.lens.legend.inspect.one":"Inspect {label}, {count} node","viewer.lens.legend.inspect.other":"Inspect {label}, {count} nodes","viewer.lens.kind.count.one":"{label}, {count} step","viewer.lens.kind.count.other":"{label}, {count} steps","viewer.lens.compare.one":"{first} → {second}: {forward} · {second} → {first}: {reverse} · {count} flow between them","viewer.lens.compare.other":"{first} → {second}: {forward} · {second} → {first}: {reverse} · {count} flows between them","viewer.lens.single":"{nodes} · {relationships} · connected steps stay visible","viewer.lens.node.one":"{label}: {count} step","viewer.lens.node.other":"{label}: {count} steps","viewer.lens.relationship.one":"{count} flow in or out","viewer.lens.relationship.other":"{count} flows in or out","viewer.radar.title":"Process map","viewer.radar.building":"Building overview","viewer.radar.openFull":"Open the full process map","viewer.radar.open":"Open map","viewer.radar.close":"Close process map","viewer.radar.surface":"Process overview. Click a step to go to it, or use arrow keys to pan.","viewer.radar.click":"Click a step","viewer.radar.drag":"Drag to pan","viewer.radar.space":"The process map needs more room.","viewer.radar.nodes":"Steps on the process map","viewer.radar.focus":"Go to {label} from the map","viewer.radar.status":"{count} steps · {viewport}","viewer.radar.fullMap":"{count} steps · full map","viewer.radar.compacted":"Radar compacted to avoid covering the Semantic Passport or MAP controls.","viewer.radar.cancelWaiting":"Cancel semantic radar waiting for more MAP space","viewer.radar.needsSpace":"Semantic radar needs more visible MAP space","viewer.radar.viewport.full":"full map","viewer.radar.viewport.width":"{percent}% width","viewer.radar.viewport.scale":"{percent}% viewport","viewer.nav.controls":"Diagram view controls","viewer.nav.route":"Trace a path between two steps","viewer.nav.route.title":"Trace a path (R)","viewer.nav.route.short":"PATH","viewer.nav.radar":"Open the process map","viewer.nav.radar.title":"Process map (M)","viewer.nav.radar.short":"MAP","viewer.nav.lens":"Filter by lane or element type","viewer.nav.lens.title":"Filter (L)","viewer.nav.lens.short":"FILTER","viewer.nav.find":"Find a step","viewer.nav.find.title":"Find a step (/)","viewer.outline.title":"Node index","viewer.rail.show":"Notes \u0026 index","viewer.rail.controls":"Side panel","viewer.rail.collapse":"Collapse side panel","viewer.rail.bottom":"Move panel below the diagram","viewer.rail.right":"Move panel beside the diagram","viewer.nav.guide":"Open diagram guide","viewer.nav.guide.title":"Diagram guide (?)","viewer.nav.zoomOut":"Zoom out","viewer.nav.zoomOut.title":"Zoom out (-)","viewer.nav.reset":"Reset diagram view","viewer.nav.reset.title":"Reset view (0)","viewer.nav.read":"READ","viewer.nav.zoomIn":"Zoom in","viewer.nav.zoomIn.title":"Zoom in (+)","viewer.nav.camera":"{hint}. Reset diagram view","viewer.nav.camera.title":"{semantic}{hint} · reset view (0)","viewer.nav.camera.semantic":"Semantic camera active · ","viewer.nav.level.map":"MAP","viewer.nav.level.read":"READ","viewer.nav.level.full":"FULL","viewer.nav.level.auto":"AUTO","viewer.nav.detail.map":"Zoom in to read the labels","viewer.nav.detail.read":"Zoom in for a closer look","viewer.nav.detail.full":"Full diagram detail","viewer.intent.summary":"{label}. {out} outgoing, {in} incoming{loops}. {total} connections. Press Enter for details.","viewer.intent.loops":", {count} self loop","viewer.common.copied":"Copied","viewer.common.copyFailed":"Copy failed","viewer.common.copyLink":"Copy link","viewer.common.clear":"Clear","viewer.common.close":"Close","viewer.passport.explain":"Explain","viewer.passport.explain.show":"Show the explanation for this node","viewer.passport.explanation":"Explanation","viewer.passport.explanation.back":"{label} explanation. Activate to return to the passport","viewer.passport.explanation.backLink":"Back to passport","viewer.passport.drilldowns":"Child diagrams","viewer.passport.drilldowns.list":"Open a child diagram","viewer.passport.drilldowns.hint":"Ctrl+click or double-click opens the first entry","viewer.passport.drilldowns.open":"Open {label}","viewer.passport.back":"Back to parent","viewer.passport.back.aria":"Return to the parent diagram","viewer.nav.back":"Back","viewer.nav.back.title":"Return to the parent diagram","viewer.kind.task":"Task","viewer.kind.event":"Event","viewer.kind.gateway":"Gateway","viewer.kind.subprocess":"Subprocess","viewer.kind.dataobject":"Data object","viewer.kind.datastore":"Data store","viewer.kind.annotation":"Annotation","viewer.kind.group":"Group","viewer.lens.lanes":"Lanes","viewer.lens.types":"Element types","viewer.touch.hint":"Pinch to zoom, drag to move"}}</script>
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / PLATE 04">
@@ -6624,7 +6651,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <g data-bpmn-milestone="ms-solicitud"><rect x="80" y="20" width="520" height="40" class="bpmn-lane" stroke-width="1"/><text class="t-primary" font-size="12" text-anchor="middle"><tspan x="340" y="39.2">Solicitud</tspan></text></g>
         <g data-bpmn-milestone="ms-ejecucion"><rect x="600" y="20" width="640" height="40" class="bpmn-lane" stroke-width="1"/><text class="t-primary" font-size="12" text-anchor="middle"><tspan x="920" y="39.2">Ejecución</tspan></text></g>
         <!-- Groups -->
-        <g id="node-grupo" data-node-id="grupo" data-node-label="Evaluación" tabindex="0" role="button" aria-label="Focus Evaluación" aria-pressed="false" data-node-kind="group" data-bpmn-kind="group">
+        <g id="node-grupo" data-node-id="grupo" data-node-label="Evaluación" tabindex="0" role="button" aria-label="Focus Evaluación" aria-pressed="false" data-node-kind="group" data-bpmn-kind="group" data-node-lane="lane-solicitante" data-node-lane-label="Solicitante">
           <title>Evaluación</title>
           <rect x="680" y="100" width="240" height="100" rx="10" fill="none" class="a-default" stroke-width="1.25" stroke-dasharray="8,3,2,3"/>
           <text data-node-label="" class="t-primary" font-size="11" text-anchor="middle"><tspan x="800" y="123.6">Evaluación</tspan></text>
@@ -6703,103 +6730,103 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           
         </g>
         <!-- Nodes -->
-        <g id="node-start" data-node-id="start" data-node-label="Necesidad detectada" tabindex="0" role="button" aria-label="Focus Necesidad detectada" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event">
+        <g id="node-start" data-node-id="start" data-node-label="Necesidad detectada" tabindex="0" role="button" aria-label="Focus Necesidad detectada" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event" data-node-lane="lane-solicitante" data-node-lane-label="Solicitante">
           <title>Necesidad detectada</title>
           <g data-animate="node" style="--step:0"><ellipse cx="140" cy="150" rx="19.25" ry="19.25" class="c-backend" stroke-width="1.5"/></g>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="140" y="184.73">Necesidad</tspan><tspan x="140" y="198.48">detectada</tspan></text>
         </g>
-        <g id="node-registrar" data-node-id="registrar" data-node-label="Registrar solicitud" tabindex="0" role="button" aria-label="Focus Registrar solicitud" aria-pressed="false" data-node-kind="task" data-bpmn-kind="task">
+        <g id="node-registrar" data-node-id="registrar" data-node-label="Registrar solicitud" tabindex="0" role="button" aria-label="Focus Registrar solicitud" aria-pressed="false" data-node-kind="task" data-bpmn-kind="task" data-node-lane="lane-solicitante" data-node-lane-label="Solicitante">
           <title>Registrar solicitud</title>
           <g data-animate="node" style="--step:1"><rect x="200" y="110" width="120" height="80" rx="8" class="c-frontend" stroke-width="1.5"/><g class="bpmn-glyph" data-tone="frontend" transform="translate(216 126) scale(1.25) translate(-12 -12)" stroke-width="1.2"><circle cx="12" cy="9.75" r="2.25" /><path d="M8 16.75a4 4 0 0 1 8 0"/></g></g>
           <text data-node-label="" class="t-primary" font-size="11" text-anchor="middle"><tspan x="260" y="154.98">Registrar</tspan><tspan x="260" y="168.73">solicitud</tspan></text>
         </g>
-        <g id="node-gw-excl" data-node-id="gw-excl" data-node-label="¿Presupuesto?" tabindex="0" role="button" aria-label="Focus ¿Presupuesto?" aria-pressed="false" data-node-kind="gateway" data-bpmn-kind="gateway">
+        <g id="node-gw-excl" data-node-id="gw-excl" data-node-label="¿Presupuesto?" tabindex="0" role="button" aria-label="Focus ¿Presupuesto?" aria-pressed="false" data-node-kind="gateway" data-bpmn-kind="gateway" data-node-lane="lane-solicitante" data-node-lane-label="Solicitante">
           <title>¿Presupuesto?</title>
           <g data-animate="node" style="--step:2"><polygon points="400,130 420,150 400,170 380,150" class="c-cloud" stroke-width="1.5" stroke-linejoin="round"/></g>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="400" y="116.73">¿Presupuesto?</tspan></text>
         </g>
-        <g id="node-aprobar" data-node-id="aprobar" data-node-label="Aprobar" tabindex="0" role="button" aria-label="Focus Aprobar" aria-pressed="false" data-node-kind="subprocess" data-bpmn-kind="subprocess">
+        <g id="node-aprobar" data-node-id="aprobar" data-node-label="Aprobar" tabindex="0" role="button" aria-label="Focus Aprobar" aria-pressed="false" data-node-kind="subprocess" data-bpmn-kind="subprocess" data-node-lane="lane-solicitante" data-node-lane-label="Solicitante">
           <title>Aprobar</title>
           <g data-animate="node" style="--step:3"><rect x="460" y="110" width="120" height="80" rx="8" class="c-frontend" stroke-width="1.5"/><g class="bpmn-glyph" data-tone="frontend" transform="translate(520 174) scale(1.6667) translate(-12 -12)" stroke-width="0.9"><rect x="9.25" y="11.25" width="5.5" height="5.5" rx="1"/><path d="M12 12.5v3m-1.5-1.5h3"/></g></g>
           <text data-node-label="" class="t-primary" font-size="11" text-anchor="middle"><tspan x="520" y="145.85">Aprobar</tspan></text>
         </g>
-        <g id="node-rechazo" data-node-id="rechazo" data-node-label="Notificar rechazo" tabindex="0" role="button" aria-label="Focus Notificar rechazo" aria-pressed="false" data-node-kind="task" data-bpmn-kind="task">
+        <g id="node-rechazo" data-node-id="rechazo" data-node-label="Notificar rechazo" tabindex="0" role="button" aria-label="Focus Notificar rechazo" aria-pressed="false" data-node-kind="task" data-bpmn-kind="task" data-node-lane="lane-compras" data-node-lane-label="Compras">
           <title>Notificar rechazo</title>
           <g data-animate="node" style="--step:3"><rect x="340" y="290" width="120" height="80" rx="8" class="c-frontend" stroke-width="1.5"/><g class="bpmn-glyph" data-tone="frontend" transform="translate(356 306) scale(1.3125) translate(-12 -12)" stroke-width="1.1429"><rect class="k" x="7.25" y="8.75" width="9.5" height="6.5" rx="1"/><path class="kl" d="m7.75 9.5 4.25 3 4.25-3"/></g></g>
           <text data-node-label="" class="t-primary" font-size="11" text-anchor="middle"><tspan x="400" y="334.98">Notificar</tspan><tspan x="400" y="348.73">rechazo</tspan></text>
         </g>
-        <g id="node-gw-par" data-node-id="gw-par" data-node-label="Parallel gateway" tabindex="0" role="button" aria-label="Focus Parallel gateway" aria-pressed="false" data-node-kind="gateway" data-bpmn-kind="gateway">
+        <g id="node-gw-par" data-node-id="gw-par" data-node-label="Parallel gateway" tabindex="0" role="button" aria-label="Focus Parallel gateway" aria-pressed="false" data-node-kind="gateway" data-bpmn-kind="gateway" data-node-lane="lane-solicitante" data-node-lane-label="Solicitante">
           <title>Parallel gateway</title>
           <g data-animate="node" style="--step:4"><polygon points="640,130 660,150 640,170 620,150" class="c-cloud" stroke-width="1.5" stroke-linejoin="round"/><g class="bpmn-glyph" data-tone="cloud" transform="translate(640 150) scale(2.1053) translate(-12 -12)" stroke-width="0.7125"><path d="M12 8v8m-4-4h8" stroke-width="0.95"/></g></g>
           
         </g>
-        <g id="node-gw-inc" data-node-id="gw-inc" data-node-label="Inclusive gateway" tabindex="0" role="button" aria-label="Focus Inclusive gateway" aria-pressed="false" data-node-kind="gateway" data-bpmn-kind="gateway">
+        <g id="node-gw-inc" data-node-id="gw-inc" data-node-label="Inclusive gateway" tabindex="0" role="button" aria-label="Focus Inclusive gateway" aria-pressed="false" data-node-kind="gateway" data-bpmn-kind="gateway" data-node-lane="lane-solicitante" data-node-lane-label="Solicitante">
           <title>Inclusive gateway</title>
           <g data-animate="node" style="--step:5"><polygon points="720,130 740,150 720,170 700,150" class="c-cloud" stroke-width="1.5" stroke-linejoin="round"/><g class="bpmn-glyph" data-tone="cloud" transform="translate(720 150) scale(2.1053) translate(-12 -12)" stroke-width="0.7125"><circle cx="12" cy="12" r="3.75" stroke-width="0.8312"/></g></g>
           
         </g>
-        <g id="node-gw-evt" data-node-id="gw-evt" data-node-label="Event-based gateway" tabindex="0" role="button" aria-label="Focus Event-based gateway" aria-pressed="false" data-node-kind="gateway" data-bpmn-kind="gateway">
+        <g id="node-gw-evt" data-node-id="gw-evt" data-node-label="Event-based gateway" tabindex="0" role="button" aria-label="Focus Event-based gateway" aria-pressed="false" data-node-kind="gateway" data-bpmn-kind="gateway" data-node-lane="lane-solicitante" data-node-lane-label="Solicitante">
           <title>Event-based gateway</title>
           <g data-animate="node" style="--step:6"><polygon points="800,130 820,150 800,170 780,150" class="c-cloud" stroke-width="1.5" stroke-linejoin="round"/><g class="bpmn-glyph" data-tone="cloud" transform="translate(800 150) scale(2.1053) translate(-12 -12)" stroke-width="0.7125"><circle cx="12" cy="12" r="4.75" /><circle cx="12" cy="12" r="3.75" /><g transform="translate(12 12) scale(0.42) translate(-12 -12)" stroke-width="1.6964"><path d="M12 7.25 16.5 10.5 14.8 15.75H9.2L7.5 10.5Z"/></g></g></g>
           
         </g>
-        <g id="node-gw-cpx" data-node-id="gw-cpx" data-node-label="Complex gateway" tabindex="0" role="button" aria-label="Focus Complex gateway" aria-pressed="false" data-node-kind="gateway" data-bpmn-kind="gateway">
+        <g id="node-gw-cpx" data-node-id="gw-cpx" data-node-label="Complex gateway" tabindex="0" role="button" aria-label="Focus Complex gateway" aria-pressed="false" data-node-kind="gateway" data-bpmn-kind="gateway" data-node-lane="lane-solicitante" data-node-lane-label="Solicitante">
           <title>Complex gateway</title>
           <g data-animate="node" style="--step:7"><polygon points="880,130 900,150 880,170 860,150" class="c-cloud" stroke-width="1.5" stroke-linejoin="round"/><g class="bpmn-glyph" data-tone="cloud" transform="translate(880 150) scale(2.1053) translate(-12 -12)" stroke-width="0.7125"><path d="M12 7.75v8.5M7.75 12h8.5M9 9l6 6m0-6-6 6" stroke-width="0.8312"/></g></g>
           
         </g>
-        <g id="node-end-a" data-node-id="end-a" data-node-label="Cerrada" tabindex="0" role="button" aria-label="Focus Cerrada" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event">
+        <g id="node-end-a" data-node-id="end-a" data-node-label="Cerrada" tabindex="0" role="button" aria-label="Focus Cerrada" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event" data-node-lane="lane-solicitante" data-node-lane-label="Solicitante">
           <title>Cerrada</title>
           <g data-animate="node" style="--step:8"><ellipse cx="960" cy="150" rx="18.75" ry="18.75" class="c-security" stroke-width="2.5"/></g>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="960" y="184.73">Cerrada</tspan></text>
         </g>
-        <g id="node-orden" data-node-id="orden" data-node-label="Emitir orden" tabindex="0" role="button" aria-label="Focus Emitir orden" aria-pressed="false" data-node-kind="task" data-bpmn-kind="task">
+        <g id="node-orden" data-node-id="orden" data-node-label="Emitir orden" tabindex="0" role="button" aria-label="Focus Emitir orden" aria-pressed="false" data-node-kind="task" data-bpmn-kind="task" data-node-lane="lane-compras" data-node-lane-label="Compras">
           <title>Emitir orden</title>
           <g data-animate="node" style="--step:5"><rect x="580" y="290" width="120" height="80" rx="8" class="c-frontend" stroke-width="1.5"/><g class="bpmn-glyph" data-tone="frontend" transform="translate(596 306) scale(1.3125) translate(-12 -12)" stroke-width="1.1429"><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="12" r="3.5" /><path d="M12 7v1.5m0 7V17m-5-5h1.5m7 0H17M8.46 8.46l1.06 1.06m4.96 4.96 1.06 1.06m0-7.08-1.06 1.06m-4.96 4.96-1.06 1.06"/></g><g class="bpmn-glyph" data-tone="frontend" transform="translate(640 361) scale(1.0833) translate(-12 -12)" stroke-width="1.3847"><path d="M14.6 14.4a3.25 3.25 0 1 1 .65-3.65M15.25 8v2.75H12.5"/></g></g>
           <text data-node-label="" class="t-primary" font-size="11" text-anchor="middle"><tspan x="640" y="333.85">Emitir orden</tspan></text>
         </g>
-        <g id="node-msg-out" data-node-id="msg-out" data-node-label="Enviar orden" tabindex="0" role="button" aria-label="Focus Enviar orden" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event">
+        <g id="node-msg-out" data-node-id="msg-out" data-node-label="Enviar orden" tabindex="0" role="button" aria-label="Focus Enviar orden" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event" data-node-lane="lane-compras" data-node-lane-label="Compras">
           <title>Enviar orden</title>
           <g data-animate="node" style="--step:6"><ellipse cx="780" cy="330" rx="19.25" ry="19.25" class="c-messagebus" stroke-width="1.5"/><ellipse cx="780" cy="330" rx="14.93" ry="14.93" class="a-default" stroke-width="1.5"/><g class="bpmn-glyph" data-tone="messagebus" transform="translate(780 330) scale(1.6865) translate(-12 -12)" stroke-width="0.8894"><rect class="k" x="7.25" y="8.75" width="9.5" height="6.5" rx="1"/><path class="kl" d="m7.75 9.5 4.25 3 4.25-3"/></g></g>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="780" y="364.73">Enviar orden</tspan></text>
         </g>
-        <g id="node-msg-in" data-node-id="msg-in" data-node-label="Recibir confirmación" tabindex="0" role="button" aria-label="Focus Recibir confirmación" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event">
+        <g id="node-msg-in" data-node-id="msg-in" data-node-label="Recibir confirmación" tabindex="0" role="button" aria-label="Focus Recibir confirmación" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event" data-node-lane="lane-compras" data-node-lane-label="Compras">
           <title>Recibir confirmación</title>
           <g data-animate="node" style="--step:7"><ellipse cx="880" cy="330" rx="19.25" ry="19.25" class="c-messagebus" stroke-width="1.5"/><ellipse cx="880" cy="330" rx="14.93" ry="14.93" class="a-default" stroke-width="1.5"/><g class="bpmn-glyph" data-tone="messagebus" transform="translate(880 330) scale(1.6865) translate(-12 -12)" stroke-width="0.8894"><rect x="7.25" y="8.75" width="9.5" height="6.5" rx="1"/><path d="m7.5 9.25 4.5 3.25 4.5-3.25"/></g></g>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="880" y="364.73">Recibir</tspan><tspan x="880" y="378.48">confirmación</tspan></text>
         </g>
-        <g id="node-end-b" data-node-id="end-b" data-node-label="Fin" tabindex="0" role="button" aria-label="Focus Fin" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event">
+        <g id="node-end-b" data-node-id="end-b" data-node-label="Fin" tabindex="0" role="button" aria-label="Focus Fin" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event" data-node-lane="lane-compras" data-node-lane-label="Compras">
           <title>Fin</title>
           <g data-animate="node" style="--step:8"><ellipse cx="960" cy="330" rx="18.75" ry="18.75" class="c-security" stroke-width="2.5"/><g class="bpmn-glyph" data-tone="security" transform="translate(960 330) scale(1.773) translate(-12 -12)" stroke-width="0.846"><circle cx="12" cy="12" r="5" class="k"/></g></g>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="960" y="364.73">Fin</tspan></text>
         </g>
-        <g id="node-doc" data-node-id="doc" data-node-label="Solicitud" tabindex="0" role="button" aria-label="Focus Solicitud" aria-pressed="false" data-node-kind="dataObject" data-bpmn-kind="dataObject">
+        <g id="node-doc" data-node-id="doc" data-node-label="Solicitud" tabindex="0" role="button" aria-label="Focus Solicitud" aria-pressed="false" data-node-kind="dataObject" data-bpmn-kind="dataObject" data-node-lane="lane-solicitante" data-node-lane-label="Solicitante">
           <title>Solicitud</title>
           <path d="M240,60H268L280,72V100H240Z" class="c-database" stroke-width="1.5" stroke-linejoin="round"/><path d="M268,60V72H280" class="a-default" stroke-width="1"/>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="319" y="80.72">Solicitud</tspan></text>
         </g>
-        <g id="node-erp" data-node-id="erp" data-node-label="ERP" tabindex="0" role="button" aria-label="Focus ERP" aria-pressed="false" data-node-kind="dataStore" data-bpmn-kind="dataStore">
+        <g id="node-erp" data-node-id="erp" data-node-label="ERP" tabindex="0" role="button" aria-label="Focus ERP" aria-pressed="false" data-node-kind="dataStore" data-bpmn-kind="dataStore" data-node-lane="lane-compras" data-node-lane-label="Compras">
           <title>ERP</title>
           <path d="M200,310.8a30,10.8 0 0,1 60,0V349.2a30,10.8 0 0,1 -60,0Z" class="c-database" stroke-width="1.5"/><path d="M200,310.8a30,10.8 0 0,0 60,0" class="a-default" stroke-width="1"/>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="230" y="374.73">ERP</tspan></text>
         </g>
-        <g id="node-nota" data-node-id="nota" data-node-label="Umbral: 1000" tabindex="0" role="button" aria-label="Focus Umbral: 1000" aria-pressed="false" data-node-kind="annotation" data-bpmn-kind="annotation">
+        <g id="node-nota" data-node-id="nota" data-node-label="Umbral: 1000" tabindex="0" role="button" aria-label="Focus Umbral: 1000" aria-pressed="false" data-node-kind="annotation" data-bpmn-kind="annotation" data-node-lane="lane-solicitante" data-node-lane-label="Solicitante">
           <title>Umbral: 1000</title>
           <rect x="460" y="64" width="120" height="40" class="c-mask"/><path d="M470,64H460V104H470" class="a-default" stroke-width="1.5"/>
           <text data-node-label="" class="t-primary" font-size="11" text-anchor="middle"><tspan x="520" y="87.85">Umbral: 1000</tspan></text>
         </g>
-        <g id="node-texto" data-node-id="texto" data-node-label="Ejemplo ficticio" tabindex="0" role="button" aria-label="Focus Ejemplo ficticio" aria-pressed="false" data-node-kind="text" data-bpmn-kind="text">
+        <g id="node-texto" data-node-id="texto" data-node-label="Ejemplo ficticio" tabindex="0" role="button" aria-label="Focus Ejemplo ficticio" aria-pressed="false" data-node-kind="text" data-bpmn-kind="text" data-node-lane="lane-compras" data-node-lane-label="Compras">
           <title>Ejemplo ficticio</title>
           <rect x="100" y="385" width="220" height="30" class="bpmn-hit"/>
           <text data-node-label="" class="t-primary" font-size="11" text-anchor="start"><tspan x="106" y="401.73">Ejemplo ficticio</tspan></text>
         </g>
-        <g id="node-otro" data-node-id="otro" data-node-label="Elemento no reconocido" tabindex="0" role="button" aria-label="Focus Elemento no reconocido" aria-pressed="false" data-node-kind="generic" data-bpmn-kind="generic">
+        <g id="node-otro" data-node-id="otro" data-node-label="Elemento no reconocido" tabindex="0" role="button" aria-label="Focus Elemento no reconocido" aria-pressed="false" data-node-kind="generic" data-bpmn-kind="generic" data-node-lane="lane-solicitante" data-node-lane-label="Solicitante">
           <title>Elemento no reconocido</title>
           <rect x="1040" y="130" width="100" height="60" rx="8" class="c-external" stroke-width="1.5"/>
           <text data-node-label="" class="t-primary" font-size="11" text-anchor="middle"><tspan x="1090" y="156.98">Elemento no</tspan><tspan x="1090" y="170.73">reconocido</tspan></text>
         </g>
         <!-- Boundary events -->
-        <g id="node-timer" data-node-id="timer" data-node-label="48 h" tabindex="0" role="button" aria-label="Focus 48 h" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event">
+        <g id="node-timer" data-node-id="timer" data-node-label="48 h" tabindex="0" role="button" aria-label="Focus 48 h" aria-pressed="false" data-node-kind="event" data-bpmn-kind="event" data-node-lane="lane-compras" data-node-lane-label="Compras">
           <title>48 h</title>
           <ellipse cx="680" cy="370" rx="19.25" ry="19.25" class="c-messagebus" stroke-width="1.5" stroke-dasharray="3,2"/><ellipse cx="680" cy="370" rx="14.93" ry="14.93" class="a-default" stroke-width="1.5" stroke-dasharray="3,2"/><g class="bpmn-glyph" data-tone="messagebus" transform="translate(680 370) scale(1.6865) translate(-12 -12)" stroke-width="0.8894"><circle cx="12" cy="12" r="4.75" /><path d="M12 9.25V12l1.75 1.25"/></g>
           <text data-node-label="" class="t-primary bpmn-halo" font-size="11" text-anchor="middle"><tspan x="680" y="404.73">48 h</tspan></text>
@@ -6815,35 +6842,35 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="diagram-guide-head">
           <span>
             <span class="diagram-guide-eyebrow">Diagram guide</span>
-            <strong class="diagram-guide-title" id="diagram-guide-title">Explore this system</strong>
+            <strong class="diagram-guide-title" id="diagram-guide-title">Explore this process</strong>
           </span>
           <button class="diagram-guide-close" id="diagram-guide-close" type="button" aria-label="Close diagram guide">&#215;</button>
         </div>
         <p class="diagram-guide-stats" id="diagram-guide-stats">Inspecting compiled semantics</p>
         <div class="diagram-guide-actions" id="diagram-guide-actions" role="group" aria-label="Diagram exploration actions">
-          <button class="diagram-guide-action" type="button" data-guide-action="find" aria-label="Find any node">
+          <button class="diagram-guide-action" type="button" data-guide-action="find" aria-label="Find a step">
             <span class="diagram-guide-index" aria-hidden="true">01</span>
-            <span class="diagram-guide-action-copy"><strong>Find any node</strong><small>Search labels, responsibilities, kinds, and stable IDs.</small></span>
+            <span class="diagram-guide-action-copy"><strong>Find a step</strong><small>Search by step name, element type or ID.</small></span>
             <kbd aria-hidden="true">/</kbd>
           </button>
-          <button class="diagram-guide-action" type="button" data-guide-action="route" aria-label="Trace a directed route">
+          <button class="diagram-guide-action" type="button" data-guide-action="route" aria-label="Trace a path between two steps">
             <span class="diagram-guide-index" aria-hidden="true">02</span>
-            <span class="diagram-guide-action-copy"><strong>Trace a route</strong><small>Ask how two semantic nodes connect in authored direction.</small></span>
+            <span class="diagram-guide-action-copy"><strong>Trace a path</strong><small>See how one step leads to another, following the arrows.</small></span>
             <kbd aria-hidden="true">R</kbd>
           </button>
-          <button class="diagram-guide-action" type="button" data-guide-action="map" aria-label="See the whole system">
+          <button class="diagram-guide-action" type="button" data-guide-action="map" aria-label="See the whole process">
             <span class="diagram-guide-index" aria-hidden="true">03</span>
-            <span class="diagram-guide-action-copy"><strong>See the whole system</strong><small>Open Semantic Radar with a live viewport and stable nodes.</small></span>
+            <span class="diagram-guide-action-copy"><strong>See the whole process</strong><small>Open the map to see where you are and jump to any step.</small></span>
             <kbd aria-hidden="true">M</kbd>
           </button>
-          <button class="diagram-guide-action" type="button" data-guide-action="lens" aria-label="Compare semantic kinds">
+          <button class="diagram-guide-action" type="button" data-guide-action="lens" aria-label="Filter by lane or element type">
             <span class="diagram-guide-index" aria-hidden="true">04</span>
-            <span class="diagram-guide-action-copy"><strong>Compare semantic kinds</strong><small>Count roles, reveal their traffic, and compare direct authored links.</small></span>
+            <span class="diagram-guide-action-copy"><strong>Filter by lane or element type</strong><small>Pick a lane or an element type to see its steps and the flows that touch them.</small></span>
             <kbd aria-hidden="true">L</kbd>
           </button>
           <button class="diagram-guide-action" type="button" data-guide-action="present" aria-label="Enter presentation stage">
             <span class="diagram-guide-index" aria-hidden="true">05</span>
-            <span class="diagram-guide-action-copy"><strong>Enter Presentation Stage</strong><small>Give the live diagram the viewport without changing export.</small></span>
+            <span class="diagram-guide-action-copy"><strong>Present</strong><small>Show only the diagram, full screen.</small></span>
             <kbd aria-hidden="true">F</kbd>
           </button>
         </div>
@@ -6851,30 +6878,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <span><kbd>E</kbd> Export</span><span><kbd>T</kbd> Theme</span><span><kbd>S</kbd> Style</span><span><kbd>0</kbd> Reset</span><span><kbd>+</kbd> Zoom in</span><span><kbd>-</kbd> Zoom out</span><span><kbd>Esc</kbd> Close</span>
         </div>
         <p class="diagram-guide-feedback" id="diagram-guide-feedback" aria-live="polite"></p>
-        <a class="diagram-guide-credit" href="https://github.com/tt-a1i/archify" target="_blank" rel="noopener noreferrer"><span>Find Archify useful? A star on GitHub helps</span><span class="diagram-guide-credit-link"><span class="diagram-guide-star" aria-hidden="true"></span>Star <span aria-hidden="true">&#8599;</span></span></a>
+        <a class="diagram-guide-credit" href="https://github.com/emmanuelbarturen/processy" target="_blank" rel="noopener noreferrer"><span>Made with Processy</span><span class="diagram-guide-credit-link"><span class="diagram-guide-star" aria-hidden="true"></span>Star on GitHub <span aria-hidden="true">&#8599;</span></span></a>
       </div>
       <div class="node-finder no-print" id="node-finder" hidden role="dialog" aria-modal="false" aria-labelledby="node-finder-title">
         <div class="node-finder-head">
-          <strong id="node-finder-title">Find a node</strong>
-          <button class="node-finder-close" id="node-finder-close" type="button" aria-label="Close node finder">&#215;</button>
+          <strong id="node-finder-title">Find a step</strong>
+          <button class="node-finder-close" id="node-finder-close" type="button" aria-label="Close step finder">&#215;</button>
         </div>
         <div class="node-finder-search">
           <span aria-hidden="true">&#8981;</span>
-          <input class="node-finder-input" id="node-finder-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search labels or IDs" aria-label="Search diagram nodes" aria-describedby="node-finder-status">
+          <input class="node-finder-input" id="node-finder-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search step names or IDs" aria-label="Search the steps of the process" aria-describedby="node-finder-status">
           <kbd aria-hidden="true">/</kbd>
         </div>
-        <div class="node-finder-results" id="node-finder-results" role="group" aria-label="Diagram nodes"></div>
-        <p class="node-finder-empty" id="node-finder-empty" hidden>No matching nodes</p>
+        <div class="node-finder-results" id="node-finder-results" role="group" aria-label="Steps"></div>
+        <p class="node-finder-empty" id="node-finder-empty" hidden>No matching steps</p>
         <p class="node-finder-status" id="node-finder-status" aria-live="polite"></p>
       </div>
       <div class="focus-chip relationship-lens no-print" id="focus-chip" hidden role="region" aria-labelledby="relationship-lens-title">
         <div class="relationship-lens-head">
-          <button class="relationship-lens-drag-handle" id="btn-focus-move" type="button" data-focus-drag-handle aria-label="Move semantic passport. Drag, use arrow keys, or press Home to reset." title="Move semantic passport. Drag, use arrow keys, or press Home to reset."></button>
+          <button class="relationship-lens-drag-handle" id="btn-focus-move" type="button" data-focus-drag-handle aria-label="Move step details. Drag, use arrow keys, or press Home to reset." title="Move step details. Drag, use arrow keys, or press Home to reset."></button>
           <div class="relationship-lens-copy">
-            <span class="relationship-lens-eyebrow">Semantic passport</span>
+            <span class="relationship-lens-eyebrow">Step details</span>
             <strong class="relationship-lens-title" id="relationship-lens-title"><span id="focus-label"></span></strong>
             <span class="semantic-passport-detail" id="focus-detail" hidden></span>
-            <div class="semantic-passport-meta" id="focus-passport-meta" aria-label="Node metadata">
+            <div class="semantic-passport-meta" id="focus-passport-meta" aria-label="Step type">
               <span id="focus-kind" data-passport="kind"></span>
               <span id="focus-context" data-passport="context" hidden></span>
               <span id="focus-tag" data-passport="tag" hidden></span>
@@ -6895,13 +6922,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </div>
             <span class="relationship-lens-summary" id="focus-summary" aria-live="polite"></span>
             <div class="semantic-passport-reach" id="focus-reach" hidden>
-              <span class="semantic-passport-reach-label">Authored reach</span>
-              <div class="semantic-passport-reach-actions" role="group" aria-label="Trace authored reachability">
-                <button id="btn-reach-upstream" type="button" aria-label="Trace upstream authored reachability" aria-pressed="false">
-                  <span>Upstream</span><strong id="focus-reach-upstream-count">0</strong>
+              <span class="semantic-passport-reach-label">Before and after</span>
+              <div class="semantic-passport-reach-actions" role="group" aria-label="Highlight what comes before or after this step">
+                <button id="btn-reach-upstream" type="button" aria-label="Highlight every step that leads here" aria-pressed="false">
+                  <span>Before</span><strong id="focus-reach-upstream-count">0</strong>
                 </button>
-                <button id="btn-reach-downstream" type="button" aria-label="Trace downstream authored reachability" aria-pressed="false">
-                  <span>Downstream</span><strong id="focus-reach-downstream-count">0</strong>
+                <button id="btn-reach-downstream" type="button" aria-label="Highlight every step that can follow" aria-pressed="false">
+                  <span>After</span><strong id="focus-reach-downstream-count">0</strong>
                 </button>
               </div>
               <small class="semantic-passport-reach-status" id="focus-reach-status" hidden aria-live="polite"></small>
@@ -6918,13 +6945,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </div>
           </div>
           <div class="relationship-lens-actions">
-            <button id="btn-focus-clear" type="button" aria-label="Close semantic passport" title="Close">&#215;</button>
-            <button id="btn-focus-copy" type="button" aria-label="Copy link to focused node">Copy link</button>
+            <button id="btn-focus-clear" type="button" aria-label="Close step details" title="Close">&#215;</button>
+            <button id="btn-focus-copy" type="button" aria-label="Copy link to this step">Copy link</button>
             <button id="btn-focus-explain" type="button" hidden aria-label="Show the explanation for this node">Explain</button>
-            <button id="btn-focus-relations" type="button" aria-label="Show connected relationships" aria-expanded="false" aria-controls="relationship-lens-list">Relations</button>
+            <button id="btn-focus-relations" type="button" aria-label="Show connected flows" aria-expanded="false" aria-controls="relationship-lens-list">Flows</button>
           </div>
         </div>
-        <div class="relationship-lens-list" id="relationship-lens-list" aria-label="Connected relationships"></div>
+        <div class="relationship-lens-list" id="relationship-lens-list" aria-label="Connected flows"></div>
         <div class="semantic-passport-explanation" id="focus-explanation" hidden>
           <span class="semantic-passport-explanation-eyebrow">Explanation</span>
           <strong class="semantic-passport-explanation-title" id="focus-explanation-title"></strong>
@@ -6945,7 +6972,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </span>
         </div>
         <div class="route-probe-path" id="route-probe-path" aria-label="Path">
-          <span class="route-probe-placeholder">Click two nodes on the diagram</span>
+          <span class="route-probe-placeholder">Click two steps on the diagram</span>
         </div>
         <div class="route-journey-controls" id="route-journey-controls" hidden role="group" aria-label="Route journey controls" data-playing="false">
           <button id="route-journey-prev" type="button" aria-label="Previous route position" title="Previous route position">&#8592;</button>
@@ -6961,39 +6988,40 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="semantic-lens no-print" id="semantic-lens" hidden role="dialog" aria-modal="false" aria-labelledby="semantic-lens-title">
         <div class="semantic-lens-head">
           <span>
-            <span class="semantic-lens-eyebrow">Semantic lens</span>
-            <strong class="semantic-lens-title" id="semantic-lens-title">Compare system roles</strong>
+            <span class="semantic-lens-eyebrow">Filter</span>
+            <strong class="semantic-lens-title" id="semantic-lens-title">Lanes and element types</strong>
           </span>
-          <button class="semantic-lens-close" id="semantic-lens-close" type="button" aria-label="Close semantic lens">&#215;</button>
+          <button class="semantic-lens-close" id="semantic-lens-close" type="button" aria-label="Close filter">&#215;</button>
         </div>
-        <p class="semantic-lens-instruction">Choose up to two semantic kinds. One reveals its real traffic; two compare only direct authored relationships.</p>
-        <div class="semantic-lens-kinds" id="semantic-lens-kinds" role="group" aria-label="Semantic kinds"></div>
-        <p class="semantic-lens-status" id="semantic-lens-status" aria-live="polite">Choose a kind to inspect its nodes and touching relationships.</p>
+        <p class="semantic-lens-instruction">Choose up to two. One shows its steps and every flow that touches them; two show only the flows between them.</p>
+        <div class="semantic-lens-kinds" id="semantic-lens-kinds" role="group" aria-label="Lanes and element types"></div>
+        <p class="semantic-lens-status" id="semantic-lens-status" aria-live="polite">Choose a lane or an element type to see its steps and flows.</p>
         <div class="semantic-lens-actions">
-          <button id="semantic-lens-copy" type="button" aria-label="Copy link to semantic lens" hidden>Copy link</button>
-          <button id="semantic-lens-clear" type="button" aria-label="Clear semantic lens">Clear</button>
+          <button id="semantic-lens-copy" type="button" aria-label="Copy link to this filter" hidden>Copy link</button>
+          <button id="semantic-lens-clear" type="button" aria-label="Clear filter">Clear</button>
         </div>
       </div>
       <div class="overview-map no-print" id="overview-map" hidden role="region" aria-labelledby="overview-map-title">
         <div class="overview-map-head">
           <span class="overview-map-live" aria-hidden="true"></span>
           <span class="overview-map-copy">
-            <strong id="overview-map-title">Semantic radar</strong>
+            <strong id="overview-map-title">Process map</strong>
             <small id="overview-map-status" aria-live="polite">Building overview</small>
           </span>
-          <button class="overview-map-expand" id="overview-map-expand" type="button" aria-label="Open full semantic radar">Open radar</button>
-          <button class="overview-map-close" id="overview-map-close" type="button" aria-label="Close semantic radar">&#215;</button>
+          <button class="overview-map-expand" id="overview-map-expand" type="button" aria-label="Open the full process map">Open map</button>
+          <button class="overview-map-close" id="overview-map-close" type="button" aria-label="Close process map">&#215;</button>
         </div>
-        <div class="overview-map-surface" id="overview-map-surface" tabindex="0" role="group" aria-label="Diagram overview. Click a node to focus it, or use arrow keys to pan."></div>
-        <div class="overview-map-hint" aria-hidden="true"><span>Click node</span><span>Drag to pan</span></div>
+        <div class="overview-map-surface" id="overview-map-surface" tabindex="0" role="group" aria-label="Process overview. Click a step to go to it, or use arrow keys to pan."></div>
+        <div class="overview-map-hint" aria-hidden="true"><span>Click a step</span><span>Drag to pan</span></div>
       </div>
-      <p class="overview-map-feedback no-print" id="overview-map-feedback" role="status" aria-live="polite" hidden>Semantic radar needs more MAP space.</p>
+      <p class="overview-map-feedback no-print" id="overview-map-feedback" role="status" aria-live="polite" hidden>The process map needs more room.</p>
       <button class="rail-reveal no-print" id="rail-reveal" type="button" hidden aria-controls="reader-rail" aria-expanded="false"><span class="rail-reveal-icon" aria-hidden="true"></span><span>Notes &amp; index</span></button>
+      <p class="diagram-touch-hint no-print" id="diagram-touch-hint" hidden>Pinch to zoom, drag to move</p>
       <div class="diagram-nav no-print" role="toolbar" aria-label="Diagram view controls">
-        <button id="btn-route-probe" type="button" aria-label="Trace a directed route" aria-pressed="false" aria-controls="route-probe" title="Trace route (R)">ROUTE</button>
-        <button id="btn-overview-map" type="button" aria-label="Open semantic radar" aria-expanded="false" aria-controls="overview-map" title="Semantic radar (M)">MAP</button>
-        <button id="btn-semantic-lens" type="button" aria-label="Open semantic lens" aria-haspopup="dialog" aria-expanded="false" aria-pressed="false" aria-controls="semantic-lens" title="Semantic lens (L)">LENS</button>
-        <button id="btn-node-finder" type="button" aria-label="Find a node" aria-haspopup="dialog" aria-expanded="false" aria-controls="node-finder" title="Find a node (/)" data-node-finder-trigger><span class="diagram-nav-icon find" aria-hidden="true"></span></button>
+        <button id="btn-route-probe" type="button" aria-label="Trace a path between two steps" aria-pressed="false" aria-controls="route-probe" title="Trace a path (R)">PATH</button>
+        <button id="btn-overview-map" type="button" aria-label="Open the process map" aria-expanded="false" aria-controls="overview-map" title="Process map (M)">MAP</button>
+        <button id="btn-semantic-lens" type="button" aria-label="Filter by lane or element type" aria-haspopup="dialog" aria-expanded="false" aria-pressed="false" aria-controls="semantic-lens" title="Filter (L)">FILTER</button>
+        <button id="btn-node-finder" type="button" aria-label="Find a step" aria-haspopup="dialog" aria-expanded="false" aria-controls="node-finder" title="Find a step (/)" data-node-finder-trigger><span class="diagram-nav-icon find" aria-hidden="true"></span></button>
         <button id="btn-diagram-guide" type="button" aria-label="Open diagram guide" aria-haspopup="dialog" aria-expanded="false" aria-controls="diagram-guide" title="Diagram guide (?)"><span class="diagram-nav-icon guide" aria-hidden="true"></span></button>
         <button data-view="out" type="button" aria-label="Zoom out" title="Zoom out (-)"><span class="diagram-nav-icon minus" aria-hidden="true"></span></button>
         <button data-view="reset" type="button" aria-label="Reset diagram view" title="Reset view (0)"><span class="diagram-nav-detail" data-view-detail hidden>READ</span><span class="diagram-nav-percent" data-view-percent>100%</span></button>
@@ -13267,6 +13295,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       var originalFlowAlignment = container.style.getPropertyValue('align-items');
       var originalFlowAlignmentPriority = container.style.getPropertyPriority('align-items');
       var compactPageFlow = false;
+      var touchHint = document.getElementById('diagram-touch-hint');
+      var fitScale = 1;
 
       var viewBox = svg.viewBox && svg.viewBox.baseVal;
 
@@ -13276,7 +13306,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (state.scale < 1) {
           var visibleWidth = Math.min(width, container.clientWidth);
           var availableX = visibleWidth - width * state.scale;
-          state.x = availableX >= 0 ? container.scrollLeft + availableX / 2
+          // A fitted process fills its frame: without taking off the padding it starts after, its end is cut.
+          var inset = fitsPhone() ? sidePadding().left : 0;
+          state.x = availableX >= 0 ? container.scrollLeft + availableX / 2 - inset
             : Math.max(container.scrollLeft + availableX, Math.min(container.scrollLeft, state.x));
           // Long sequences keep their first rows in view instead of centering
           // inside a layout box that can be several screens tall.
@@ -13306,6 +13338,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function nativeWideScroll() {
         return window.innerWidth <= 720 && container.hasAttribute('data-wide-diagram') &&
           document.documentElement.getAttribute('data-embed') !== 'true';
+      }
+      function sidePadding() {
+        var style = getComputedStyle(container);
+        return { left: parseFloat(style.paddingLeft) || 0, right: parseFloat(style.paddingRight) || 0 };
+      }
+      function fitsPhone() {
+        return nativeWideScroll() && svg.hasAttribute('data-bpmn-ui');
+      }
+      // A process on a phone opens whole, fitted to the screen's width, to be pinched or zoomed into from there.
+      // Other diagrams keep opening at reading size with their sideways scroll.
+      function fitToWidth() {
+        var pad = sidePadding();
+        var fit = fitsPhone()
+          ? (container.clientWidth - pad.left - pad.right) / (svg.clientWidth || 1) : 1;
+        fitScale = Math.max(minimumZoom, Math.min(1, fit));
+        state = { scale: fitScale, x: 0, y: 0, mode: 'overview' };
+        if (touchHint) touchHint.hidden = fitScale === 1 || !window.matchMedia || !window.matchMedia('(pointer: coarse)').matches;
+      }
+      // Still as fitToWidth left it: the reader has not zoomed, moved or opened anything.
+      function untouchedFit() {
+        return state.mode === 'overview' && state.scale === fitScale;
       }
       function logicalViewport() {
         var metrics = contentMetrics();
@@ -13447,6 +13500,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         sample();
       }
       function apply() {
+        if (touchHint && !untouchedFit()) touchHint.hidden = true;
         clamp();
         svg.style.transform = 'translate(' + state.x + 'px,' + state.y + 'px) scale(' + state.scale + ')';
         svg.setAttribute('data-view-scale', String(state.scale));
@@ -13837,7 +13891,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         resizeFrame = requestAnimationFrame(function () {
           resizeFrame = 0;
           if (state.mode === 'semantic') syncSemantic();
-          else apply();
+          else {
+            // A phone turned on its side, or a window made narrow: fit again unless the reader has taken over.
+            if (untouchedFit()) fitToWidth();
+            apply();
+          }
         });
       });
       // Reader width and Chrome reserve can change without a window resize.
@@ -13855,6 +13913,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       var printMedia = window.matchMedia && window.matchMedia('print');
       if (printMedia && printMedia.addEventListener) printMedia.addEventListener('change', function () { syncPageFlow(sampleRenderedState()); });
       window.addEventListener('hashchange', function () { requestAnimationFrame(syncSemantic); });
+      if (touchHint) window.addEventListener('pointerdown', function () { touchHint.hidden = true; }, { capture: true, passive: true });
+      fitToWidth();
       apply();
       pinControls();
       requestAnimationFrame(syncSemantic);
@@ -16079,16 +16139,31 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         });
         return byId;
       }
+      // A node belongs to its kind and, on a process, to its lane. A lane's id carries a prefix, so the two never collide.
+      function isLane(group) { return group.indexOf('lane:') === 0; }
+      function groupsOf(node) {
+        var groups = [node.getAttribute('data-node-kind') || 'neutral'];
+        var lane = node.getAttribute('data-node-lane');
+        if (lane) groups.push('lane:' + lane);
+        return groups;
+      }
+      function groupLabel(group, node) {
+        return isLane(group) ? (node && node.getAttribute('data-node-lane-label')) || group.slice(5) : viewerKindLabel(group);
+      }
       function collectKinds() {
         var kinds = {};
         var byId = nodesById();
         Object.keys(byId).forEach(function (id) {
           var node = byId[id];
-          var value = node.getAttribute('data-node-kind') || 'neutral';
-          var kind = kinds[value] || (kinds[value] = { id: value, label: viewerKindLabel(value), nodes: [] });
-          kind.nodes.push(node);
+          groupsOf(node).forEach(function (value) {
+            var kind = kinds[value] || (kinds[value] = { id: value, label: groupLabel(value, node), lane: isLane(value), nodes: [] });
+            kind.nodes.push(node);
+          });
         });
+        // Lanes come first, in the order their steps are drawn; kinds follow, the most used first.
         return Object.keys(kinds).map(function (key) { return kinds[key]; }).sort(function (a, b) {
+          if (a.lane !== b.lane) return a.lane ? -1 : 1;
+          if (a.lane) return 0;
           return b.nodes.length - a.nodes.length || a.label.localeCompare(b.label);
         });
       }
@@ -16342,7 +16417,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       function renderKinds() {
         kindsRoot.textContent = '';
-        collectKinds().forEach(function (kind) {
+        var kinds = collectKinds();
+        var titled = kinds.length && kinds[0].lane;
+        kinds.forEach(function (kind, index) {
+          if (titled && (index === 0 || kind.lane !== kinds[index - 1].lane)) {
+            var title = document.createElement('span');
+            title.className = 'semantic-lens-group';
+            title.textContent = viewerText(kind.lane ? 'viewer.lens.lanes' : 'viewer.lens.types');
+            kindsRoot.appendChild(title);
+          }
           var button = document.createElement('button');
           button.type = 'button';
           button.className = 'semantic-lens-kind';
@@ -16390,7 +16473,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         var containerRect = container.getBoundingClientRect();
         if (!panelRect.width || !panelRect.height) return 'right';
         var selectedRects = Object.keys(byId).filter(function (id) {
-          return selectedKinds.indexOf(byId[id].getAttribute('data-node-kind') || 'neutral') >= 0;
+          return groupsOf(byId[id]).some(function (group) { return selectedKinds.indexOf(group) >= 0; });
         }).map(function (id) { return byId[id].getBoundingClientRect(); });
         var top = panelRect.top;
         var width = panelRect.width;
@@ -16417,8 +16500,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         options = options || {};
         cleanSvgState();
         var byId = nodesById();
-        var nodeKind = Object.create(null);
-        Object.keys(byId).forEach(function (id) { nodeKind[id] = byId[id].getAttribute('data-node-kind') || 'neutral'; });
+        function inGroup(id, group) { return Boolean(byId[id]) && groupsOf(byId[id]).indexOf(group) >= 0; }
         if (!selectedKinds.length) {
           status.textContent = viewerText('viewer.lens.choose');
           updateTrigger();
@@ -16428,10 +16510,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           return false;
         }
 
-        var chosen = {};
-        selectedKinds.forEach(function (kind) { chosen[kind] = true; });
         Object.keys(byId).forEach(function (id) {
-          if (!chosen[nodeKind[id]]) return;
+          if (!selectedKinds.some(function (group) { return inGroup(id, group); })) return;
           byId[id].setAttribute('data-lens-match', '');
           byId[id].setAttribute('data-lens-selected', '');
         });
@@ -16442,23 +16522,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         var crossKind = selectedKinds.length === 2;
         var matchedFlow = [];
         edgeGroups().forEach(function (edge) {
-          var fromKind = nodeKind[edge.from];
-          var toKind = nodeKind[edge.to];
+          var fromFirst = inGroup(edge.from, selectedKinds[0]);
+          var toFirst = inGroup(edge.to, selectedKinds[0]);
+          var isForward = crossKind && fromFirst && inGroup(edge.to, selectedKinds[1]);
           var match = false;
           if (crossKind) {
-            if (fromKind === selectedKinds[0] && toKind === selectedKinds[1]) { match = true; forward += 1; }
-            if (fromKind === selectedKinds[1] && toKind === selectedKinds[0]) { match = true; reverse += 1; }
-          } else if (fromKind === selectedKinds[0] || toKind === selectedKinds[0]) {
+            if (isForward) { match = true; forward += 1; }
+            if (inGroup(edge.from, selectedKinds[1]) && toFirst) { match = true; reverse += 1; }
+          } else if (fromFirst || toFirst) {
             match = true;
             touching += 1;
           }
           if (!match) return;
           var direction = 'within';
           if (crossKind) {
-            direction = fromKind === selectedKinds[0] ? 'forward' : 'reverse';
+            direction = isForward ? 'forward' : 'reverse';
           } else {
-            direction = fromKind === selectedKinds[0] && toKind !== selectedKinds[0] ? 'out'
-              : (toKind === selectedKinds[0] && fromKind !== selectedKinds[0] ? 'in' : 'within');
+            direction = fromFirst && !toFirst ? 'out' : (toFirst && !fromFirst ? 'in' : 'within');
           }
           matchedFlow.push({ edge: edge, direction: direction });
           edge.members.forEach(function (member) { member.setAttribute('data-lens-match', ''); });
@@ -16466,7 +16546,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             [edge.from, edge.to].forEach(function (id) {
               if (!byId[id]) return;
               byId[id].setAttribute('data-lens-match', '');
-              if (!chosen[nodeKind[id]]) byId[id].setAttribute('data-lens-peer', '');
+              if (!inGroup(id, selectedKinds[0])) byId[id].setAttribute('data-lens-peer', '');
             });
           }
         });
@@ -16475,16 +16555,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         renderFlowOverlay(matchedFlow);
         if (crossKind) {
           var total = forward + reverse;
+          var labels = selectedKinds.map(function (group) {
+            return collectKinds().filter(function (kind) { return kind.id === group; })[0].label;
+          });
           status.textContent = viewerCount('viewer.lens.compare', total, {
-            first: viewerKindLabel(selectedKinds[0]),
-            second: viewerKindLabel(selectedKinds[1]),
+            first: labels[0],
+            second: labels[1],
             forward: forward,
             reverse: reverse
           });
         } else {
-          var nodeCount = collectKinds().filter(function (kind) { return kind.id === selectedKinds[0]; })[0].nodes.length;
+          var only = collectKinds().filter(function (kind) { return kind.id === selectedKinds[0]; })[0];
           status.textContent = viewerText('viewer.lens.single', {
-            nodes: viewerCount('viewer.lens.node', nodeCount, { label: viewerKindLabel(selectedKinds[0]) }),
+            nodes: viewerCount('viewer.lens.node', only.nodes.length, { label: only.label }),
             relationships: viewerCount('viewer.lens.relationship', touching)
           });
         }
