@@ -491,5 +491,16 @@
   "viewer.feedback.star": "Star を付ける",
   "viewer.feedback.starLabel": "GitHub で Archify にスターを付ける",
   "viewer.feedback.starTitle": "GitHub で Archify を応援",
-  "viewer.feedback.starBody": "ひとつひとつのスターが、オープンソース開発を続ける励みになります。"
+  "viewer.feedback.starBody": "ひとつひとつのスターが、オープンソース開発を続ける励みになります。",
+  "viewer.kind.task": "タスク",
+  "viewer.kind.event": "イベント",
+  "viewer.kind.gateway": "ゲートウェイ",
+  "viewer.kind.subprocess": "サブプロセス",
+  "viewer.kind.dataobject": "データオブジェクト",
+  "viewer.kind.datastore": "データストア",
+  "viewer.kind.annotation": "注釈",
+  "viewer.kind.group": "グループ",
+  "viewer.lens.lanes": "レーン",
+  "viewer.lens.types": "要素の種類",
+  "viewer.touch.hint": "ピンチで拡大、ドラッグで移動"
 }

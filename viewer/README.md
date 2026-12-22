@@ -367,6 +367,11 @@ existing classic-script scope. Legend decoration, listeners, `renderKinds()` and
 `kinds`. Required inputs are the document root, diagram container/direct SVG,
 Lens controls and shared translation helpers; Legend Bridge is optional.
 
+A node belongs to its `data-node-kind` and, when it carries `data-node-lane`
+(BPMN), to that lane, whose id is `lane:<id>` and whose label is
+`data-node-lane-label`. Lanes are listed first under their own heading; a
+selection may mix a lane and a kind, and `kinds()` and `#lens=` carry both.
+
 - Selection, legend preview and panel visibility are separate states. Lens owns
   selected kinds, legend entry/input references, active preview, opener, runtime
   decoration, flow overlay and page-lifetime listeners/callbacks. `active()`
@@ -695,7 +700,11 @@ horizontal scroll viewport; diagrams taller than the viewport stay top-aligned.
 Manual zoom adjusts page scrolling for those long diagrams to preserve the
 visible reading region, or reveal the whole diagram when it fits onscreen.
 Map detail and no camera dragging apply; wide mobile layouts retain
-their contained horizontal scroll. Reset restores 100% overview. Semantic reveal
+their contained horizontal scroll. A BPMN process is the exception when it
+opens: at widths up to 720px it starts fitted to the frame's width (never below
+25%), so the whole process shows, with `#diagram-touch-hint` on touch screens
+until the first touch or zoom. While the reader has not zoomed, moved or opened
+anything, a resize fits it again. Reset restores 100% overview. Semantic reveal
 and Radar centering retain their existing minimum of 100%. Canonical exports
 retain the original geometry regardless of the manual zoom.
 

@@ -545,5 +545,16 @@
   "viewer.passport.back": "返回上一級",
   "viewer.passport.back.aria": "返回父級圖",
   "viewer.nav.back": "返回",
-  "viewer.nav.back.title": "返回父級圖"
+  "viewer.nav.back.title": "返回父級圖",
+  "viewer.kind.task": "任務",
+  "viewer.kind.event": "事件",
+  "viewer.kind.gateway": "閘道",
+  "viewer.kind.subprocess": "子流程",
+  "viewer.kind.dataobject": "資料物件",
+  "viewer.kind.datastore": "資料儲存",
+  "viewer.kind.annotation": "註解",
+  "viewer.kind.group": "群組",
+  "viewer.lens.lanes": "泳道",
+  "viewer.lens.types": "元素類型",
+  "viewer.touch.hint": "雙指縮放，拖曳移動"
 }

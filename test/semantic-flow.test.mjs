@@ -46,9 +46,9 @@ test('all typed renderers inherit one selection-triggered Semantic Flow signal',
 test('Semantic Flow clones only exact matched authored geometry and preserves direction', () => {
   const html = render('architecture', CASES.architecture);
   assert.match(html, /var matchedFlow = \[\]/);
-  assert.match(html, /direction = fromKind === selectedKinds\[0\] \? 'forward' : 'reverse'/);
-  assert.match(html, /fromKind === selectedKinds\[0\] && toKind !== selectedKinds\[0\] \? 'out'/);
-  assert.match(html, /toKind === selectedKinds\[0\] && fromKind !== selectedKinds\[0\] \? 'in'/);
+  assert.match(html, /direction = isForward \? 'forward' : 'reverse'/);
+  assert.match(html, /fromFirst && !toFirst \? 'out'/);
+  assert.match(html, /toFirst && !fromFirst \? 'in'/);
   assert.match(html, /matchedFlow\.push\(\{ edge: edge, direction: direction \}\)/);
   assert.match(html, /clone\.removeAttribute\('marker-end'\)/);
   assert.match(html, /clone\.removeAttribute\('data-edge-key'\)/);

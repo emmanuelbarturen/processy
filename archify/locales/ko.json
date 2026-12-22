@@ -545,5 +545,16 @@
   "viewer.passport.back": "상위 다이어그램으로 돌아가기",
   "viewer.passport.back.aria": "상위 다이어그램으로 돌아가기",
   "viewer.nav.back": "뒤로",
-  "viewer.nav.back.title": "상위 다이어그램으로 돌아가기"
+  "viewer.nav.back.title": "상위 다이어그램으로 돌아가기",
+  "viewer.kind.task": "태스크",
+  "viewer.kind.event": "이벤트",
+  "viewer.kind.gateway": "게이트웨이",
+  "viewer.kind.subprocess": "하위 프로세스",
+  "viewer.kind.dataobject": "데이터 객체",
+  "viewer.kind.datastore": "데이터 저장소",
+  "viewer.kind.annotation": "주석",
+  "viewer.kind.group": "그룹",
+  "viewer.lens.lanes": "레인",
+  "viewer.lens.types": "요소 유형",
+  "viewer.touch.hint": "두 손가락으로 확대, 드래그로 이동"
 }

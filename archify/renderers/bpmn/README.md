@@ -170,6 +170,23 @@ The renderer prints `bpmn warning: ...` lines on stderr. `label-truncated`
 means a label did not fit its box and was shortened; the full text stays in the
 element detail.
 
+## The process page
+
+The page the renderer writes is the shared Viewer with a process in it:
+
+- It speaks of steps, flows and lanes. `bpmn-vocabulary.mjs` replaces the
+  shared Viewer wording (systems, nodes, traffic) in English and Spanish; other
+  languages keep the shared catalog, and `meta.translations` still wins.
+- The filter (`L`) picks lanes as well as element types. One lane shows its
+  steps and the flows that touch them; two lanes show the hand-offs between
+  them. A step's lane is the one drawn around its centre, so imported
+  diagrams get it too.
+- On a phone the process opens whole, fitted to the screen's width, with a
+  hint to pinch or zoom in.
+- The guide (`?`) credits Processy and links to its repository.
+- Export gives images (PNG, JPEG, WebP, SVG) and a short WebM video. There is
+  no `.bpmn` export.
+
 ## Process frame
 
 A process frame is a minimal, interactive render of a `bpmn` diagram for a host

@@ -545,5 +545,16 @@
   "viewer.passport.back": "العودة إلى المخطط الأصل",
   "viewer.passport.back.aria": "العودة إلى المخطط الأصل",
   "viewer.nav.back": "رجوع",
-  "viewer.nav.back.title": "العودة إلى المخطط الأصل"
+  "viewer.nav.back.title": "العودة إلى المخطط الأصل",
+  "viewer.kind.task": "مهمة",
+  "viewer.kind.event": "حدث",
+  "viewer.kind.gateway": "بوابة",
+  "viewer.kind.subprocess": "عملية فرعية",
+  "viewer.kind.dataobject": "كائن بيانات",
+  "viewer.kind.datastore": "مخزن بيانات",
+  "viewer.kind.annotation": "تعليق توضيحي",
+  "viewer.kind.group": "مجموعة",
+  "viewer.lens.lanes": "المسارات",
+  "viewer.lens.types": "أنواع العناصر",
+  "viewer.touch.hint": "قرّب بإصبعين، واسحب للتحريك"
 }

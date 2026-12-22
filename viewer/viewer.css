@@ -934,6 +934,25 @@ html[data-preset="editorial"] .header-row::after {
   position: relative;
 }
 
+/* Shown by the camera when a process opens fitted to a phone's width; gone at the first touch. */
+.diagram-touch-hint {
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  z-index: 2;
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--toolbar-border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--toolbar-text);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.diagram-touch-hint[hidden] { display: none; }
+
 html[data-preset="signal-flow"] .diagram-container {
   position: relative;
   overflow: hidden;
@@ -1625,6 +1644,14 @@ html[data-preset="blueprint"] .semantic-lens { border-radius: 0.28rem; }
   padding: 0 0.5rem 0.5rem;
   overflow-y: auto;
   scrollbar-width: thin;
+}
+.semantic-lens-group {
+  grid-column: 1 / -1;
+  padding: 0.2rem 0.1rem 0;
+  color: var(--text-faint);
+  font-size: 0.55rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .semantic-lens-kind {
   --lens-color: var(--external-stroke);

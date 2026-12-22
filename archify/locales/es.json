@@ -545,5 +545,16 @@
   "viewer.passport.back": "Volver al diagrama principal",
   "viewer.passport.back.aria": "Volver al diagrama principal",
   "viewer.nav.back": "Volver",
-  "viewer.nav.back.title": "Volver al diagrama principal"
+  "viewer.nav.back.title": "Volver al diagrama principal",
+  "viewer.kind.task": "Tarea",
+  "viewer.kind.event": "Evento",
+  "viewer.kind.gateway": "Compuerta",
+  "viewer.kind.subprocess": "Subproceso",
+  "viewer.kind.dataobject": "Objeto de datos",
+  "viewer.kind.datastore": "Almacén de datos",
+  "viewer.kind.annotation": "Anotación",
+  "viewer.kind.group": "Grupo",
+  "viewer.lens.lanes": "Carriles",
+  "viewer.lens.types": "Tipos de elemento",
+  "viewer.touch.hint": "Pellizca para acercar, arrastra para mover"
 }

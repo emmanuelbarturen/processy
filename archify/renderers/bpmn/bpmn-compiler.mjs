@@ -123,12 +123,14 @@ function flowSteps(edges) {
   return steps;
 }
 
-function renderNode(node, locale, warnings, motion) {
+function renderNode(node, locale, warnings, motion, lane) {
   const label = node.label?.trim() ? node.label : kindName(node);
   const drilldowns = resolveNodeDrilldowns(node);
   const passport = { kind: node.kind, drilldowns };
   const mark = drilldowns.length ? `\n          ${renderDrilldownMark(node)}` : '';
-  return wrapSingleChildAnchor(`        <g ${focusNodeAttrs(node.id, label, passport, locale)} data-bpmn-kind="${esc(node.kind)}">
+  // The Viewer filters by lane: a step names the one it sits in. A lane with no name is not offered.
+  const inLane = lane?.label?.trim() ? ` data-node-lane="${esc(lane.id)}" data-node-lane-label="${esc(lane.label.trim())}"` : '';
+  return wrapSingleChildAnchor(`        <g ${focusNodeAttrs(node.id, label, passport, locale)} data-bpmn-kind="${esc(node.kind)}"${inLane}>
           ${focusNodeTitle(label, passport)}
           ${motion.steps.has(node.id) ? `<g${animateAttr(motion.meta, 'node', motion.steps.get(node.id))}>${shapeFor(node)}</g>` : shapeFor(node)}
           ${renderLabel(node, warnings)}${mark}
@@ -311,6 +313,12 @@ export function compileBpmn({ diagram, marginX = MARGIN, marginTop = MARGIN }) {
   const isGroup = (n) => n.kind === 'group';
   const isBoundary = (n) => n.attachedTo !== undefined;
   const layer = (name, body) => `        <!-- ${name} -->\n${body}`;
+  // An imported step carries no lane of its own, so the lane is the one drawn around its centre.
+  const laneOf = (n) => {
+    const [cx, cy] = centre(n);
+    return lanes.find((l) => cx >= l.x && cx <= l.x + l.width && cy >= l.y && cy <= l.y + l.height);
+  };
+  const drawNode = (n) => renderNode(n, locale, warnings, motion, laneOf(n));
   const poolStyle = (pool) => {
     const own = lanes.filter((l) => l.pool === pool.id);
     const band = own.length ? Math.min(...own.map((l) => l.x - pool.x)) : 0;
@@ -344,10 +352,10 @@ ${renderDefinitions()}
 ${layer('Pools', pools.map((p) => renderContainer(p, 'pool', poolStyle(p))).join('\n'))}
 ${layer('Lanes', lanes.map((l) => renderContainer(l, 'lane')).join('\n'))}
 ${layer('Milestones', milestones.map(renderMilestone).join('\n'))}
-${layer('Groups', nodes.filter(isGroup).map((n) => renderNode(n, locale, warnings, motion)).join('\n'))}
+${layer('Groups', nodes.filter(isGroup).map(drawNode).join('\n'))}
 ${layer('Edges', routed.map(renderEdge).join('\n'))}
-${layer('Nodes', nodes.filter((n) => !isGroup(n) && !isBoundary(n)).map((n) => renderNode(n, locale, warnings, motion)).join('\n'))}
-${layer('Boundary events', nodes.filter(isBoundary).map((n) => renderNode(n, locale, warnings, motion)).join('\n'))}
+${layer('Nodes', nodes.filter((n) => !isGroup(n) && !isBoundary(n)).map(drawNode).join('\n'))}
+${layer('Boundary events', nodes.filter(isBoundary).map(drawNode).join('\n'))}
 ${layer('Edge labels', routed.map(({ edge, points }) => edgeLabel(edge, points)).filter(Boolean).join('\n'))}
       </svg>`;
 
