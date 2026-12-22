@@ -19076,7 +19076,9 @@ function route(diagram, placed, warnings) {
         if (into) points.push(...into.slice(1));
         else points.push([xm, borderB]);
         const [p, q] = [points[0], points[1]];
-        yield { points, label: [p[0] + 8 + labelWidth(e) / 2, p[1] + (q[1] > p[1] ? 12 : -12)] };
+        const named = a && down && !boundary(a) && (a.kind === "event" || a.kind === "gateway");
+        const at2 = named ? [q[0], q[1] - (points.length > 2 ? 7 : 12)] : [p[0], p[1] + (q[1] > p[1] ? 12 : -12)];
+        yield { points, label: [at2[0] + 8 + labelWidth(e) / 2, at2[1]] };
       }
     }
   }
