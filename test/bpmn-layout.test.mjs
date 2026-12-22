@@ -237,3 +237,22 @@ test('bpmn auto: a boundary event must be an intermediate event on a task, with 
   assert.throws(bad((d) => { event(d).lane = 'ag'; }), /names a lane or pool other than that of "a"/);
   assert.throws(bad((d) => { d.edges.push({ id: 'in', from: 'd', to: 't', kind: 'sequence' }); }), /only has flows going out/);
 });
+
+test('bpmn auto: the label of a message leaving an event downwards stays off the label under that event', () => {
+  const event = (id, where = {}) => ({ id, kind: 'event', position: 'end', trigger: 'message', label: `Pedido ${id} enviado`, ...where });
+  const named = (from, to) => ({ ...flow(from, to, 'message'), label: `PRO-X:${from}` });
+  const pools = [{ id: 'a', label: 'a' }, { id: 'b', label: 'b' }];
+  const cases = {
+    'straight to a closed participant': doc({ pools, nodes: [task('a1', { pool: 'a' }), event('fin', { pool: 'a' })], edges: [flow('a1', 'fin'), named('fin', 'b')] }),
+    'two events in one column': doc({ pools, nodes: [task('a1', { pool: 'a' }), event('fin1', { pool: 'a' }), event('fin2', { pool: 'a' })], edges: [flow('a1', 'fin1'), flow('a1', 'fin2'), named('fin1', 'b'), named('fin2', 'b')] }),
+    'into a shape of another participant': doc({ pools, nodes: [task('a1', { pool: 'a' }), event('fin', { pool: 'a' }), task('b1', { pool: 'b' })], edges: [flow('a1', 'fin'), named('fin', 'b1')] }),
+  };
+  for (const [name, source] of Object.entries(cases)) {
+    const out = laidOut(source);
+    const boxes = out.edges.filter((e) => e.label).map((e) => { const w = e.label.length * 6.2; return { id: e.id, x: e.labelAt[0] - w / 2, y: e.labelAt[1] - 6, width: w, height: 12 }; });
+    // Where the compiler writes the name of an event: a 90x40 area, 4px under the shape.
+    const under = out.nodes.filter((n) => n.kind === 'event').map((n) => ({ id: n.id, x: cx(n) - 45, y: n.y + n.height + 4, width: 90, height: 40 }));
+    for (const box of boxes) for (const area of under) assert.ok(!overlap(box, area), `${name}: label of ${box.id} sits on the label of ${area.id}`);
+    for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) assert.ok(!overlap(a, b), `${name}: labels of ${a.id} and ${b.id} overlap`);
+  }
+});

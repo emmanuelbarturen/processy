@@ -396,7 +396,11 @@ function route(diagram, placed, warnings) {
         if (into && xB !== xm) points.push([xm, yB], [xB, yB]);
         if (into) points.push(...into.slice(1)); else points.push([xm, borderB]);
         const [p, q] = [points[0], points[1]];
-        yield { points, label: [p[0] + 8 + labelWidth(e) / 2, p[1] + (q[1] > p[1] ? 12 : -12)] };
+        // An event or a gateway is named under its shape, where a flow going down starts: there the
+        // label waits for the first turn of the flow, or for its far end when it runs straight.
+        const named = a && down && !boundary(a) && (a.kind === 'event' || a.kind === 'gateway');
+        const at = named ? [q[0], q[1] - (points.length > 2 ? 7 : 12)] : [p[0], p[1] + (q[1] > p[1] ? 12 : -12)];
+        yield { points, label: [at[0] + 8 + labelWidth(e) / 2, at[1]] };
       }
     }
   }
