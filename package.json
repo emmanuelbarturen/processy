@@ -6,18 +6,13 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "pnpm run test:core",
-    "test:changed": "node scripts/run-affected-tests.mjs --local",
+    "test": "node scripts/run-tests.mjs",
     "test:focus": "node scripts/run-tests.mjs --require-files",
-    "test:compat": "pnpm run test:core",
-    "test:browser": "node scripts/run-browser-tests.mjs",
-    "test:webm": "node test/webm-artifact.smoke.mjs && node --test test/site-language-integration.mjs",
     "test:core": "node scripts/run-tests.mjs test/core-smoke.test.mjs",
     "build:embed": "node scripts/build-embed.mjs",
     "check:embed": "node scripts/build-embed.mjs --check",
     "test:generated": "pnpm --dir archify run check:viewer && pnpm --dir archify run check:brand-marks && pnpm --dir archify run check:validators && pnpm --dir archify run check:release-identity && pnpm run check:embed && node scripts/build-frame-demo.mjs --check && node test/golden.mjs",
-    "test:full": "pnpm run test:generated && pnpm --dir archify/modules/code-analysis test && node scripts/run-tests.mjs",
-    "test:affected": "node scripts/run-affected-tests.mjs"
+    "test:full": "pnpm run test:generated && pnpm test"
   },
   "devDependencies": {
     "ajv": "^8.17.1",

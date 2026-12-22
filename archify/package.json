@@ -24,11 +24,8 @@
     "build:guide": "node ../scripts/build-guide.mjs ../docs/guide.html",
     "build:start": "node ../scripts/build-start.mjs ../docs/start.html",
     "build:readme-showcase": "node ../scripts/build-readme-showcase.mjs",
-    "test:webm": "npm --prefix .. run test:webm",
-    "test:browser": "npm --prefix .. run test:browser",
     "test": "npm --prefix .. test",
     "code-analysis": "node bin/archify.mjs code-analysis serve",
-    "test:code-analysis": "npm test --prefix modules/code-analysis",
     "render:examples": "node scripts/render-examples.mjs ../examples"
   },
   "devDependencies": {

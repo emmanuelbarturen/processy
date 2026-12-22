@@ -8,9 +8,9 @@ Before requesting final review, follow the scoped [PR improvement check](CONTRIB
 
 ## Test selection
 
-In the edit loop, use `pnpm run test:changed` for working-tree changes or [run the specific suite](CONTRIBUTING.md#local-setup-and-verification) that reproduces the issue. Use [Choose evidence by impact](CONTRIBUTING.md#choose-evidence-by-impact) when the change needs broader coverage.
+Run `pnpm test`: the whole suite takes about a minute. In the edit loop, `pnpm run test:focus test/<name>.test.mjs` runs only the files you name. Run `pnpm run test:full` before integration; it adds the generated-output checks.
 
-When adding a regression test, use the least expensive suite that can reproduce the failure. When speeding up tests or narrowing CI triggers, [measure the improvement and verify coverage](CONTRIBUTING.md#measuring-test-and-ci-improvements). Before integration, [verify CI and reused evidence against the final revision](CONTRIBUTING.md#final-integration-and-follow-up).
+Keep the suite small. Add a test only for a real failure, in the least expensive file that can reproduce it.
 
 ## Live Archify installations
 

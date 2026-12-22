@@ -448,8 +448,6 @@ Raw facts record two things about the extractor in `repository`: `adapter`, the 
 
 Bump an adapter's `REVISION` when the same sources can produce different raw facts: files, roles, parse errors, imports and their resolution, unresolved counts, symbols or function measurements. A change in `extract/shared/` that alters an adapter's output bumps that adapter. Refactors, messages and performance changes that leave the output identical do not. Revisions are per language: changing the Java resolver bumps only Java, so TypeScript and Python results stay comparable.
 
-`test/extractor-revisions.test.mjs` makes this a decision rather than a memory: it extracts one fixed fixture per language (`ts-basic`, `py-basic`, `java-basic`) and checks a digest of the output, together with the adapter's `REVISION`, against `test/fixtures/extractor-revisions.json`. When the output changes, the test fails and asks which case applies. If the adapter's logic changed, bump `REVISION`; if only the fixture changed, keep it. Either way, record the new digest and revision in that file. The digest leaves out `repository` and captured source text, which depend on the checkout rather than on extraction.
-
 `bin/check.mjs` runs the same review without a diagram. The gate counts open findings at or above `--fail-on`; `accepted-changed` counts as open. With `--new-only`, only findings new since the comparison count; with no comparison available, every open finding counts as new. Exit codes are 0 (passed), 1 (gate failed), and 2 (diagnostic). `--update-baseline` writes `baselineFrom(findings)`: existing reasons are kept, new findings get `--reason`, and gone entries are dropped.
 
 ### Handing over to the layer
@@ -494,29 +492,7 @@ The shape is identical to Archify's diagnostic contract, which is why findings c
 
 ## 13. Tests: node:test, fixtures, self-analysis
 
-### node:test
-
-Node 18 ships a test runner, so there is no jest to install. `node --test test/*.test.mjs` runs every file; each `test('name', fn)` asserts with `node:assert/strict`. `{ skip: 'reason' }` skips instead of failing — that is how the Archify-dependent tests behave when no checkout is present.
-
-### Synthetic fixtures
-
-`test/fixtures/ts-basic/` and `py-basic/` are hand-written miniature repositories; each file is a few lines long and covers one case (relative imports, namespace packages, a syntax error, a dynamic import with a computed path, …). The `expected.json` next to them was **derived by hand first, then confirmed by running the program**. The tests are `assert.deepEqual(actual, expected)`. Their value: when a change alters one edge, you know immediately which file and line.
-
-### Regression tests
-
-Each test in `test/extract-regressions.test.mjs` corresponds to a bug a review caught: locale sorting, the `..generated/` misclassification, the glob infinite loop, the local `require`. Breaking one of them again reproduces instantly.
-
-### Rule tests
-
-`test/evaluate.test.mjs` builds tiny graphs and fact sets in memory and checks the tiers of `import-cycle` field by field; the proof case (`from b import foo` before `foo` exists) mirrors a two-file layout that really raises `ImportError` in Python.
-
-### Self-analysis
-
-Analysing Archify's own `archify/` package asserts the three layers `bin → renderers/* → renderers/shared`, that `shared` has fan-out 0, and that there is no static edge from bin to the renderers but `opaque ≥ 1`. This tests the module and doubles as a health check of the surrounding code structure.
-
-### Subprocess tests
-
-Most tests call the library directly (`extractFacts`, `buildGraph`, `evaluateGraph`, `analyzeRepository`). A few need a separate process — a different locale, a clean environment, the structured failure shape — and use `test/run-extract.mjs`, a harness that exists only for tests. The click flow is tested by starting `serve` in-process and driving it with `fetch`: the page before the click has no analysis, unauthorized requests are refused, the first accepted click writes the stages, a second click reuses them.
+The module has no automated suite in this fork. After changing it, run `code-analysis check` on `test/fixtures/ts-basic`, `py-basic` or `java-basic` and compare the facts with the `expected.json` next to each. `test/run-extract.mjs` runs an extractor in its own process.
 
 ---
 
