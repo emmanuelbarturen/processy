@@ -502,5 +502,7 @@
   "viewer.kind.group": "Gruppo",
   "viewer.lens.lanes": "Corsie",
   "viewer.lens.types": "Tipi di elemento",
-  "viewer.touch.hint": "Pizzica per ingrandire, trascina per spostare"
+  "viewer.touch.hint": "Pizzica per ingrandire, trascina per spostare",
+  "viewer.export.process": "File del processo",
+  "viewer.export.beta": "Beta"
 }

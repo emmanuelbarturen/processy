@@ -556,5 +556,7 @@
   "viewer.kind.group": "Group",
   "viewer.lens.lanes": "Lanes",
   "viewer.lens.types": "Element types",
-  "viewer.touch.hint": "Pinch to zoom, drag to move"
+  "viewer.touch.hint": "Pinch to zoom, drag to move",
+  "viewer.export.process": "Process file",
+  "viewer.export.beta": "Beta"
 }

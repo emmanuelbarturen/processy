@@ -41,6 +41,7 @@ La imagen de arriba salió de ese mismo párrafo.
 ## También hace
 
 - Importa un archivo `.bpmn`, o un `.bpm` de Bizagi, y conserva la disposición de tu modelo: pídeselo a tu agente, o corre `node archify/bin/archify.mjs import bpmn <archivo> <carpeta-de-salida>` desde un clon de este repositorio.
+- Exporta el proceso a un archivo `.bpmn` (beta), para abrirlo y editarlo en otra herramienta BPMN 2.0: usa el menú Exportar de la página, o corre `node archify/bin/archify.mjs export bpmn <proceso.json> <archivo.bpmn>`.
 - Todo lo que hace Archify: los demás tipos de diagrama, las páginas explicativas y el análisis de código.
 
 La carpeta y el comando conservan el nombre `archify`. `PRODUCT.md`, `ROADMAP.md`, `SECURITY.md`, `CONTRIBUTING.md` y `CHANGELOG.md` vienen del proyecto original y describen Archify.

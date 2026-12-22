@@ -2223,6 +2223,7 @@ const COMMAND_USAGE = {
   pr: ['preflight [--repo-root path] [--base ref] [--head ref] [--init dir] [--mode ask|on-demand|proactive] [--target body|comment] [--global-rules path] [--json]', 'validate <manifest.json> [--repo-root path] [--json]', 'build <manifest.json> --out-dir <dir> [--repo-root path] [--platform github|gitlab|generic] [--no-html] [--animate-flow] [--quality standard|showcase] [--json]', 'attach <pr-number-or-url|gitlab-mr-url> --manifest <build-receipt.json> [--target body|comment] [--repo owner/name] [--allow-stale] [--dry-run] [--json]'],
   migrate: 'workflow <old.json> <new.json> --to-schema 2 [--output portable.html] [--json] [--repo-root path]',
   import: 'bpmn <file.bpmn|file.bpm|dir> <out-dir> [--no-render] [--json]',
+  export: 'bpmn <input.json> <output.bpmn> [--json]   (beta)',
   inspect: '<type> <input.json>',
   check: '<output.html> [--json] [--require-provenance]',
   'browser-check': '<output.html> [--json|--summary] [--require-provenance] [--out-dir <dir>]',
@@ -6628,6 +6629,39 @@ async function commandImport(args) {
   }
 }
 
+// Beta: the same .bpmn the page downloads, from the command line.
+async function commandExport(args) {
+  const flags = args.filter((arg) => arg.startsWith('--'));
+  const [type, input, output, ...extra] = args.filter((arg) => !arg.startsWith('--'));
+  if (type !== 'bpmn' || !output || extra.length || flags.some((flag) => flag !== '--json')) {
+    fail(`Usage: archify export ${COMMAND_USAGE.export}`);
+  }
+  const json = flags.includes('--json');
+  const [{ compileBpmn }, { exportBpmnXml }, { validateSchema }, { publishOutputAtomically }, { resolveOutputPath }] = await Promise.all([
+    import('../renderers/bpmn/bpmn-compiler.mjs'), import('../renderers/bpmn/bpmn-export.mjs'),
+    import('../renderers/shared/validator.mjs'), import('../renderers/shared/cli.mjs'), import('../renderers/shared/output-path.mjs'),
+  ]);
+  try {
+    const { outputPath } = resolveOutputPath({ requestedOutput: output, inputPaths: [path.resolve(input)], requiredExtension: '.bpmn' });
+    const diagram = JSON.parse(fs.readFileSync(input, 'utf8'));
+    validateSchema('bpmn', diagram);
+    const compiled = compileBpmn({ diagram });
+    const { xml, warnings } = exportBpmnXml(compiled);
+    publishOutputAtomically(outputPath, xml);
+    const found = [...compiled.warnings, ...warnings];
+    if (json) console.log(JSON.stringify({ ok: true, beta: true, output: outputPath, warnings: found }, null, 2));
+    else {
+      for (const warning of found) console.error(`bpmn warning: ${warning.message}`);
+      console.log(`exported (beta) → ${outputPath}`);
+    }
+  } catch (error) {
+    if (!error.archifyDiagnostics && !error.syscall && !error.code && !(error instanceof SyntaxError)) throw error;
+    console.error(`export failed: ${input}: ${error.message}`);
+    if (json) console.log(JSON.stringify({ ok: false, beta: true, error: error.message }, null, 2));
+    process.exitCode = 1;
+  }
+}
+
 async function commandMigrate(args) {
   const repoArgs = extractRepoRootArgs(args);
   const options = extractMigrationOptions(repoArgs.rest);
@@ -7463,6 +7497,9 @@ try {
       break;
     case 'import':
       await commandImport(args);
+      break;
+    case 'export':
+      await commandExport(args);
       break;
     case 'inspect':
       if (args[0] !== 'architecture') {

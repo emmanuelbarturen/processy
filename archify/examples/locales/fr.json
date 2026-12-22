@@ -523,5 +523,7 @@
   "viewer.kind.group": "Groupe",
   "viewer.lens.lanes": "Couloirs",
   "viewer.lens.types": "Types d’élément",
-  "viewer.touch.hint": "Pincez pour zoomer, faites glisser pour déplacer"
+  "viewer.touch.hint": "Pincez pour zoomer, faites glisser pour déplacer",
+  "viewer.export.process": "Fichier du processus",
+  "viewer.export.beta": "Bêta"
 }

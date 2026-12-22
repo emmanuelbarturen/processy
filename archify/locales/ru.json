@@ -556,5 +556,7 @@
   "viewer.kind.group": "Группа",
   "viewer.lens.lanes": "Дорожки",
   "viewer.lens.types": "Типы элементов",
-  "viewer.touch.hint": "Сведите пальцы для масштаба, тяните для перемещения"
+  "viewer.touch.hint": "Сведите пальцы для масштаба, тяните для перемещения",
+  "viewer.export.process": "Файл процесса",
+  "viewer.export.beta": "Бета"
 }

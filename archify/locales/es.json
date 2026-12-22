@@ -556,5 +556,7 @@
   "viewer.kind.group": "Grupo",
   "viewer.lens.lanes": "Carriles",
   "viewer.lens.types": "Tipos de elemento",
-  "viewer.touch.hint": "Pellizca para acercar, arrastra para mover"
+  "viewer.touch.hint": "Pellizca para acercar, arrastra para mover",
+  "viewer.export.process": "Archivo del proceso",
+  "viewer.export.beta": "Beta"
 }

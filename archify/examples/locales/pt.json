@@ -502,5 +502,7 @@
   "viewer.kind.group": "Grupo",
   "viewer.lens.lanes": "Raias",
   "viewer.lens.types": "Tipos de elemento",
-  "viewer.touch.hint": "Pince para ampliar, arraste para mover"
+  "viewer.touch.hint": "Pince para ampliar, arraste para mover",
+  "viewer.export.process": "Arquivo do processo",
+  "viewer.export.beta": "Beta"
 }

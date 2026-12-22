@@ -502,5 +502,7 @@
   "viewer.kind.group": "Gruppe",
   "viewer.lens.lanes": "Lanes",
   "viewer.lens.types": "Elementtypen",
-  "viewer.touch.hint": "Zum Zoomen Finger spreizen, zum Bewegen ziehen"
+  "viewer.touch.hint": "Zum Zoomen Finger spreizen, zum Bewegen ziehen",
+  "viewer.export.process": "Prozessdatei",
+  "viewer.export.beta": "Beta"
 }

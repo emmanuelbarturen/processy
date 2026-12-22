@@ -556,5 +556,7 @@
   "viewer.kind.group": "群組",
   "viewer.lens.lanes": "泳道",
   "viewer.lens.types": "元素類型",
-  "viewer.touch.hint": "雙指縮放，拖曳移動"
+  "viewer.touch.hint": "雙指縮放，拖曳移動",
+  "viewer.export.process": "流程檔案",
+  "viewer.export.beta": "測試版"
 }

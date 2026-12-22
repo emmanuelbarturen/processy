@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ChromeVisualBrowser, findChrome } from '../archify/bin/visual-check.mjs';
 
 // A process on a phone opens whole instead of cut off after its first steps,
-// and its filter picks lanes as well as element types.
+// its filter picks lanes as well as element types, and it downloads as .bpmn.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const chrome = process.env.ARCHIFY_CHROME ? findChrome() : null;
 
@@ -59,6 +59,24 @@ test('a process opens fitted to a phone and its filter picks lanes', {
 
   await load({ width: 1440, height: 900, mobile: false });
   assert.deepEqual(await view().then(({ scale, hint }) => ({ scale, hint })), { scale: 1, hint: false });
+
+  const file = await run(`(async () => {
+    let blob, name;
+    const create = URL.createObjectURL, click = HTMLAnchorElement.prototype.click;
+    URL.createObjectURL = (value) => { blob = value; return create.call(URL, value); };
+    HTMLAnchorElement.prototype.click = function () { name = this.download; };
+    document.getElementById('btn-export').click();
+    const item = document.querySelector('button[data-format="bpmn"]');
+    const label = item.innerText.replace(/\\s+/g, ' ');
+    item.click();
+    URL.createObjectURL = create;
+    HTMLAnchorElement.prototype.click = click;
+    const xml = new DOMParser().parseFromString(await blob.text(), 'application/xml');
+    return { label, name, root: xml.documentElement.localName, steps: xml.querySelectorAll('BPMNShape').length };
+  })()`);
+  assert.deepEqual(file, { label: 'BPMN 2.0 Beta .bpmn', name: file.name, root: 'definitions', steps: file.steps });
+  assert.match(file.name, /\.bpmn$/);
+  assert.ok(file.steps > 9, 'the file carries its drawing');
 
   const lens = await run(`(() => {
     const kinds = Archify.semanticLens.kinds().map((kind) => kind.id);

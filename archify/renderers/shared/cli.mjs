@@ -240,7 +240,7 @@ function stageRenderedHtml(outputPath, html, mode) {
 }
 
 // Common CLI tail: fill the template and write the standalone HTML file.
-export function writeDiagram({ outPath, template, diagramType, meta, svg, cards, sourceEvidence = null, diagram = null, creditHref }) {
+export function writeDiagram({ outPath, template, diagramType, meta, svg, cards, sourceEvidence = null, diagram = null, creditHref, bpmnXml }) {
   if (!START_TYPES.has(diagramType)) throw new Error(`writeDiagram: unknown diagram type ${JSON.stringify(diagramType)}`);
   const html = applyTemplate(template, {
     title: meta.title,
@@ -255,6 +255,7 @@ export function writeDiagram({ outPath, template, diagramType, meta, svg, cards,
     explanations: diagram ? collectExplanations(diagramType, diagram) : null,
     payloads: diagram ? collectPayloads(diagramType, diagram) : null,
     creditHref,
+    bpmnXml,
   });
   publishOutputAtomically(outPath, html);
   console.log(outPath);

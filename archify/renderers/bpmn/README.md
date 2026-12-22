@@ -184,8 +184,8 @@ The page the renderer writes is the shared Viewer with a process in it:
 - On a phone the process opens whole, fitted to the screen's width, with a
   hint to pinch or zoom in.
 - The guide (`?`) credits Processy and links to its repository.
-- Export gives images (PNG, JPEG, WebP, SVG) and a short WebM video. There is
-  no `.bpmn` export.
+- Export gives a `.bpmn` file (beta, see [Exporting](#exporting-beta)), images
+  (PNG, JPEG, WebP, SVG) and a short WebM video.
 
 ## Process frame
 
@@ -256,6 +256,32 @@ A working host page, with the bundle and the example diagram
 (`archify/examples/seo.bpmn.json`) inlined, is `examples/process-frame-demo.html`.
 Open it from disk or from a static server; regenerate it with
 `node scripts/build-frame-demo.mjs`.
+
+## Exporting (beta)
+
+```bash
+archify export bpmn <input.json> <output.bpmn> [--json]
+```
+
+Writes the process as BPMN 2.0 XML with its drawing, to open and edit it in
+another BPMN tool. The page's export menu downloads the same file. It holds what
+the page draws, in the same places; colours and fonts are the other tool's own.
+
+- `isExecutable` is false: the file describes the process. Forms, conditions,
+  assignees and other engine settings are not in the document, so not in the file.
+- `explanation` becomes `documentation`. `drilldowns`, `cards` and the page
+  settings are left out.
+- BPMN has no phases, plain text blocks or `generic` boxes: they are written as
+  groups, text annotations and tasks.
+- A data link BPMN does not allow (into a gateway, say) becomes an association.
+- An intermediate event with no trigger is written as a throwing one, the only
+  kind BPMN has.
+- An id that is not a valid XML name is changed: accents go, other characters
+  become `_`, and one that starts with a digit gets the prefix `Id_`.
+
+`flow-changed` warns that a flow was written as another kind, because BPMN does
+not allow it between those two elements; `trigger-changed`, that a `multiple`
+event was written with a message and a signal. The page does not show them.
 
 ## Importing
 
